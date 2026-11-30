@@ -2,7 +2,7 @@ name: CI
 
 on:
   push:
-    branches: all
+    branches: ["**"]   # every branch ("**" also matches names containing "/")
   pull_request:
   # Weekly audit: new vulnerabilities are published even when our code does not change.
   schedule:
