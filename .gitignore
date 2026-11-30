@@ -1,0 +1,16 @@
+# Secrets locaux — ne jamais commiter
+.env
+.env.*
+!.env.example
+
+# Python
+.venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+
+# Checkpoints de reprise (les rapports eux-mêmes sont commités)
+reports/**/.checkpoint/
+reports/**/run.log
+.claude

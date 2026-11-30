@@ -1,0 +1,33 @@
+# Configuration d'auditor — AUCUN secret ici.
+# L'URL et la clé du proxy sont lues depuis les variables d'environnement (voir .env.example).
+
+[run]
+axes = ["accessibility", "security", "green_it"]
+max_llm_calls = 400
+# deadline = "16:30"        # heure locale, optionnel
+report_every_s = 300
+
+# Provider principal : proxy LLM sur le VPS, endpoint compatible OpenAI /v1/{path}, clé en Bearer.
+# AUDITOR_PROXY_URL = URL de base jusqu'à /v1 inclus (le client ajoute /chat/completions et /models).
+[[providers]]
+name = "proxy"
+base_url_env = "AUDITOR_PROXY_URL"
+api_key_env = "AUDITOR_PROXY_API_KEY"
+model = "qwen3.5:4b"            # à adapter au modèle servi par le VPS
+priority = 0                    # plus petit = préféré
+max_concurrency = 4             # à calibrer avec `auditor bench` (étape 04)
+request_timeout_s = 600
+health_mode = "models"          # GET /v1/models puis mini complétion en POST
+
+# Dernier recours : Ollama local, utilisé seulement si le proxy est indisponible.
+[[providers]]
+name = "ollama"
+base_url = "http://127.0.0.1:11434/v1"
+model = "qwen3.5:4b"
+priority = 10
+max_concurrency = 1
+request_timeout_s = 900         # 1re réponse > 5 min possible sans GPU
+health_mode = "models"
+
+[providers.extra_body]
+reasoning_effort = "none"
