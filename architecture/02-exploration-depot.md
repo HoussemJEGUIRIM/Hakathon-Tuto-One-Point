@@ -87,10 +87,12 @@ classDiagram
         -ExploreOptions opts
         -FileClassifier classifier
         -asyncio.Semaphore read_slots
-        +iter_files(root) AsyncIterator~SourceFile~
+        +walk(root) WalkResult
+        +iter_files(walk) AsyncIterator~SourceFile~
         +explore(root) RepoInventory
-        -_walk(root) list~PathEntry~
-        -_read(entry) SourceFile
+        +parse_manifests(files) list~DependencyManifest~
+        -_walk_sync(root) WalkResult
+        -_read_sync(entry) SourceFile
     }
     class ExploreOptions {
         +set~str~ ignored_dirs
@@ -162,10 +164,10 @@ Paramètres de départ pour `qwen3.5:4b` : `max_lines=120`, `max_chars=6000`, `o
 
 ## Concurrence
 
-- `_walk` est synchrone (`os.scandir`) et s'exécute dans **un** thread via `asyncio.to_thread`. Il renvoie la liste des chemins avec leur `stat`.
-- Les lectures se font en parallèle : une tâche par fichier, limitée par `Semaphore(read_concurrency=32)`, chacune faisant `asyncio.to_thread(_read_sync, entry)`.
-- `iter_files` est un **générateur async** qui renvoie les fichiers dans l'ordre où leur lecture se termine (`asyncio.as_completed`). L'analyse statique (étape 03) commence avant la fin de l'exploration.
-- `explore` consomme `iter_files` et construit le `RepoInventory`. Il sert aux commandes de test et aux détecteurs de niveau dépôt.
+- `walk(root)` exécute `_walk_sync` (`os.scandir`, sans suivre les liens symboliques) dans **un** thread via `asyncio.to_thread`. Il renvoie un `WalkResult` : la liste des fichiers avec leur taille, et les `SkippedDir`. Le parcours est séparé de la lecture pour que l'orchestrateur (étape 07) dispose des dossiers ignorés avant même la lecture.
+- `iter_files(walk)` lit en parallèle : une tâche par fichier, limitée par `Semaphore(read_concurrency=32)`, chacune faisant `asyncio.to_thread(_read_sync, entry)`. Les fichiers binaires par extension ne sont pas ouverts du tout.
+- `iter_files` est un **générateur async** qui renvoie les fichiers dans l'ordre où leur lecture se termine (`asyncio.as_completed`). L'analyse statique (étape 03) commence avant la fin des lectures. Sortir de la boucle plus tôt annule les lectures restantes.
+- `explore(root)` enchaîne `walk`, `iter_files` et `parse_manifests`, puis construit le `RepoInventory`. Il sert aux commandes de test et aux détecteurs de niveau dépôt.
 
 ```mermaid
 sequenceDiagram
@@ -175,24 +177,26 @@ sequenceDiagram
     participant Fc as FileClassifier
     participant Mp as ManifestParser
 
-    Cl->>Ex: iter_files(root)
-    Ex->>T: to_thread(_walk, root)
-    T-->>Ex: entrées + SkippedDir
+    Cl->>Ex: walk(root)
+    Ex->>T: to_thread(_walk_sync, root)
+    T-->>Ex: WalkResult (entrées + SkippedDir)
+    Ex-->>Cl: WalkResult
+    Cl->>Ex: iter_files(walk)
     loop pour chaque entrée
         Ex->>Ex: create_task(_read(entry))
     end
     par jusqu'à 32 lectures simultanées
         Ex->>T: to_thread(_read_sync, entry)
-        T-->>Ex: octets
-        Ex->>Fc: classify(path, head_bytes)
-        Fc-->>Ex: kind, language
-        opt kind == MANIFEST
-            Ex->>Mp: parse(file, siblings)
-            Mp-->>Ex: DependencyManifest
-        end
+        T->>Fc: classify(path, head_bytes)
+        Fc-->>T: kind, language
+        T-->>Ex: SourceFile
     end
     loop as_completed
         Ex-->>Cl: yield SourceFile
+    end
+    opt via explore(root)
+        Ex->>Mp: parse(manifeste, fichiers voisins)
+        Mp-->>Ex: DependencyManifest
     end
 ```
 
@@ -217,4 +221,4 @@ sequenceDiagram
 
 - [ ] `explore` affiche le nombre de fichiers par type, les dossiers ignorés avec leur taille et le nombre de chunks.
 - [ ] Aucun fichier de `node_modules` n'est lu.
-- [ ] `iter_files` renvoie le premier fichier avant la fin du parcours.
+- [ ] `iter_files` renvoie chaque fichier dès que sa lecture est terminée (ordre d'achèvement, pas ordre alphabétique).

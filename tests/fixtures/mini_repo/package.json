@@ -1,0 +1,14 @@
+{
+  "name": "mini-shop",
+  "version": "1.0.0",
+  "dependencies": {
+    "express": "^4.17.1",
+    "cors": "*",
+    "moment": "^2.29.1",
+    "lodash": "4.17.15",
+    "mysql": "latest"
+  },
+  "devDependencies": {
+    "nodemon": "^2.0.0"
+  }
+}

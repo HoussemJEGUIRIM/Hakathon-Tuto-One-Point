@@ -2,6 +2,8 @@
 .env
 .env.*
 !.env.example
+# Fake secrets planted in test fixtures must be committed (the audit has to find them).
+!tests/fixtures/**/.env
 
 # Python
 .venv/
