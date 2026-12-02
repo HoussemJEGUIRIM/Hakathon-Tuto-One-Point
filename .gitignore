@@ -1,0 +1,20 @@
+# Secrets locaux — ne jamais commiter
+.env
+.env.*
+!.env.example
+# Fake secrets planted in test fixtures must be committed (the audit has to find them).
+!tests/fixtures/**/.env
+
+# Python
+.venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+
+# Checkpoints de reprise (les rapports eux-mêmes sont commités)
+reports/**/.checkpoint/
+reports/**/run.log
+# Journaux détaillés (auditor --log-file)
+logs/
+.claude

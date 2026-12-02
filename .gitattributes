@@ -1,0 +1,2 @@
+# Test fixtures are byte-exact: no line-ending conversion on checkout (Windows CI included).
+tests/fixtures/** -text
