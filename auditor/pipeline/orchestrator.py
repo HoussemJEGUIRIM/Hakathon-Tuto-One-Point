@@ -147,10 +147,19 @@ class AuditPipeline:
         repo_path = Path(repo).resolve()
         out_dir = self.options.out_dir or Path("reports") / repo_path.name
         state = _RunState(started_at=now, repo_path=repo_path)
+        logger.info(
+            "audit de %s → %s (axes %s, LLM %s, budget %d appels, échéance %s, reprise %s)",
+            repo_path, out_dir, ",".join(a.value for a in self.options.axes),
+            "oui" if self.options.use_llm else "non", self.options.max_llm_calls,
+            f"{deadline:%H:%M}" if deadline else "aucune", "oui" if self.options.resume else "non",
+        )
 
         checkpoint = CheckpointStore(out_dir / ".checkpoint")
         previous = checkpoint.load() if self.options.resume else CheckpointState()
-        if not self.options.resume:
+        if self.options.resume:
+            logger.info("reprise : %d constat(s) et %d morceau(x) déjà faits",
+                        len(previous.findings), len(previous.done_items))
+        else:
             checkpoint.clear()
         aggregator = FindingAggregator()
         aggregator.add_many(previous.findings)
@@ -198,11 +207,18 @@ class AuditPipeline:
                 await self._analysis(state, scheduler, workers, findings_q, progress)
         except TimeoutError:
             partial_reason = "échéance atteinte"
+            logger.warning("échéance atteinte : %d morceau(x) non analysé(s), rapport partiel",
+                           scheduler.queue.qsize())
         except asyncio.CancelledError:
             # Ctrl+C: write what we have synchronously (no await is safe here), then propagate.
+            logger.warning("interruption : écriture du rapport partiel")
             self._drain_now(findings_q, aggregator)
             report = self._build_report(aggregator, scheduler, workers, state, "interruption (Ctrl+C)")
-            writer.write_sync(report)
+            paths = writer.write_sync(report)
+            logger.warning("rapport partiel écrit : %s (relancer avec --resume)", paths[0])
+            raise
+        except Exception:
+            logger.exception("échec de l'analyse")
             raise
         finally:
             for task in background:
@@ -218,9 +234,14 @@ class AuditPipeline:
 
         report = self._build_report(aggregator, scheduler, workers, state, partial_reason)
         paths = await writer.write(report)
+        logger.info("rapport %s écrit : %s — %d constat(s) retenu(s), %d en annexe, %.0f s",
+                    "partiel" if partial_reason else "final", ", ".join(map(str, paths)),
+                    len(report.findings.reported), len(report.findings.low_confidence),
+                    report.meta.duration_s)
         commit_status = ""
         if self.options.git_commit:
             commit_status = await asyncio.to_thread(git_commit_reports, out_dir, f"audit: {repo_path.name}")
+            logger.info("git : %s", commit_status)
         return AuditOutcome(
             report_paths=paths,
             partial=bool(partial_reason),
@@ -242,9 +263,11 @@ class AuditPipeline:
         """Check the providers and build the workers; fall back to a static-only audit if none answers."""
         if not self.options.use_llm or self.pool is None or not self.pool.slots:
             state.llm_note = "LLM désactivé"
+            logger.info("LLM désactivé : analyse statique seule")
             return None
         if self.options.max_llm_calls <= 0:
             state.llm_note = "budget LLM nul"
+            logger.info("budget LLM nul : analyse statique seule")
             return None
         statuses = await self.pool.startup_check()
         for status in statuses:
@@ -252,6 +275,7 @@ class AuditPipeline:
                 state.errors.append(f"provider {status.provider} indisponible : {status.detail}")
         if not any(status.ok for status in statuses):
             state.llm_note = "aucun provider LLM disponible"
+            logger.error("aucun provider LLM ne répond : l'audit continue en analyse statique seule")
             return None
         state.llm_enabled = True
 
@@ -272,6 +296,8 @@ class AuditPipeline:
         """Stream files through static analysis into the LLM queue, then wait for the LLM to finish."""
         walk = await self.explorer.walk(state.repo_path)
         state.walk = walk
+        logger.info("exploration : %d fichier(s), dossiers ignorés : %s", len(walk.entries),
+                    ", ".join(d.path for d in walk.skipped_dirs) or "aucun")
         by_path: dict[str, SourceFile] = {}
 
         async def tee() -> AsyncIterator[SourceFile]:
@@ -280,6 +306,10 @@ class AuditPipeline:
                 state.files.append(file)
                 by_path[file.path] = file
                 progress.incr("files")
+                if file.error:
+                    logger.warning("%s : lecture impossible (%s)", file.path, file.error)
+                else:
+                    logger.debug("%s : lu (%s, %d octets)", file.path, file.kind.value, file.size_bytes)
                 yield file
 
         external_task = asyncio.create_task(self.external.run(walk.root), name="external-tools")
@@ -291,6 +321,10 @@ class AuditPipeline:
                 async for result in runner.run(tee()):
                     state.static_done += 1
                     state.errors += [f"{result.path} : {error}" for error in result.errors]
+                    for error in result.errors:
+                        logger.error("%s : détecteur en échec — %s", result.path, error)
+                    logger.debug("%s : statique %d constat(s), %d indice(s)",
+                                 result.path, len(result.findings), len(result.hints))
                     if result.findings or result.hints:
                         await findings_q.put(result.findings + result.hints)
                     file = by_path.get(result.path)
@@ -305,16 +339,25 @@ class AuditPipeline:
                 )
                 repo_result = runner.run_repo_level(inventory)
                 state.errors += repo_result.errors
+                for error in repo_result.errors:
+                    logger.error("détecteur de dépôt en échec — %s", error)
                 if repo_result.findings or repo_result.hints:
                     await findings_q.put(repo_result.findings + repo_result.hints)
+            logger.info("analyse statique terminée : %d fichier(s)", state.static_done)
             external = await external_task
             state.external_tools = self.external.available()
             state.errors += self.external.errors
+            for error in self.external.errors:
+                logger.warning("outil externe : %s", error)
+            logger.info("outils externes : %s, %d constat(s)",
+                        ", ".join(state.external_tools) or "aucun installé", len(external))
             if external:
                 await findings_q.put(external)
             scheduler.close()
             if workers is not None:
+                logger.info("attente de la fin du LLM : %d morceau(x) en file", scheduler.queue.qsize())
                 await scheduler.join()
+                logger.info("LLM terminé")
         finally:
             if not external_task.done():
                 external_task.cancel()
@@ -335,6 +378,7 @@ class AuditPipeline:
             report = self._build_report(aggregator, scheduler, workers, state, "analyse en cours")
             try:
                 await writer.write(report)
+                logger.info("rapport intermédiaire écrit (%d constat(s))", len(report.findings.reported))
             except OSError as exc:
                 logger.warning("rapport partiel non écrit : %s", exc)
 

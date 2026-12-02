@@ -91,10 +91,15 @@ class LLMWorkerPool:
             for index in range(slot.max_concurrency):
                 name = f"llm-{slot.name}-{index}"
                 self._tasks.append(asyncio.create_task(self._worker(slot), name=name))
+        logger.info("workers LLM lancés : %s",
+                    ", ".join(f"{s.name}×{s.max_concurrency}" for s in self.pool.slots))
         return self._tasks
 
     async def stop(self) -> None:
         """Cancel every worker and wait for them to finish."""
+        logger.info("arrêt des workers LLM : %d appel(s), %d échec(s), %d abandon(s), par provider %s",
+                    self.stats.calls, self.stats.failures, len(self.stats.failed),
+                    dict(self.stats.by_provider) or "aucun")
         for task in self._tasks:
             task.cancel()
         await asyncio.gather(*self._tasks, return_exceptions=True)
@@ -113,6 +118,8 @@ class LLMWorkerPool:
                 continue
             self._no_provider_since = None
             _, _, item = await self.scheduler.queue.get()
+            logger.debug("%s prend %s (%s), %d restant(s) en file",
+                         slot.name, item.chunk.id, item.axis.value, self.scheduler.queue.qsize())
             try:
                 await self._process(slot, item)
             finally:
@@ -163,6 +170,7 @@ class LLMWorkerPool:
 
     def _fail(self, item: WorkItem, reason: str) -> None:
         """Give an item up."""
+        logger.error("%s (%s) abandonné : %s", item.chunk.id, item.axis.value, reason)
         self.stats.failed.append((item, reason))
         self.scheduler.record_skipped(item, reason)
 
@@ -173,6 +181,11 @@ class LLMWorkerPool:
         now = time.monotonic()
         if self._no_provider_since is None:
             self._no_provider_since = now
+            logger.warning(
+                "aucun provider LLM disponible : les morceaux en file seront abandonnés dans %.0f s "
+                "si aucun ne revient",
+                self.give_up_after_s,
+            )
             return
         if now - self._no_provider_since < self.give_up_after_s:
             return

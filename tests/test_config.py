@@ -60,8 +60,23 @@ def test_load_valid(tmp_path):
 def test_repository_config_is_valid():
     settings = Settings.load(REPO_ROOT / "auditor.toml")
     names = [p.name for p in settings.providers]
-    assert names == ["proxy", "ollama"]
+    assert names == ["gemini", "proxy", "ollama"]
     assert all(p.api_key is None for p in settings.providers)
+    gemini, proxy, ollama = settings.providers
+    assert gemini.priority < proxy.priority < ollama.priority  # gemini → proxy → ollama
+    assert gemini.api_key_env == "GEMINI_API_KEY" and gemini.base_url.startswith("https://")
+    assert gemini.extra_body == {"reasoning_effort": "none"}
+    assert proxy.base_url is None  # the proxy URL stays out of the file
+
+
+async def test_repository_config_without_gemini_key_falls_back_to_proxy():
+    from auditor.llm.pool import ProviderPool
+
+    settings = Settings.load(REPO_ROOT / "auditor.toml")
+    env = {"AUDITOR_PROXY_URL": "https://llm.test/llm/v1", "AUDITOR_PROXY_API_KEY": FAKE_KEY}
+    async with ProviderPool.from_settings(settings, env) as pool:
+        assert [s.name for s in pool.slots] == ["proxy", "ollama"]
+        assert len(pool.config_errors) == 1 and "GEMINI_API_KEY" in pool.config_errors[0]
 
 
 def test_missing_file():

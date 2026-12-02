@@ -63,6 +63,25 @@ async def test_complete_success_sends_expected_request(make_client):
     assert body["reasoning_effort"] == "none"
 
 
+async def test_gemini_openai_endpoint_keeps_base_path(make_client):
+    handler = Recorder(ok())
+    client = make_client(
+        handler,
+        name="gemini",
+        base_url="https://generativelanguage.googleapis.com/v1beta/openai",
+        api_key_env="GEMINI_API_KEY",
+        model="gemini-2.5-flash",
+        extra_body={"reasoning_effort": "none"},
+    )
+    await client.complete(MESSAGES, json_mode=True, max_tokens=800)
+    request = handler.requests[0]
+    assert request.url.host == "generativelanguage.googleapis.com"
+    assert request.url.path == "/v1beta/openai/chat/completions"
+    assert request.headers["Authorization"] == f"Bearer {FAKE_KEY}"
+    body = json.loads(request.content)
+    assert body["model"] == "gemini-2.5-flash" and body["reasoning_effort"] == "none"
+
+
 async def test_no_authorization_header_without_key(make_client):
     handler = Recorder(ok())
     client = make_client(handler, api_key=None, api_key_env=None)

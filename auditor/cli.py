@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import argparse
 import asyncio
+import logging
 import sys
 import time
 from collections.abc import AsyncIterator, Sequence
@@ -29,8 +30,11 @@ from auditor.explore import (
 from auditor.explore.models import format_size
 from auditor.llm.client import HealthStatus
 from auditor.llm.pool import ProviderPool
+from auditor.logs import DEFAULT_LOG_FILE, LEVELS, setup_logging
 from auditor.models import Axis, Finding, Severity
 from auditor.pipeline import RunOptions
+
+logger = logging.getLogger(__name__)
 
 SEVERITY_LABELS = {Severity.CRITICAL: "CRITIQUE", Severity.MAJOR: "MAJEURE", Severity.MINOR: "MINEURE"}
 AXIS_LABELS = {Axis.ACCESSIBILITY: "Accessibilité", Axis.SECURITY: "Sécurité", Axis.GREEN_IT: "Green IT"}
@@ -47,6 +51,20 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument(
         "--env-file", default=".env", help="fichier de variables d'environnement (défaut : .env)"
     )
+    parser.add_argument(
+        "--log-level",
+        choices=LEVELS,
+        help="niveau des logs affichés dans la console (défaut : warning ; -v = info, -vv = debug)",
+    )
+    parser.add_argument(
+        "-v", "--verbose", action="count", default=0, help="plus de logs dans la console (-v, -vv)"
+    )
+    parser.add_argument(
+        "--log-file",
+        default=str(DEFAULT_LOG_FILE),
+        help=f"journal détaillé, toujours au niveau debug (défaut : {DEFAULT_LOG_FILE})",
+    )
+    parser.add_argument("--no-log-file", action="store_true", help="n'écrit pas de journal sur disque")
     sub = parser.add_subparsers(dest="command")
 
     ping = sub.add_parser("ping", help="vérifie que chaque provider LLM répond")
@@ -143,6 +161,22 @@ def main(argv: Sequence[str] | None = None) -> int:
     """
     parser = build_parser()
     args = parser.parse_args(argv)
+    level = args.log_level or ("debug" if args.verbose >= 2 else "info" if args.verbose else "warning")
+    log_path = setup_logging(level, None if args.no_log_file else args.log_file)
+    logger.info("auditor %s — logs console : %s, journal : %s", args.command, level, log_path or "aucun")
+    logger.debug("arguments : %s", vars(args))
+    try:
+        return _dispatch(parser, args)
+    except KeyboardInterrupt:
+        logger.warning("interrompu par l'utilisateur (Ctrl+C)")
+        return 130
+    except Exception:
+        logger.exception("erreur inattendue")
+        raise
+
+
+def _dispatch(parser: argparse.ArgumentParser, args: argparse.Namespace) -> int:
+    """Run the requested sub-command."""
     if args.command == "ping":
         return asyncio.run(ping_command(args.config, args.env_file, args.timeout))
     if args.command == "explore":

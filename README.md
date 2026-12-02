@@ -17,9 +17,10 @@ L'architecture détaillée, avec les diagrammes de classes et de séquences, est
 
 - Python **3.11+**
 - git (pour cloner les dépôts à auditer et pour `--git-commit`)
-- Un accès LLM, au choix :
-  - **le proxy distant** (provider principal) : son URL et sa clé API ;
-  - **Ollama en local** (dernier recours) : `ollama pull qwen3.5:4b`.
+- Au moins un accès LLM. Ils sont essayés dans cet ordre :
+  1. **Gemini** (principal) : une clé API [Google AI Studio](https://aistudio.google.com/apikey) ;
+  2. **le proxy VPS** (secours) : son URL et sa clé API ;
+  3. **Ollama en local** (dernier recours) : `ollama pull qwen3.5:4b`.
 - Optionnel : [gitleaks](https://github.com/gitleaks/gitleaks), utilisé automatiquement s'il est dans le `PATH`.
 
 ### Installation
@@ -37,11 +38,12 @@ pip install -e ".[dev]"
 1. **Secrets** : copier `.env.example` vers `.env`, puis renseigner :
 
    ```dotenv
+   GEMINI_API_KEY=<clé AI Studio>               # provider principal
    AUDITOR_PROXY_URL=https://<domaine>/llm/v1   # URL de base jusqu'à /v1 inclus
    AUDITOR_PROXY_API_KEY=<clé>                  # envoyée en "Authorization: Bearer"
    ```
 
-   `.env` est ignoré par git. Les variables d'environnement du système sont prioritaires sur `.env`.
+   Un provider dont la variable manque est ignoré, et le suivant prend le relais. `.env` est ignoré par git. Les variables d'environnement du système sont prioritaires sur `.env`.
    **Ne jamais** mettre l'URL ni la clé dans `auditor.toml` : la configuration refuse une `api_key` écrite en clair.
 
 2. **Réglages** : modifier `auditor.toml`.
@@ -52,15 +54,25 @@ pip install -e ".[dev]"
    | `[run] max_llm_calls` | Budget d'appels LLM (voir le calibrage ci-dessous) |
    | `[run] deadline` | Heure de fin de l'analyse LLM, ex. `"16:15"` |
    | `[run] report_every_s` | Intervalle entre deux rapports partiels |
-   | `[[providers]] priority` | Le plus petit est préféré. Ollama (priorité 10) ne sert que si le proxy tombe. |
+   | `[[providers]] priority` | Le plus petit est préféré : gemini (0), puis proxy (5), puis ollama (10). Seul le meilleur niveau disponible travaille. |
+   | `[[providers]] model` | Modèle demandé, par exemple `gemini-2.5-flash` |
+   | `[[providers]] extra_body` | Champs ajoutés à chaque requête, par exemple `reasoning_effort` |
    | `[[providers]] max_concurrency` | Nombre d'appels simultanés vers ce provider |
    | `[[providers]] health_mode` | `models` (GET `/models` puis mini complétion) ou `chat` (POST seulement) |
+
+### Gemini : quota et confidentialité
+
+- **Endpoint** : Gemini est appelé via l'endpoint compatible OpenAI de Google (`…/v1beta/openai`), avec le même client que les autres providers.
+- **Réflexion du modèle** : `reasoning_effort = "none"` l'empêche de consommer les tokens de réponse. Pour un modèle qui ne permet pas de la couper, mettre `"low"`.
+- **Quota gratuit** : il est limité, par minute et par jour. Les erreurs 429 sont réessayées. Si elles persistent, gemini est mis de côté et le proxy prend le relais. Garder `max_concurrency` bas (1 ou 2).
+- **Confidentialité** : les morceaux de code sont envoyés à Google, et l'offre gratuite peut servir à l'entraînement. **Les secrets sont masqués avant tout envoi au LLM**, quel que soit le provider. L'analyse statique les détecte et les signale de son côté.
 
 ### Vérification
 
 ```powershell
 python -m auditor ping                     # chaque provider répond-il ?
-python -m auditor bench --provider proxy --concurrency 1,2,4 --chunks 4
+python -m auditor agent security tests/fixtures/mini_repo/server.js --provider gemini --max-chunks 1
+python -m auditor bench --provider gemini --concurrency 1,2 --chunks 6
 ```
 
 `bench` mesure le débit du modèle (morceaux/min, latences, taux de JSON valide) et conseille une valeur de `max_concurrency`.
@@ -116,7 +128,28 @@ python -m auditor audit C:\audits\<repo> --deadline 16:15 --resume   # après un
 ```
 
 Pendant l'analyse, la progression s'affiche dans le terminal et dans `reports/<repo>/run.log`.
-Si le proxy ne répond plus, les appels basculent automatiquement sur Ollama. Si aucun provider ne répond, l'audit continue en analyse statique seule.
+Si un provider ne répond plus (panne, quota épuisé, clé refusée), les appels basculent automatiquement sur le suivant : gemini → proxy → Ollama. Si aucun provider ne répond, l'audit continue en analyse statique seule.
+
+### Logs
+
+Toutes les commandes écrivent des logs à quatre niveaux : `debug`, `info`, `warning` et `error`.
+
+| Option (avant la sous-commande) | Effet |
+|---|---|
+| *(aucune)* | Console : `warning` et au-delà (réessais, provider écarté, erreurs) |
+| `-v` | Console : `info`, soit les étapes du pipeline et un résumé par morceau analysé par le LLM |
+| `-vv` ou `--log-level debug` | Console : tout le détail, y compris chaque requête HTTP et la réponse brute du modèle |
+| `--log-file chemin` | Journal sur disque, **toujours au niveau debug** (défaut : `logs/auditor.log`, rotation 3 × 5 Mo) |
+| `--no-log-file` | Pas de journal sur disque |
+
+```powershell
+python -m auditor -v audit C:\audits\<repo>          # suivre les étapes en direct
+python -m auditor -vv agent security server.js       # tout voir sur un seul fichier
+Get-Content logs\auditor.log -Wait -Tail 50          # suivre le journal détaillé depuis un autre terminal
+```
+
+Chaque ligne du journal indique la tâche qui l'a produite, par exemple `[llm-gemini-0]` pour le premier worker Gemini.
+**Les secrets sont masqués dans tous les logs**, traces d'erreur comprises. La clé API n'est jamais journalisée, et `logs/` est ignoré par git.
 
 ### Autres commandes
 

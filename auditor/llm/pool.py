@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import asyncio
+import logging
 from collections.abc import Callable, Mapping
 from dataclasses import dataclass, field
 
@@ -13,6 +14,7 @@ from auditor.llm.circuit import CircuitBreaker, CircuitState
 from auditor.llm.client import HealthStatus, LLMClient, OpenAICompatClient
 
 ClientFactory = Callable[[ProviderConfig], LLMClient]
+logger = logging.getLogger(__name__)
 
 
 @dataclass
@@ -28,6 +30,11 @@ class ProviderSlot:
     config: ProviderConfig
     client: LLMClient
     breaker: CircuitBreaker = field(default_factory=CircuitBreaker)
+
+    def __post_init__(self) -> None:
+        """Name the circuit breaker after the provider, for the logs."""
+        if self.breaker.name == "?":
+            self.breaker.name = self.config.name
 
     @property
     def name(self) -> str:
@@ -91,8 +98,14 @@ class ProviderPool:
             try:
                 resolved = provider.resolve_env(environ)
             except ConfigError as exc:
+                logger.warning("provider ignoré : %s", exc)
                 errors.append(str(exc))
                 continue
+            logger.debug(
+                "provider %s : %s, modèle %s, priorité %d, concurrence %d, timeout %.0f s, santé %s",
+                resolved.name, resolved.base_url, resolved.model, resolved.priority,
+                resolved.max_concurrency, resolved.request_timeout_s, resolved.health_mode.value,
+            )
             slots.append(ProviderSlot(config=resolved, client=factory(resolved)))
         return cls(slots, errors)
 
@@ -113,12 +126,18 @@ class ProviderPool:
         Returns:
             One status per provider, in priority order.
         """
+        logger.info("vérification de %d provider(s)…", len(self.slots))
         statuses = await asyncio.gather(*(slot.client.health(timeout=timeout) for slot in self.slots))
         for slot, status in zip(self.slots, statuses, strict=True):
             if status.ok:
                 slot.breaker.record_success()
             else:
                 slot.breaker.trip()
+        active = [slot.name for slot in self.active()]
+        if active:
+            logger.info("provider(s) actif(s) : %s", ", ".join(active))
+        else:
+            logger.error("aucun provider LLM disponible")
         return list(statuses)
 
     def available(self) -> list[ProviderSlot]:

@@ -3,18 +3,21 @@
 from __future__ import annotations
 
 import json
+import logging
 import re
 from collections.abc import Sequence
 from typing import TYPE_CHECKING, Any
 
 from pydantic import BaseModel, ValidationError, field_validator
 
-from auditor.detectors.base import make_finding, mask_secret, snippet
-from auditor.detectors.security import find_secret_values, mask_secrets
+from auditor.detectors.base import make_finding, snippet
+from auditor.detectors.security import find_secret_values, mask_secrets, mask_values
 from auditor.models import Axis, Finding, Severity, Source
 
 if TYPE_CHECKING:
     from auditor.agents.base import RuleSpec, WorkItem
+
+logger = logging.getLogger(__name__)
 
 VERIFIED = 0.6
 CONFIRMED = 0.85
@@ -120,6 +123,7 @@ class ResponseParser:
         """
         data = extract_json(raw)
         if data is None:
+            logger.debug("%s : aucun JSON extractible de la réponse", item.chunk.id)
             return None
         if isinstance(data, dict):
             items = data.get("findings", [data] if "rule" in data else [])
@@ -134,6 +138,7 @@ class ResponseParser:
             try:
                 parsed = LLMFindingItem.model_validate(entry)
             except ValidationError:
+                logger.debug("%s : entrée ignorée (format invalide) : %r", item.chunk.id, entry)
                 continue
             finding = self._to_finding(parsed, item, rules, axis)
             if finding is not None:
@@ -152,9 +157,19 @@ class ResponseParser:
         if rule is None:
             rule_id = f"{axis.prefix}-OTHER"
 
-        line, verified = self._locate(entry, lines)
+        # The model saw the chunk with its secrets masked, so its evidence may be the masked line.
+        chunk_secrets = find_secret_values(chunk.text)
+        masked_lines = {number: mask_values(text, chunk_secrets) for number, text in lines.items()}
+        line, verified = self._locate(entry, lines, masked_lines)
         if line is None:
+            logger.debug("%s : constat %s rejeté (ligne %s hors du morceau, preuve introuvable)",
+                         chunk.id, entry.rule, entry.line)
             return None
+        if not verified:
+            logger.debug("%s : constat %s ligne %d non vérifié (preuve absente du code : %r)",
+                         chunk.id, entry.rule, line, entry.evidence[:120])
+        if rule is None:
+            logger.debug("%s : règle inconnue %r → %s", chunk.id, entry.rule, rule_id)
         if verified:
             confidence = VERIFIED
             if any(
@@ -181,9 +196,7 @@ class ResponseParser:
 
         def clean(text: str) -> str:
             """Mask the chunk's secrets, then any other recognisable secret."""
-            for value in known_secrets:
-                text = text.replace(value, mask_secret(value))
-            return mask_secrets(text)
+            return mask_secrets(mask_values(text, known_secrets))
 
         return make_finding(
             axis=axis,
@@ -199,23 +212,34 @@ class ResponseParser:
         )
 
     @staticmethod
-    def _locate(entry: LLMFindingItem, lines: dict[int, str]) -> tuple[int | None, bool]:
+    def _locate(
+        entry: LLMFindingItem, lines: dict[int, str], masked_lines: dict[int, str] | None = None
+    ) -> tuple[int | None, bool]:
         """Return the line of the finding and whether its evidence was found in the chunk.
 
         The evidence is searched on the given line first, then within the tolerance, then in the
-        whole chunk (the model often gets line numbers slightly wrong).
+        whole chunk (the model often gets line numbers slightly wrong). It may match either the raw
+        line or the line with its secrets masked, which is what the model was shown.
         """
         evidence = _normalise(entry.evidence)
+        masked_lines = masked_lines or {}
+
+        def matches(number: int) -> bool:
+            """Whether the evidence appears on this line, raw or masked."""
+            return evidence in _normalise(lines[number]) or evidence in _normalise(
+                masked_lines.get(number, "")
+            )
+
         if evidence:
-            if entry.line in lines and evidence in _normalise(lines[entry.line]):
+            if entry.line in lines and matches(entry.line):
                 return entry.line, True
             if entry.line is not None:
                 for delta in range(1, LINE_TOLERANCE + 1):
                     for candidate in (entry.line - delta, entry.line + delta):
-                        if candidate in lines and evidence in _normalise(lines[candidate]):
+                        if candidate in lines and matches(candidate):
                             return candidate, True
-            for number, text in lines.items():
-                if evidence in _normalise(text):
+            for number in lines:
+                if matches(number):
                     return number, True
         if entry.line in lines:
             return entry.line, False

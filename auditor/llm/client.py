@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import asyncio
+import logging
 import random
 import time
 from collections.abc import Awaitable, Callable
@@ -15,6 +16,7 @@ from pydantic import BaseModel
 from auditor.config import HealthMode, ProviderConfig
 
 Sleep = Callable[[float], Awaitable[None]]
+logger = logging.getLogger(__name__)
 
 
 # --------------------------------------------------------------------------- errors
@@ -252,9 +254,19 @@ class OpenAICompatClient:
         """
         payload = self._chat_payload(messages, json_mode=json_mode, max_tokens=max_tokens,
                                      temperature=temperature)
+        size = sum(len(m.get("content", "")) for m in messages)
+        logger.debug("[%s] chat → %s : %d messages, %d caractères, max_tokens=%s, json=%s",
+                     self.name, self.cfg.model, len(messages), size, max_tokens, json_mode)
         start = self._clock()
         data = await self._post_json("chat/completions", payload, retry=self._retry)
-        return self._parse_chat(data, latency_s=self._clock() - start)
+        response = self._parse_chat(data, latency_s=self._clock() - start)
+        logger.debug("[%s] chat ← %.1f s, tokens prompt=%s réponse=%s, %d caractères",
+                     self.name, response.latency_s, response.prompt_tokens, response.completion_tokens,
+                     len(response.content))
+        if not response.content.strip():
+            logger.warning("[%s] réponse vide du modèle %s (max_tokens trop bas ou réflexion trop longue ?)",
+                           self.name, self.cfg.model)
+        return response
 
     async def health(self, timeout: float | None = None) -> HealthStatus:
         """Check that the provider answers, accepts the key and has the model loaded.
@@ -279,9 +291,11 @@ class OpenAICompatClient:
             data = await self._post_json("chat/completions", payload, retry=NO_RETRY, timeout=timeout)
             self._parse_chat(data, latency_s=0.0)
         except LLMError as err:
+            logger.warning("[%s] santé KO : %s", self.name, err.message)
             return HealthStatus(provider=self.name, ok=False, model=self.cfg.model, detail=err.message)
-        return HealthStatus(provider=self.name, ok=True, model=self.cfg.model,
-                            latency_s=self._clock() - start, detail="OK")
+        latency = self._clock() - start
+        logger.info("[%s] santé OK (%s, %.1f s)", self.name, self.cfg.model, latency)
+        return HealthStatus(provider=self.name, ok=True, model=self.cfg.model, latency_s=latency, detail="OK")
 
     # ------------------------------------------------------------------ internals
 
@@ -317,8 +331,13 @@ class OpenAICompatClient:
             else:
                 retryable = retry.is_retryable(error)
             if not retryable or attempt >= retry.max_attempts:
+                logger.debug("[%s] POST %s abandonné après %d tentative(s) : %s",
+                             self.name, path, attempt, error.message)
                 raise error
-            await self._sleep(self._retry_delay(error, attempt, retry))
+            delay = self._retry_delay(error, attempt, retry)
+            logger.warning("[%s] %s — nouvel essai %d/%d dans %.1f s",
+                           self.name, error.message, attempt + 1, retry.max_attempts, delay)
+            await self._sleep(delay)
 
     async def _send(self, method: str, path: str, *, json: Any = None,
                     timeout: float | None = None) -> httpx.Response:
@@ -329,7 +348,13 @@ class OpenAICompatClient:
         try:
             # The slot is released even if the task is cancelled (deadline, Ctrl+C).
             async with self._slots:
-                return await self._http.request(method, path, json=json, **kwargs)
+                started = time.perf_counter()
+                response = await self._http.request(method, path, json=json, **kwargs)
+                logger.debug("[%s] %s %s → HTTP %d en %.2f s", self.name, method, response.request.url,
+                             response.status_code, time.perf_counter() - started)
+                if not response.is_success:
+                    logger.debug("[%s] corps de l'erreur : %s", self.name, response.text[:500])
+                return response
         except httpx.ConnectTimeout as exc:
             raise LLMUnavailableError("délai de connexion dépassé (réseau ou serveur injoignable)",
                                       provider=self.name) from exc

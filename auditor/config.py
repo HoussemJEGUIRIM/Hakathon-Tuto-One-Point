@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import logging
 import os
 import tomllib
 from collections.abc import Mapping
@@ -13,6 +14,8 @@ from typing import Any
 from pydantic import BaseModel, Field, SecretStr, ValidationError, field_validator, model_validator
 
 from auditor.models import Axis
+
+logger = logging.getLogger(__name__)
 
 
 class ConfigError(Exception):
@@ -171,7 +174,11 @@ class Settings(BaseModel):
                     "utilise api_key_env et le fichier .env"
                 )
         try:
-            return cls(**data.get("run", {}), providers=providers)
+            settings = cls(**data.get("run", {}), providers=providers)
+            logger.debug("configuration %s : axes %s, budget %d, providers %s", path,
+                         [a.value for a in settings.axes], settings.max_llm_calls,
+                         [p.name for p in settings.providers])
+            return settings
         except ValidationError as exc:
             raise ConfigError(f"configuration invalide ({path}) :\n{_format_errors(exc)}") from exc
 
@@ -227,6 +234,10 @@ def load_environment(env_file: str | Path | None = ".env") -> dict[str, str]:
     if env_file is not None:
         path = Path(env_file)
         if path.is_file():
-            merged.update(parse_dotenv(path.read_text(encoding="utf-8")))
+            values = parse_dotenv(path.read_text(encoding="utf-8"))
+            logger.debug("%s : variables %s (valeurs jamais journalisées)", path, sorted(values))
+            merged.update(values)
+        else:
+            logger.debug("%s absent : seules les variables d'environnement sont utilisées", path)
     merged.update(os.environ)
     return merged

@@ -15,4 +15,6 @@ __pycache__/
 # Checkpoints de reprise (les rapports eux-mêmes sont commités)
 reports/**/.checkpoint/
 reports/**/run.log
+# Journaux détaillés (auditor --log-file)
+logs/
 .claude

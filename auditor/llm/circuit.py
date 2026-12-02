@@ -2,9 +2,12 @@
 
 from __future__ import annotations
 
+import logging
 import time
 from collections.abc import Callable
 from enum import StrEnum
+
+logger = logging.getLogger(__name__)
 
 
 class CircuitState(StrEnum):
@@ -25,6 +28,7 @@ class CircuitBreaker:
         failure_threshold: Consecutive failures that open the circuit.
         cooldown_s: Time the circuit stays open before a probe is allowed.
         clock: Monotonic clock, injectable for tests.
+        name: Provider name, used in logs.
     """
 
     def __init__(
@@ -32,10 +36,12 @@ class CircuitBreaker:
         failure_threshold: int = 3,
         cooldown_s: float = 60.0,
         clock: Callable[[], float] = time.monotonic,
+        name: str = "?",
     ) -> None:
         """Create a closed circuit breaker."""
         if failure_threshold < 1:
             raise ValueError("failure_threshold doit être >= 1")
+        self.name = name
         self.failure_threshold = failure_threshold
         self.cooldown_s = cooldown_s
         self._clock = clock
@@ -50,6 +56,7 @@ class CircuitBreaker:
         if self._state is CircuitState.OPEN and self._clock() - self._opened_at >= self.cooldown_s:
             self._state = CircuitState.HALF_OPEN
             self._probe_in_flight = False
+            logger.info("[%s] circuit semi-ouvert : un appel de test est autorisé", self.name)
         return self._state
 
     def remaining_cooldown(self) -> float:
@@ -73,6 +80,8 @@ class CircuitBreaker:
 
     def record_success(self) -> None:
         """Close the circuit and reset the failure count."""
+        if self._state is not CircuitState.CLOSED:
+            logger.info("[%s] circuit refermé : provider de nouveau utilisé", self.name)
         self._state = CircuitState.CLOSED
         self._failures = 0
         self._probe_in_flight = False
@@ -83,6 +92,7 @@ class CircuitBreaker:
             self._open()
             return
         self._failures += 1
+        logger.debug("[%s] échec %d/%d", self.name, self._failures, self.failure_threshold)
         if self._failures >= self.failure_threshold:
             self._open()
 
@@ -92,6 +102,7 @@ class CircuitBreaker:
 
     def _open(self) -> None:
         """Switch to the open state and start the cooldown."""
+        logger.warning("[%s] circuit ouvert : provider écarté pendant %.0f s", self.name, self.cooldown_s)
         self._state = CircuitState.OPEN
         self._opened_at = self._clock()
         self._failures = 0

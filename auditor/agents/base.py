@@ -3,17 +3,21 @@
 from __future__ import annotations
 
 import hashlib
+import logging
 from abc import ABC
 from typing import ClassVar
 
 from pydantic import BaseModel, ConfigDict, Field
 
 from auditor.agents.parser import ResponseParser
+from auditor.detectors.security import find_secret_values, mask_values
 from auditor.explore.models import Chunk, FileKind
 from auditor.llm.client import LLMClient
 from auditor.models import Axis, Finding, Severity
 
-JSON_REMINDER = "Your previous answer was not valid JSON. Reply with the JSON object only."
+logger = logging.getLogger(__name__)
+
+JSON_REMINDER ="Your previous answer was not valid JSON. Reply with the JSON object only."
 
 
 class RuleSpec(BaseModel):
@@ -125,7 +129,9 @@ class AxisAgent(ABC):
         if item.hints:
             suspects = ", ".join(f"line {h.location.line} {h.rule_id}" for h in item.hints)
             parts.append(f"Static analysis suspects: {suspects}")
-        parts += ["Code:", chunk.numbered()]
+        # Secrets never leave the machine: they are found on the raw text (the line-number prefix
+        # would hide assignments from the patterns) and masked in the numbered text sent to the model.
+        parts += ["Code:", mask_values(chunk.numbered(), find_secret_values(chunk.text))]
         return [
             {"role": "system", "content": self.system_prompt()},
             {"role": "user", "content": "\n".join(parts)},
@@ -145,11 +151,17 @@ class AxisAgent(ABC):
             LLMError: The call itself failed (network, authentication, timeout...).
         """
         messages = self.build_messages(item)
+        logger.debug("%s %s : analyse (priorité %d, %d indice(s) statique(s))",
+                     self.axis.value, item.chunk.id, item.priority, len(item.hints))
         response = await client.complete(messages, json_mode=True, max_tokens=self.max_tokens)
         latency = response.latency_s
+        logger.debug("%s %s : réponse brute de %s :\n%s",
+                     self.axis.value, item.chunk.id, response.provider, response.content[:2000])
         findings = self.parser.parse(response.content, item, self.rules, self.axis)
         calls = 1
         if findings is None:
+            logger.warning("%s %s : réponse non JSON de %s, relance avec un rappel",
+                           self.axis.value, item.chunk.id, response.provider)
             retry = [
                 *messages,
                 {"role": "assistant", "content": response.content},
@@ -159,6 +171,11 @@ class AxisAgent(ABC):
             latency += response.latency_s
             findings = self.parser.parse(response.content, item, self.rules, self.axis)
             calls = 2
+            if findings is None:
+                logger.warning("%s %s : toujours pas de JSON après le rappel, morceau sans constat LLM",
+                               self.axis.value, item.chunk.id)
+        logger.info("%s %s : %d constat(s) LLM en %.1f s (%s)", self.axis.value, item.chunk.id,
+                    len(findings or []), latency, response.provider)
         return AgentResult(
             item=item,
             findings=findings or [],

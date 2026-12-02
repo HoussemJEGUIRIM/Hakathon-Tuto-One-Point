@@ -151,6 +151,24 @@ def test_secrets_are_masked_in_llm_output():
     assert SECRET not in finding.evidence and SECRET not in finding.recommendation
 
 
+def test_secrets_never_reach_the_model():
+    aws = "AKIA" + "Z" * 16
+    code = f'const password = "{SECRET}";\nconst key = "{aws}";'
+    _, user = SecurityAgent().build_messages(item(text=code, start=1))
+    assert SECRET not in user["content"] and aws not in user["content"]
+    assert '1| const password = "' in user["content"] and "****" in user["content"]
+
+
+def test_masked_evidence_from_the_model_is_still_verified():
+    code = f'const x = 1;\nconst password = "{SECRET}";'
+    work_item = item(text=code, start=1)
+    _, user = SecurityAgent().build_messages(work_item)
+    masked_line = user["content"].splitlines()[-1].split("| ", 1)[1]  # what the model saw
+    (finding,) = parse(answer(rule="SEC-SECRET", line=2, evidence=masked_line), work_item)
+    assert finding.location.line == 2 and finding.confidence == 0.6
+    assert SECRET not in finding.evidence
+
+
 def test_unparsable_and_empty_answers():
     assert parse("désolé, je ne peux pas") is None
     assert parse('{"findings": []}') == []

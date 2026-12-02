@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import asyncio
 import itertools
+import logging
 import re
 from collections import Counter
 from collections.abc import Iterable
@@ -13,7 +14,9 @@ from auditor.explore.chunker import Chunker
 from auditor.explore.models import Chunk, FileKind, SourceFile
 from auditor.models import Axis, Finding, Severity
 
-_ENTRY_POINT_RE = re.compile(
+logger = logging.getLogger(__name__)
+
+_ENTRY_POINT_RE =re.compile(
     r"(?i)(^|/)(index\.(html?|php|jsx?|tsx?)|app\.\w+|server\.\w+|main\.\w+)$|(^|/)(routes|api|controllers)/"
 )
 _LOW_VALUE_RE = re.compile(r"(?i)(^|/)(tests?|__tests__|spec|docs?|examples?|fixtures?)/")
@@ -144,20 +147,28 @@ class WorkScheduler:
                 self._put(item)
                 self.scheduled[axis] += 1
                 queued += 1
+        logger.debug("%s : %d morceau(x) planifié(s) pour le LLM (file : %d)",
+                     file.path, queued, self.queue.qsize())
         return queued
 
     def requeue(self, item: WorkItem, *, count_attempt: bool = True) -> None:
         """Put an item back on the queue, counting a failed attempt unless told otherwise."""
         if count_attempt:
             item = item.model_copy(update={"attempts": item.attempts + 1})
+            logger.debug("%s (%s) remis en file, tentative %d", item.chunk.id, item.axis.value, item.attempts)
         self._put(item)
 
     def record_skipped(self, item: WorkItem, reason: str) -> None:
         """Record an item that will not be analysed (budget, repeated failures, no provider)."""
+        if not self.skipped or self.skipped[-1][1] != reason:
+            logger.warning("morceaux non analysés par le LLM : %s", reason)
+        logger.debug("%s (%s) non analysé : %s", item.chunk.id, item.axis.value, reason)
         self.skipped.append((item, reason))
 
     def close(self) -> None:
         """Refuse further submissions (the queue may still hold items)."""
+        logger.info("planification terminée : %s, %d repris d'un checkpoint",
+                    dict(self.scheduled) or "rien", sum(self.resumed.values()))
         self.closed = True
 
     def pending_items(self) -> list[WorkItem]:

@@ -79,11 +79,22 @@ def find_secret_values(text: str) -> list[str]:
     return sorted(values, key=len, reverse=True)
 
 
-def mask_secrets(text: str) -> str:
-    """Return ``text`` with every secret value found by :func:`find_secret_values` masked."""
-    for value in find_secret_values(text):
+def mask_values(text: str, values: list[str]) -> str:
+    """Return ``text`` with each of ``values`` masked, wherever it appears (even out of context).
+
+    Args:
+        text: Text to clean.
+        values: Secret values, typically from :func:`find_secret_values` on another text; longest
+            first so that a value containing another one is masked whole.
+    """
+    for value in values:
         text = text.replace(value, mask_secret(value))
     return text
+
+
+def mask_secrets(text: str) -> str:
+    """Return ``text`` with every secret value found by :func:`find_secret_values` masked."""
+    return mask_values(text, find_secret_values(text))
 
 
 class SecretDetector(Detector):
