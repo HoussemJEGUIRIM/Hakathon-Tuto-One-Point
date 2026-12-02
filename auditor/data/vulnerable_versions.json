@@ -1,0 +1,24 @@
+{
+  "_comment": "Small offline table of well-known vulnerable versions. Not exhaustive: run pip-audit / npm audit when online.",
+  "npm": {
+    "lodash": [{"below": "4.17.21", "id": "CVE-2021-23337", "summary": "injection de commande via template()"}],
+    "minimist": [{"below": "1.2.6", "id": "CVE-2021-44906", "summary": "pollution de prototype"}],
+    "jquery": [{"below": "3.5.0", "id": "CVE-2020-11022", "summary": "XSS dans les méthodes de manipulation du DOM"}],
+    "moment": [{"below": "2.29.4", "id": "CVE-2022-31129", "summary": "déni de service (ReDoS) au parsing de dates"}],
+    "axios": [{"below": "0.21.2", "id": "CVE-2021-3749", "summary": "déni de service (ReDoS)"}],
+    "express": [{"below": "4.19.2", "id": "CVE-2024-29041", "summary": "redirection ouverte"}],
+    "jsonwebtoken": [{"below": "9.0.0", "id": "CVE-2022-23529", "summary": "vérification de signature contournable"}],
+    "node-fetch": [{"below": "2.6.7", "id": "CVE-2022-0235", "summary": "fuite d'en-têtes vers un tiers"}],
+    "handlebars": [{"below": "4.7.7", "id": "CVE-2021-23369", "summary": "exécution de code à distance"}]
+  },
+  "pypi": {
+    "requests": [{"below": "2.31.0", "id": "CVE-2023-32681", "summary": "fuite de l'en-tête Proxy-Authorization"}],
+    "pyyaml": [{"below": "5.4", "id": "CVE-2020-14343", "summary": "exécution de code via full_load"}],
+    "jinja2": [{"below": "3.1.3", "id": "CVE-2024-22195", "summary": "XSS via le filtre xmlattr"}],
+    "flask": [{"below": "2.2.5", "id": "CVE-2023-30861", "summary": "fuite de cookie de session via un cache"}],
+    "pillow": [{"below": "10.0.1", "id": "CVE-2023-4863", "summary": "dépassement de tampon (libwebp)"}]
+  },
+  "composer": {
+    "guzzlehttp/guzzle": [{"below": "7.4.5", "id": "CVE-2022-31090", "summary": "fuite d'identifiants lors d'une redirection"}]
+  }
+}

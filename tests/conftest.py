@@ -2,6 +2,9 @@
 
 from __future__ import annotations
 
+import asyncio
+import json
+import re
 import shutil
 from collections.abc import Callable
 from pathlib import Path
@@ -12,7 +15,8 @@ import pytest
 from pydantic import SecretStr
 
 from auditor.config import HealthMode, ProviderConfig
-from auditor.llm.client import OpenAICompatClient
+from auditor.llm.client import HealthStatus, LLMResponse, OpenAICompatClient
+from auditor.llm.pool import ProviderPool, ProviderSlot
 
 FIXTURES = Path(__file__).resolve().parent / "fixtures"
 FAKE_KEY = "sk-test-0123456789-secret"
@@ -55,6 +59,97 @@ class SleepRecorder:
     async def __call__(self, delay: float) -> None:
         """Record the requested delay."""
         self.delays.append(delay)
+
+
+Responder = Callable[[list[dict[str, str]]], "str | Exception"]
+_CODE_LINE_RE = re.compile(r"^\s*(\d+)\| (.*)$")
+
+
+class FakeLLM:
+    """Scriptable LLM client: ``responder(messages)`` returns the answer text or an exception to raise.
+
+    Args:
+        name: Provider name.
+        responder: Answer factory; defaults to "no finding".
+        healthy: Result of the health check.
+        delay: Simulated latency of each call, in seconds.
+    """
+
+    def __init__(
+        self,
+        name: str = "proxy",
+        responder: Responder | None = None,
+        healthy: bool = True,
+        delay: float = 0.0,
+    ) -> None:
+        """Record the behaviour; ``calls`` counts the completions."""
+        self.name = name
+        self.responder = responder or (lambda messages: '{"findings": []}')
+        self.healthy = healthy
+        self.delay = delay
+        self.calls = 0
+        self.seen: list[list[dict[str, str]]] = []
+
+    async def complete(self, messages, *, json_mode=False, max_tokens=None, temperature=0.1):
+        """Return the scripted answer, after the simulated latency."""
+        self.calls += 1
+        self.seen.append(messages)
+        if self.delay:
+            await asyncio.sleep(self.delay)
+        answer = self.responder(messages)
+        if isinstance(answer, Exception):
+            raise answer
+        return LLMResponse(content=answer, provider=self.name, model="fake-model", latency_s=self.delay)
+
+    async def health(self, timeout=None):
+        """Return the configured health."""
+        return HealthStatus(
+            provider=self.name, ok=self.healthy, model="fake-model", detail="OK" if self.healthy else "KO"
+        )
+
+    async def aclose(self):
+        """Nothing to close."""
+
+
+def finding_when(pattern: str, rule: str, severity: str = "major") -> Responder:
+    """Return a responder reporting ``rule`` on the first snippet line matching ``pattern``."""
+    regex = re.compile(pattern)
+
+    def respond(messages):
+        """Look for the pattern in the numbered code of the user message."""
+        for line in messages[1]["content"].split("\n"):
+            match = _CODE_LINE_RE.match(line)
+            if match and regex.search(match.group(2)):
+                return json.dumps(
+                    {
+                        "findings": [
+                            {
+                                "rule": rule,
+                                "line": int(match.group(1)),
+                                "severity": severity,
+                                "evidence": match.group(2).strip(),
+                                "title": "Constat du LLM",
+                                "fix": "Corriger ceci.",
+                            }
+                        ]
+                    }
+                )
+        return '{"findings": []}'
+
+    return respond
+
+
+def fake_pool(*providers: tuple[FakeLLM, int], max_concurrency: int = 2) -> ProviderPool:
+    """Build a provider pool from ``(client, priority)`` pairs."""
+    return ProviderPool(
+        [
+            ProviderSlot(
+                config=provider_config(name=client.name, priority=priority, max_concurrency=max_concurrency),
+                client=client,
+            )
+            for client, priority in providers
+        ]
+    )
 
 
 def build_mini_repo(dest: Path) -> Path:

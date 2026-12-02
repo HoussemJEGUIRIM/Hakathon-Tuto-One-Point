@@ -26,6 +26,9 @@ auditor = "auditor.cli:main"
 [tool.setuptools.packages.find]
 include = ["auditor*"]
 
+[tool.setuptools.package-data]
+auditor = ["data/*.json"]
+
 [tool.pytest.ini_options]
 asyncio_mode = "auto"
 asyncio_default_fixture_loop_scope = "function"

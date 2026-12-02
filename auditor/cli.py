@@ -1,4 +1,4 @@
-"""Command-line interface: ``ping`` (step 01) and ``explore`` (step 02)."""
+"""Command-line interface: ping, explore, scan, agent, bench and audit."""
 
 from __future__ import annotations
 
@@ -6,16 +6,34 @@ import argparse
 import asyncio
 import sys
 import time
-from collections.abc import Sequence
+from collections.abc import AsyncIterator, Sequence
+from dataclasses import dataclass, field
+from datetime import datetime
+from pathlib import Path
 from typing import TextIO
 
 import httpx
 
+from auditor.commands import agent_command, audit_command, bench_command
 from auditor.config import ConfigError, Settings, load_environment
-from auditor.explore import Chunker, ExploreError, ExploreOptions, FileKind, RepoExplorer, RepoInventory
+from auditor.detectors import ExternalToolRunner, StaticAnalysisRunner
+from auditor.explore import (
+    Chunker,
+    ExploreError,
+    ExploreOptions,
+    FileKind,
+    RepoExplorer,
+    RepoInventory,
+    SourceFile,
+)
 from auditor.explore.models import format_size
 from auditor.llm.client import HealthStatus
 from auditor.llm.pool import ProviderPool
+from auditor.models import Axis, Finding, Severity
+from auditor.pipeline import RunOptions
+
+SEVERITY_LABELS = {Severity.CRITICAL: "CRITIQUE", Severity.MAJOR: "MAJEURE", Severity.MINOR: "MINEURE"}
+AXIS_LABELS = {Axis.ACCESSIBILITY: "Accessibilité", Axis.SECURITY: "Sécurité", Axis.GREEN_IT: "Green IT"}
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -32,14 +50,86 @@ def build_parser() -> argparse.ArgumentParser:
     sub = parser.add_subparsers(dest="command")
 
     ping = sub.add_parser("ping", help="vérifie que chaque provider LLM répond")
-    ping.add_argument("--timeout", type=float, default=120.0,
-                      help="délai max par provider en secondes (défaut : 120)")
+    ping.add_argument(
+        "--timeout", type=float, default=120.0, help="délai max par provider en secondes (défaut : 120)"
+    )
 
     explore = sub.add_parser("explore", help="inventorie un dépôt et affiche ses statistiques")
     explore.add_argument("repo", help="dossier du dépôt à explorer")
-    explore.add_argument("--tree-lines", type=int, default=40,
-                         help="nombre max de lignes d'arborescence affichées (défaut : 40)")
+    explore.add_argument(
+        "--tree-lines",
+        type=int,
+        default=40,
+        help="nombre max de lignes d'arborescence affichées (défaut : 40)",
+    )
+
+    scan = sub.add_parser("scan", help="analyse statique d'un dépôt (sans LLM)")
+    scan.add_argument("repo", help="dossier du dépôt à analyser")
+    scan.add_argument("--no-processes", action="store_true", help="threads au lieu de processus (débogage)")
+    scan.add_argument(
+        "--show-hints",
+        action="store_true",
+        help="affiche aussi les indices à faible confiance destinés au LLM",
+    )
+
+    axis_names = [axis.value for axis in Axis]
+    agent = sub.add_parser("agent", help="lance un agent LLM sur un fichier (réponse brute + constats)")
+    agent.add_argument("axis", choices=axis_names, help="axe à vérifier")
+    agent.add_argument("file", help="fichier à analyser")
+    agent.add_argument("--provider", help="provider à utiliser (défaut : le provider actif)")
+    agent.add_argument(
+        "--max-chunks", type=int, default=3, help="nombre max de morceaux analysés (défaut : 3)"
+    )
+
+    bench = sub.add_parser("bench", help="mesure le débit d'un provider selon la concurrence")
+    bench.add_argument("--provider", required=True, help="provider à mesurer")
+    bench.add_argument("--concurrency", default="1,2,4", help="niveaux testés, ex. 1,2,4 (défaut)")
+    bench.add_argument("--repo", help="dépôt d'exemple (défaut : tests/fixtures/mini_repo)")
+    bench.add_argument("--chunks", type=int, default=12, help="morceaux par niveau (défaut : 12)")
+
+    audit = sub.add_parser("audit", help="audit complet : statique + LLM, rapport dans reports/")
+    audit.add_argument("repo", help="dossier du dépôt à auditer")
+    audit.add_argument("--axes", help=f"axes séparés par des virgules ({','.join(axis_names)})")
+    audit.add_argument("--no-llm", action="store_true", help="analyse statique uniquement")
+    audit.add_argument("--deadline", help="heure de fin de l'analyse, ex. 16:30 (défaut : auditor.toml)")
+    audit.add_argument(
+        "--max-llm-calls", type=int, default=-1, help="budget d'appels LLM (défaut : auditor.toml)"
+    )
+    audit.add_argument(
+        "--report-every",
+        type=float,
+        default=-1,
+        help="secondes entre deux rapports partiels (défaut : auditor.toml)",
+    )
+    audit.add_argument(
+        "--resume", action="store_true", help="reprend après un crash sans refaire le travail fait"
+    )
+    audit.add_argument("--no-processes", action="store_true", help="threads au lieu de processus (débogage)")
+    audit.add_argument("--out", help="dossier du rapport (défaut : reports/<nom du dépôt>)")
+    audit.add_argument("--git-commit", action="store_true", help="commite le dossier du rapport (sans push)")
     return parser
+
+
+def _run_options(args: argparse.Namespace) -> RunOptions:
+    """Build the audit options from the parsed arguments (unset values come from auditor.toml)."""
+    deadline = None
+    if args.deadline:
+        try:
+            deadline = datetime.strptime(args.deadline, "%H:%M").time()
+        except ValueError as exc:
+            raise SystemExit(f"--deadline : format attendu HH:MM (reçu « {args.deadline} »)") from exc
+    axes = [Axis(name.strip()) for name in args.axes.split(",")] if args.axes else []
+    return RunOptions(
+        axes=axes,
+        use_llm=not args.no_llm,
+        deadline=deadline,
+        max_llm_calls=args.max_llm_calls,
+        resume=args.resume,
+        use_processes=not args.no_processes,
+        report_every_s=args.report_every,
+        out_dir=Path(args.out) if args.out else None,
+        git_commit=args.git_commit,
+    )
 
 
 def main(argv: Sequence[str] | None = None) -> int:
@@ -57,6 +147,37 @@ def main(argv: Sequence[str] | None = None) -> int:
         return asyncio.run(ping_command(args.config, args.env_file, args.timeout))
     if args.command == "explore":
         return asyncio.run(explore_command(args.repo, tree_lines=args.tree_lines))
+    if args.command == "scan":
+        return asyncio.run(
+            scan_command(args.repo, use_processes=not args.no_processes, show_hints=args.show_hints)
+        )
+    if args.command == "agent":
+        return asyncio.run(
+            agent_command(
+                Axis(args.axis),
+                args.file,
+                config_path=args.config,
+                env_file=args.env_file,
+                provider=args.provider,
+                max_chunks=args.max_chunks,
+            )
+        )
+    if args.command == "bench":
+        levels = [int(level) for level in args.concurrency.split(",") if level.strip()]
+        return asyncio.run(
+            bench_command(
+                args.provider,
+                levels,
+                repo=args.repo,
+                chunks=args.chunks,
+                config_path=args.config,
+                env_file=args.env_file,
+            )
+        )
+    if args.command == "audit":
+        return asyncio.run(
+            audit_command(args.repo, _run_options(args), config_path=args.config, env_file=args.env_file)
+        )
     parser.print_help()
     return 2
 
@@ -221,6 +342,145 @@ def format_inventory(inventory: RepoInventory, chunker: Chunker, elapsed_s: floa
     return "\n".join(parts)
 
 
+# --------------------------------------------------------------------------- scan
+
+
+@dataclass
+class ScanOutcome:
+    """Everything produced by a static scan.
+
+    Attributes:
+        inventory: Explored repository.
+        findings: Confident findings (files, repository and external tools).
+        hints: Low-confidence findings meant for the LLM.
+        errors: Detector and tool failures.
+        elapsed_s: Total duration.
+    """
+
+    inventory: RepoInventory
+    findings: list[Finding] = field(default_factory=list)
+    hints: list[Finding] = field(default_factory=list)
+    errors: list[str] = field(default_factory=list)
+    elapsed_s: float = 0.0
+
+
+async def run_static_scan(
+    repo: str, *, use_processes: bool = True, options: ExploreOptions | None = None
+) -> ScanOutcome:
+    """Explore a repository and run every static detector, streaming files into the analysis.
+
+    Args:
+        repo: Repository directory.
+        use_processes: Use worker processes (``False``: threads).
+        options: Exploration settings.
+
+    Returns:
+        The scan outcome.
+
+    Raises:
+        ExploreError: The repository cannot be explored.
+    """
+    start = time.perf_counter()
+    explorer = RepoExplorer(options)
+    walk = await explorer.walk(repo)
+    files: list[SourceFile] = []
+
+    async def tee() -> AsyncIterator[SourceFile]:
+        """Forward the files to the analysis while keeping them for the inventory."""
+        async for file in explorer.iter_files(walk):
+            files.append(file)
+            yield file
+
+    external = ExternalToolRunner()
+    findings: list[Finding] = []
+    hints: list[Finding] = []
+    errors: list[str] = []
+    with StaticAnalysisRunner(use_processes=use_processes) as runner:
+        external_task = asyncio.create_task(external.run(walk.root))  # runs alongside the detectors
+        async for result in runner.run(tee()):
+            findings += result.findings
+            hints += result.hints
+            errors += [f"{result.path} : {error}" for error in result.errors]
+        files.sort(key=lambda f: f.path)
+        inventory = RepoInventory(
+            root=str(walk.root),
+            files=files,
+            manifests=explorer.parse_manifests(files),
+            skipped_dirs=walk.skipped_dirs,
+        )
+        repo_result = runner.run_repo_level(inventory)
+        findings += repo_result.findings + await external_task
+        hints += repo_result.hints
+        errors += repo_result.errors + external.errors
+    return ScanOutcome(
+        inventory=inventory,
+        findings=findings,
+        hints=hints,
+        errors=errors,
+        elapsed_s=time.perf_counter() - start,
+    )
+
+
+def sort_findings(findings: list[Finding]) -> list[Finding]:
+    """Sort by severity (most serious first), then path and line."""
+    return sorted(
+        findings, key=lambda f: (-f.severity.rank, f.location.file, f.location.line or 0, f.rule_id)
+    )
+
+
+def format_finding(finding: Finding) -> str:
+    """Render one finding on two lines: rule and location, then the evidence."""
+    location = finding.location.file + (f":{finding.location.line}" if finding.location.line else "")
+    head = f"  [{SEVERITY_LABELS[finding.severity]}] {finding.rule_id}  {location}  {finding.title}"
+    return f"{head}\n      {finding.evidence}" if finding.evidence else head
+
+
+async def scan_command(
+    repo: str,
+    *,
+    use_processes: bool = True,
+    show_hints: bool = False,
+    options: ExploreOptions | None = None,
+    out: TextIO | None = None,
+) -> int:
+    """Run the static scan and print the findings grouped by axis.
+
+    Args:
+        repo: Repository directory.
+        use_processes: Use worker processes (``False``: threads).
+        show_hints: Also print low-confidence hints.
+        options: Exploration settings.
+        out: Output stream; defaults to ``sys.stdout``.
+
+    Returns:
+        0 on success, 2 if the repository cannot be explored.
+    """
+    out = out or sys.stdout
+    try:
+        outcome = await run_static_scan(repo, use_processes=use_processes, options=options)
+    except ExploreError as exc:
+        print(f"Erreur : {exc}", file=out)
+        return 2
+
+    parts = [
+        f"Dépôt : {outcome.inventory.root}",
+        f"Analyse statique : {len(outcome.inventory.files)} fichiers en {outcome.elapsed_s:.2f} s — "
+        f"{len(outcome.findings)} constats, {len(outcome.hints)} indices pour le LLM",
+    ]
+    for axis in Axis:
+        axis_findings = sort_findings([f for f in outcome.findings if f.axis is axis])
+        axis_hints = [h for h in outcome.hints if h.axis is axis]
+        parts += ["", f"{AXIS_LABELS[axis]} : {len(axis_findings)} constats, {len(axis_hints)} indices"]
+        parts += [format_finding(f) for f in axis_findings] or ["  aucun constat"]
+        if show_hints and axis_hints:
+            parts.append("  Indices (à confirmer par le LLM) :")
+            parts += [format_finding(h) for h in sort_findings(axis_hints)]
+    if outcome.errors:
+        parts += ["", f"Erreurs ({len(outcome.errors)}) :", *[f"  {e}" for e in outcome.errors]]
+    print("\n".join(parts), file=out)
+    return 0
+
+
 # --------------------------------------------------------------------------- helpers
 
 
@@ -228,8 +488,7 @@ def render_table(header: Sequence[str], rows: Sequence[Sequence[str]]) -> str:
     """Render rows as an aligned text table with a separator under the header."""
     widths = [max(len(row[i]) for row in (header, *rows)) for i in range(len(header))]
     lines = [
-        "  ".join(cell.ljust(widths[i]) for i, cell in enumerate(row)).rstrip()
-        for row in (header, *rows)
+        "  ".join(cell.ljust(widths[i]) for i, cell in enumerate(row)).rstrip() for row in (header, *rows)
     ]
     lines.insert(1, "  ".join("-" * w for w in widths))
     return "\n".join(lines)

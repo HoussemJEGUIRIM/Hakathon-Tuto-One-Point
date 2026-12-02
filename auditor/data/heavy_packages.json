@@ -1,0 +1,11 @@
+{
+  "_comment": "Packages known to be heavy for what they are usually used for, with lighter alternatives.",
+  "npm": {
+    "moment": "dayjs, date-fns ou l'API Intl native (moment pèse environ 300 Ko avec ses locales)",
+    "lodash": "imports ciblés (lodash-es, lodash/debounce) ou méthodes natives (Array, Object)",
+    "underscore": "méthodes natives (Array, Object)",
+    "jquery": "API DOM native (querySelector, fetch, classList)",
+    "request": "fetch natif (request est en outre abandonné depuis 2020)",
+    "bluebird": "Promise native"
+  }
+}

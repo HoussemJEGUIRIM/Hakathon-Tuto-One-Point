@@ -173,6 +173,22 @@ class RepoExplorer:
         return RepoInventory(root=str(walk.root), files=files, manifests=self.parse_manifests(files),
                              skipped_dirs=walk.skipped_dirs)
 
+    def read_file(self, path: str | Path, root: str | Path | None = None) -> SourceFile:
+        """Read and classify a single file, outside of a full exploration.
+
+        Args:
+            path: File to read.
+            root: Directory the reported path is relative to; defaults to the file's directory.
+
+        Returns:
+            The file, with its content when it is readable text.
+        """
+        file_path = Path(path).resolve()
+        base = Path(root).resolve() if root is not None else file_path.parent
+        entry = PathEntry(path=file_path.relative_to(base).as_posix(), abs_path=file_path,
+                          size=file_path.stat().st_size)
+        return self._read_sync(entry)
+
     def parse_manifests(self, files: list[SourceFile]) -> list[DependencyManifest]:
         """Parse every manifest among ``files``, using sibling names to detect lockfiles."""
         siblings: dict[str, set[str]] = defaultdict(set)
