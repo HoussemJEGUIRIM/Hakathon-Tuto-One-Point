@@ -38,7 +38,7 @@ pip install -e ".[dev]"
 1. **Secrets** : copier `.env.example` vers `.env`, puis renseigner :
 
    ```dotenv
-   GEMINI_API_KEY=<clé AI Studio>               # provider principal
+   MAMMOUTH_API_KEY=<clé API Mammouth>          # provider principal
    AUDITOR_PROXY_URL=https://<domaine>/llm/v1   # URL de base jusqu'à /v1 inclus
    AUDITOR_PROXY_API_KEY=<clé>                  # envoyée en "Authorization: Bearer"
    ```
@@ -54,26 +54,26 @@ pip install -e ".[dev]"
    | `[run] max_llm_calls` | Budget d'appels LLM (voir le calibrage ci-dessous) |
    | `[run] deadline` | Heure de fin de l'analyse LLM, ex. `"16:15"` |
    | `[run] report_every_s` | Intervalle entre deux rapports partiels |
-   | `[[providers]] priority` | Le plus petit est préféré : gemini (0), puis proxy (5), puis ollama (10). Seul le meilleur niveau disponible travaille. |
+   | `[[providers]] priority` | Le plus petit est préféré : mammouth (0), puis proxy (5), puis ollama (10). Seul le meilleur niveau disponible travaille. |
    | `[[providers]] model` | Modèle demandé, par exemple `gemini-3.6-flash` |
    | `[[providers]] extra_body` | Champs ajoutés à chaque requête, par exemple `reasoning_effort` |
    | `[[providers]] max_concurrency` | Nombre d'appels simultanés vers ce provider |
    | `[[providers]] health_mode` | `models` (GET `/models` puis mini complétion) ou `chat` (POST seulement) |
 
-### Gemini : quota et confidentialité
+### Mammouth : crédits et confidentialité
 
-- **Endpoint** : Gemini est appelé via l'endpoint compatible OpenAI de Google (`…/v1beta/openai`), avec le même client que les autres providers.
-- **Modèle** : `gemini-3.6-flash`. `gemini-2.5-flash` n'est plus ouvert aux nouveaux comptes (HTTP 404).
+- **Endpoint** : Mammouth AI est appelé via son endpoint compatible OpenAI (`https://api.mammouth.ai/v1`), avec le même client que les autres providers. La clé se crée dans les paramètres API du compte Mammouth.
+- **Modèle** : `gemini-3.6-flash` (environ 1 s par appel). `GET /v1/models` donne la liste complète ; `gpt-6-luna` et `glm-5.3-flash` sont d'autres options bon marché.
 - **Réflexion du modèle** : `reasoning_effort = "minimal"` la réduit au minimum, pour qu'elle ne consomme pas les tokens de la réponse. Ce modèle n'accepte pas `"none"`. Pour qwen sur le proxy, c'est `"none"` qui la coupe.
-- **Quota gratuit** : il est limité, par minute et par jour. Les erreurs 429 sont réessayées. Si elles persistent, gemini est mis de côté et le proxy prend le relais. Garder `max_concurrency` bas (1 ou 2).
-- **Confidentialité** : les morceaux de code sont envoyés à Google, et l'offre gratuite peut servir à l'entraînement. **Les secrets sont masqués avant tout envoi au LLM**, quel que soit le provider. L'analyse statique les détecte et les signale de son côté.
+- **Crédits** : les appels sont payés sur les crédits API de l'abonnement, avec une limite de dépense sur 3 heures. Quand elle est atteinte, les erreurs 429 sont réessayées, puis mammouth est mis de côté et le proxy prend le relais. Le crédit restant se consulte avec `GET https://api.mammouth.ai/key/info`.
+- **Confidentialité** : les morceaux de code sont envoyés à Mammouth, qui les transmet au fournisseur du modèle (Google pour Gemini). **Les secrets sont masqués avant tout envoi au LLM**, quel que soit le provider. L'analyse statique les détecte et les signale de son côté.
 
 ### Vérification
 
 ```powershell
 python -m auditor ping                     # chaque provider répond-il ?
-python -m auditor agent security tests/fixtures/mini_repo/server.js --provider gemini --max-chunks 1
-python -m auditor bench --provider gemini --concurrency 1,2 --chunks 6
+python -m auditor agent security tests/fixtures/mini_repo/server.js --provider mammouth --max-chunks 1
+python -m auditor bench --provider mammouth --concurrency 1,2 --chunks 6
 ```
 
 `bench` mesure le débit du modèle (morceaux/min, latences, taux de JSON valide) et conseille une valeur de `max_concurrency`.
@@ -129,7 +129,7 @@ python -m auditor audit C:\audits\<repo> --deadline 16:15 --resume   # après un
 ```
 
 Pendant l'analyse, la progression s'affiche dans le terminal et dans `reports/<repo>/run.log`.
-Si un provider ne répond plus (panne, quota épuisé, clé refusée), les appels basculent automatiquement sur le suivant : gemini → proxy → Ollama. Si aucun provider ne répond, l'audit continue en analyse statique seule.
+Si un provider ne répond plus (panne, quota épuisé, clé refusée), les appels basculent automatiquement sur le suivant : mammouth → proxy → Ollama. Si aucun provider ne répond, l'audit continue en analyse statique seule.
 
 ### Logs
 
@@ -149,7 +149,7 @@ python -m auditor -vv agent security server.js       # tout voir sur un seul fic
 Get-Content logs\auditor.log -Wait -Tail 50          # suivre le journal détaillé depuis un autre terminal
 ```
 
-Chaque ligne du journal indique la tâche qui l'a produite, par exemple `[llm-gemini-0]` pour le premier worker Gemini.
+Chaque ligne du journal indique la tâche qui l'a produite, par exemple `[llm-mammouth-0]` pour le premier worker Mammouth.
 **Les secrets sont masqués dans tous les logs**, traces d'erreur comprises. La clé API n'est jamais journalisée, et `logs/` est ignoré par git.
 
 ### Autres commandes

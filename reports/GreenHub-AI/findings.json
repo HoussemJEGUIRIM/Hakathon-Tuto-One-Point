@@ -1,0 +1,247 @@
+{
+  "meta": {
+    "repo_name": "GreenHub-AI",
+    "repo_path": "C:\\Users\\jegui\\Documents\\Epitech\\Hakathon-Tuto-One-Point\\dossier_a_auditer\\GreenHub-AI",
+    "repo_commit": "ddfe4f901786f71aaa25cee9e6796be7dc4d714c",
+    "started_at": "2026-12-03T12:21:25.418032",
+    "finished_at": "2026-12-03T12:25:42.788576",
+    "providers_used": [
+      "mammouth",
+      "proxy"
+    ],
+    "model": "gemini-3.6-flash",
+    "llm_calls": 113,
+    "llm_failures": 0,
+    "partial": false,
+    "partial_reason": ""
+  },
+  "coverage": {
+    "files_total": 45,
+    "files_static_scanned": 45,
+    "chunks_analyzed_by_axis": {
+      "security": 64,
+      "green_it": 48
+    },
+    "chunks_skipped_by_axis": {},
+    "skipped_items": [],
+    "skipped_dirs": [],
+    "external_tools": [],
+    "errors": [
+      "provider mammouth indisponible : trop de requêtes (HTTP 429)",
+      "provider ollama indisponible : connexion impossible (ConnectError)"
+    ],
+    "llm_enabled": true
+  },
+  "findings": {
+    "reported": [
+      {
+        "axis": "security",
+        "rule_id": "SEC-SECRET",
+        "title": "Secret en clair : valeur de « id-token »",
+        "severity": "critical",
+        "location": {
+          "file": ".github/workflows/ci-cd.yml",
+          "line": 62,
+          "end_line": null
+        },
+        "evidence": "id-token: ****",
+        "recommendation": "Retirer le secret du dépôt, le révoquer (il reste dans l'historique git) et le charger depuis une variable d'environnement ou un coffre de secrets (OWASP A02/A07).",
+        "sources": [
+          "static"
+        ],
+        "confidence": 0.9,
+        "occurrences": [],
+        "id": "SEC-3a058190"
+      },
+      {
+        "axis": "green_it",
+        "rule_id": "GREEN-REQUEST-IN-LOOP",
+        "title": "Requête réseau / DB dans une boucle",
+        "severity": "major",
+        "location": {
+          "file": "src/indexer.py",
+          "line": 66,
+          "end_line": null
+        },
+        "evidence": "if await self._repository.upsert(collection_name, point):",
+        "recommendation": "Regrouper les points insérés et effectuer un appel d'insertion en lot (batch / bulk upsert) en dehors de la boucle pour réduire le nombre d'aller-retours réseau.",
+        "sources": [
+          "llm"
+        ],
+        "confidence": 0.6,
+        "occurrences": [],
+        "id": "GREEN-33282c61"
+      },
+      {
+        "axis": "green_it",
+        "rule_id": "GREEN-NO-CACHE",
+        "title": "Appel de vérification et normalisation des collections sans mise en cache",
+        "severity": "major",
+        "location": {
+          "file": "src/model.py",
+          "line": 92,
+          "end_line": null
+        },
+        "evidence": "for collection in response.collections:",
+        "recommendation": "Mettre en cache la liste des collections Qdrant ou la résolution de la région (`_resolve_collection`) pour éviter de récupérer la liste des collections à chaque classification.",
+        "sources": [
+          "llm"
+        ],
+        "confidence": 0.6,
+        "occurrences": [],
+        "id": "GREEN-f0363bca"
+      },
+      {
+        "axis": "green_it",
+        "rule_id": "GREEN-NO-CACHE",
+        "title": "Lecture et parsing de fichier répétés sans mise en cache",
+        "severity": "major",
+        "location": {
+          "file": "src/regions.py",
+          "line": 235,
+          "end_line": null
+        },
+        "evidence": "raw: Any = json.loads(path.read_text(encoding=\"utf-8\"))",
+        "recommendation": "Mettre en cache le contenu du fichier JSON (par exemple avec `functools.lru_cache` ou une structure de données globale) pour éviter des I/O disque et des opérations de décodage synchrone répété à chaque appel de `lookup_by_name`.",
+        "sources": [
+          "llm"
+        ],
+        "confidence": 0.6,
+        "occurrences": [],
+        "id": "GREEN-db96db1a"
+      },
+      {
+        "axis": "green_it",
+        "rule_id": "GREEN-REQUEST-IN-LOOP",
+        "title": "Requête réseau dans une boucle (Vérification d'existence de collection)",
+        "severity": "major",
+        "location": {
+          "file": "src/viewer.py",
+          "line": 84,
+          "end_line": null
+        },
+        "evidence": "path for path in region_files if not await client.collection_exists(collection_name=path.stem)",
+        "recommendation": "Effectuer un appel groupé pour lister toutes les collections existantes (ex: client.get_collections()) avant la boucle, puis filtrer localement.",
+        "sources": [
+          "llm"
+        ],
+        "confidence": 0.6,
+        "occurrences": [],
+        "id": "GREEN-2639bc83"
+      },
+      {
+        "axis": "green_it",
+        "rule_id": "GREEN-IMG-FORMAT",
+        "title": "Image dans un format peu efficace (JPEG)",
+        "severity": "minor",
+        "location": {
+          "file": "tests/data/test.jpeg",
+          "line": null,
+          "end_line": null
+        },
+        "evidence": "tests/data/test.jpeg : 140 Ko",
+        "recommendation": "Convertir en WebP ou AVIF, généralement 30 à 50 % plus légers.",
+        "sources": [
+          "static"
+        ],
+        "confidence": 0.7,
+        "occurrences": [],
+        "id": "GREEN-48054b00"
+      },
+      {
+        "axis": "green_it",
+        "rule_id": "GREEN-HEAVY-ASSET",
+        "title": "Image lourde (225 Ko)",
+        "severity": "minor",
+        "location": {
+          "file": "tests/data/test2.jpg",
+          "line": null,
+          "end_line": null
+        },
+        "evidence": "tests/data/test2.jpg : 225 Ko",
+        "recommendation": "Redimensionner l'image à sa taille d'affichage et la compresser (viser moins de 200 Ko), proposer srcset pour les écrans.",
+        "sources": [
+          "static"
+        ],
+        "confidence": 0.9,
+        "occurrences": [],
+        "id": "GREEN-80b78f00"
+      },
+      {
+        "axis": "green_it",
+        "rule_id": "GREEN-IMG-FORMAT",
+        "title": "Image dans un format peu efficace (JPG)",
+        "severity": "minor",
+        "location": {
+          "file": "tests/data/test2.jpg",
+          "line": null,
+          "end_line": null
+        },
+        "evidence": "tests/data/test2.jpg : 225 Ko",
+        "recommendation": "Convertir en WebP ou AVIF, généralement 30 à 50 % plus légers.",
+        "sources": [
+          "static"
+        ],
+        "confidence": 0.7,
+        "occurrences": [],
+        "id": "GREEN-a9b076b8"
+      },
+      {
+        "axis": "green_it",
+        "rule_id": "GREEN-REQUEST-IN-LOOP",
+        "title": "Requêtes réseau multiples exécutées dans une boucle",
+        "severity": "minor",
+        "location": {
+          "file": "tests/performance/stress_test.py",
+          "line": 196,
+          "end_line": null
+        },
+        "evidence": "executor.submit(",
+        "recommendation": "Regrouper les appels ou privilégier un traitement par lots (batch) plutôt que d'exécuter de multiples requêtes individuelles dans une boucle d'exécution.",
+        "sources": [
+          "llm"
+        ],
+        "confidence": 0.6,
+        "occurrences": [],
+        "id": "GREEN-cdd82f1b"
+      },
+      {
+        "axis": "security",
+        "rule_id": "SEC-INSECURE-HTTP",
+        "title": "Communication non chiffrée (http://)",
+        "severity": "minor",
+        "location": {
+          "file": "tests/performance/conftest.py",
+          "line": 44,
+          "end_line": null
+        },
+        "evidence": "transport=transport, base_url=\"http://testserver\", timeout=30.0",
+        "recommendation": "Utiliser https:// pour toute ressource ou API distante (OWASP A02).",
+        "sources": [
+          "static"
+        ],
+        "confidence": 0.6,
+        "occurrences": [],
+        "id": "SEC-b6289557"
+      }
+    ],
+    "low_confidence": [],
+    "counts": {
+      "accessibility": {
+        "critical": 0,
+        "major": 0,
+        "minor": 0
+      },
+      "security": {
+        "critical": 1,
+        "major": 0,
+        "minor": 1
+      },
+      "green_it": {
+        "critical": 0,
+        "major": 4,
+        "minor": 4
+      }
+    }
+  }
+}

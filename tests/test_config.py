@@ -60,24 +60,24 @@ def test_load_valid(tmp_path):
 def test_repository_config_is_valid():
     settings = Settings.load(REPO_ROOT / "auditor.toml")
     names = [p.name for p in settings.providers]
-    assert names == ["gemini", "proxy", "ollama"]
+    assert names == ["mammouth", "proxy", "ollama"]
     assert all(p.api_key is None for p in settings.providers)
-    gemini, proxy, ollama = settings.providers
-    assert gemini.priority < proxy.priority < ollama.priority  # gemini → proxy → ollama
-    assert gemini.api_key_env == "GEMINI_API_KEY" and gemini.base_url.startswith("https://")
-    assert gemini.model == "gemini-3.6-flash" and gemini.extra_body == {"reasoning_effort": "minimal"}
+    mammouth, proxy, ollama = settings.providers
+    assert mammouth.priority < proxy.priority < ollama.priority  # mammouth → proxy → ollama
+    assert mammouth.api_key_env == "MAMMOUTH_API_KEY" and mammouth.base_url == "https://api.mammouth.ai/v1"
+    assert mammouth.model == "gemini-3.6-flash" and mammouth.extra_body == {"reasoning_effort": "minimal"}
     assert proxy.extra_body == {"reasoning_effort": "none"} and proxy.max_concurrency == 1
     assert proxy.base_url is None  # the proxy URL stays out of the file
 
 
-async def test_repository_config_without_gemini_key_falls_back_to_proxy():
+async def test_repository_config_without_mammouth_key_falls_back_to_proxy():
     from auditor.llm.pool import ProviderPool
 
     settings = Settings.load(REPO_ROOT / "auditor.toml")
     env = {"AUDITOR_PROXY_URL": "https://llm.test/llm/v1", "AUDITOR_PROXY_API_KEY": FAKE_KEY}
     async with ProviderPool.from_settings(settings, env) as pool:
         assert [s.name for s in pool.slots] == ["proxy", "ollama"]
-        assert len(pool.config_errors) == 1 and "GEMINI_API_KEY" in pool.config_errors[0]
+        assert len(pool.config_errors) == 1 and "MAMMOUTH_API_KEY" in pool.config_errors[0]
 
 
 def test_missing_file():

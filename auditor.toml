@@ -7,18 +7,19 @@ max_llm_calls = 400
 # deadline = "16:30"        # heure locale, optionnel
 report_every_s = 300
 
-# Ordre de bascule : gemini (0) → proxy VPS (5) → Ollama local (10).
+# Ordre de bascule : mammouth (0) → proxy VPS (5) → Ollama local (10).
 # Seul le meilleur niveau disponible travaille ; un provider sans clé dans .env est ignoré.
 
-# Provider principal : Gemini via l'endpoint compatible OpenAI de Google AI Studio (clé en Bearer).
-# L'URL est publique ; seule la clé est secrète (GEMINI_API_KEY dans .env).
+# Provider principal : Mammouth AI, endpoint compatible OpenAI (clé en Bearer), payé sur les crédits API
+# de l'abonnement. L'URL est publique ; seule la clé est secrète (MAMMOUTH_API_KEY dans .env).
+# Liste des modèles : GET https://api.mammouth.ai/v1/models ; crédit restant : GET https://api.mammouth.ai/key/info
 [[providers]]
-name = "gemini"
-base_url = "https://generativelanguage.googleapis.com/v1beta/openai"
-api_key_env = "GEMINI_API_KEY"
-model = "gemini-3.6-flash"      # gemini-2.5-flash n'est plus ouvert aux nouveaux comptes
+name = "mammouth"
+base_url = "https://api.mammouth.ai/v1"
+api_key_env = "MAMMOUTH_API_KEY"
+model = "gemini-3.6-flash"      # ~1 s par appel ; alternatives bon marché : gpt-6-luna, glm-5.3-flash
 priority = 0                    # plus petit = préféré
-max_concurrency = 2             # quota par minute de l'offre gratuite : à calibrer avec `auditor bench`
+max_concurrency = 1            # à calibrer avec `auditor bench` (limite de dépense sur 3 h côté Mammouth)
 request_timeout_s = 120
 health_mode = "models"
 
