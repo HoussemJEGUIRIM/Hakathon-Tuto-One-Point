@@ -55,7 +55,7 @@ pip install -e ".[dev]"
    | `[run] deadline` | Heure de fin de l'analyse LLM, ex. `"16:15"` |
    | `[run] report_every_s` | Intervalle entre deux rapports partiels |
    | `[[providers]] priority` | Le plus petit est préféré : gemini (0), puis proxy (5), puis ollama (10). Seul le meilleur niveau disponible travaille. |
-   | `[[providers]] model` | Modèle demandé, par exemple `gemini-2.5-flash` |
+   | `[[providers]] model` | Modèle demandé, par exemple `gemini-3.6-flash` |
    | `[[providers]] extra_body` | Champs ajoutés à chaque requête, par exemple `reasoning_effort` |
    | `[[providers]] max_concurrency` | Nombre d'appels simultanés vers ce provider |
    | `[[providers]] health_mode` | `models` (GET `/models` puis mini complétion) ou `chat` (POST seulement) |
@@ -63,7 +63,8 @@ pip install -e ".[dev]"
 ### Gemini : quota et confidentialité
 
 - **Endpoint** : Gemini est appelé via l'endpoint compatible OpenAI de Google (`…/v1beta/openai`), avec le même client que les autres providers.
-- **Réflexion du modèle** : `reasoning_effort = "none"` l'empêche de consommer les tokens de réponse. Pour un modèle qui ne permet pas de la couper, mettre `"low"`.
+- **Modèle** : `gemini-3.6-flash`. `gemini-2.5-flash` n'est plus ouvert aux nouveaux comptes (HTTP 404).
+- **Réflexion du modèle** : `reasoning_effort = "minimal"` la réduit au minimum, pour qu'elle ne consomme pas les tokens de la réponse. Ce modèle n'accepte pas `"none"`. Pour qwen sur le proxy, c'est `"none"` qui la coupe.
 - **Quota gratuit** : il est limité, par minute et par jour. Les erreurs 429 sont réessayées. Si elles persistent, gemini est mis de côté et le proxy prend le relais. Garder `max_concurrency` bas (1 ou 2).
 - **Confidentialité** : les morceaux de code sont envoyés à Google, et l'offre gratuite peut servir à l'entraînement. **Les secrets sont masqués avant tout envoi au LLM**, quel que soit le provider. L'analyse statique les détecte et les signale de son côté.
 

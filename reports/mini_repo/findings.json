@@ -1,0 +1,725 @@
+{
+  "meta": {
+    "repo_name": "mini_repo",
+    "repo_path": "C:\\Users\\jegui\\Documents\\Epitech\\Hakathon-Tuto-One-Point\\tests\\fixtures\\mini_repo",
+    "repo_commit": null,
+    "started_at": "2026-12-02T10:08:46.975802",
+    "finished_at": "2026-12-02T10:12:50.305755",
+    "providers_used": [
+      "gemini"
+    ],
+    "model": "gemini-3.6-flash",
+    "llm_calls": 15,
+    "llm_failures": 0,
+    "partial": false,
+    "partial_reason": ""
+  },
+  "coverage": {
+    "files_total": 9,
+    "files_static_scanned": 9,
+    "chunks_analyzed_by_axis": {
+      "accessibility": 3,
+      "green_it": 6,
+      "security": 6
+    },
+    "chunks_skipped_by_axis": {},
+    "skipped_items": [],
+    "skipped_dirs": [],
+    "external_tools": [],
+    "errors": [
+      "provider ollama indisponible : connexion impossible (ConnectError)"
+    ],
+    "llm_enabled": true
+  },
+  "findings": {
+    "reported": [
+      {
+        "axis": "accessibility",
+        "rule_id": "A11Y-KEYBOARD",
+        "title": "Élément cliquable inaccessible au clavier",
+        "severity": "critical",
+        "location": {
+          "file": "index.html",
+          "line": 18,
+          "end_line": null
+        },
+        "evidence": "<div onclick=\"openCart()\">",
+        "recommendation": "Remplacer l'élément <div> par un élément <button type=\"button\" onclick=\"openCart()\">Panier</button>.",
+        "sources": [
+          "llm",
+          "static"
+        ],
+        "confidence": 0.98,
+        "occurrences": [],
+        "id": "A11Y-37a050d6"
+      },
+      {
+        "axis": "accessibility",
+        "rule_id": "A11Y-CONTRAST",
+        "title": "Contraste de texte insuffisant (1.3:1)",
+        "severity": "critical",
+        "location": {
+          "file": "styles.css",
+          "line": 2,
+          "end_line": null
+        },
+        "evidence": "body { color: #777777; … }",
+        "recommendation": "Augmenter le contraste entre la couleur du texte (#777777) et la couleur de fond (#888888) pour atteindre un ratio minimal de 4.5:1.",
+        "sources": [
+          "llm",
+          "static"
+        ],
+        "confidence": 0.98,
+        "occurrences": [],
+        "id": "A11Y-3c28276e"
+      },
+      {
+        "axis": "accessibility",
+        "rule_id": "A11Y-IMG-ALT",
+        "title": "Image sans texte alternatif",
+        "severity": "critical",
+        "location": {
+          "file": "templates/cart.php",
+          "line": 3,
+          "end_line": null
+        },
+        "evidence": "<img src=\"cart.png\">",
+        "recommendation": "Ajouter un attribut alt à l'image (ex. alt=\"Panier\" ou alt=\"\" si l'image est purement décorative).",
+        "sources": [
+          "llm",
+          "static"
+        ],
+        "confidence": 0.98,
+        "occurrences": [],
+        "id": "A11Y-c297f462"
+      },
+      {
+        "axis": "green_it",
+        "rule_id": "GREEN-REQUEST-IN-LOOP",
+        "title": "Requête réseau répétée dans une boucle",
+        "severity": "critical",
+        "location": {
+          "file": "app.js",
+          "line": 4,
+          "end_line": null
+        },
+        "evidence": "const response = await fetch('/products?id=' + id);",
+        "recommendation": "Regroupez les identifiants pour effectuer une seule requête globale (batch) en dehors de la boucle.",
+        "sources": [
+          "llm",
+          "static"
+        ],
+        "confidence": 0.98,
+        "occurrences": [],
+        "id": "GREEN-77d5f2ab"
+      },
+      {
+        "axis": "security",
+        "rule_id": "SEC-ENV-COMMITTED",
+        "title": "Fichier d'environnement versionné (.env)",
+        "severity": "critical",
+        "location": {
+          "file": ".env",
+          "line": null,
+          "end_line": null
+        },
+        "evidence": ".env présent dans le dépôt",
+        "recommendation": "Retirer le fichier du dépôt et de l'historique, l'ajouter au .gitignore, révoquer les secrets qu'il contient et fournir un .env.example sans valeurs.",
+        "sources": [
+          "static"
+        ],
+        "confidence": 0.95,
+        "occurrences": [],
+        "id": "SEC-1fb1ce62"
+      },
+      {
+        "axis": "security",
+        "rule_id": "SEC-SECRET",
+        "title": "Secret en clair : valeur de « DB_PASSWORD »",
+        "severity": "critical",
+        "location": {
+          "file": ".env",
+          "line": 2,
+          "end_line": null
+        },
+        "evidence": "DB_PASSWORD=fake****",
+        "recommendation": "Retirer le secret du dépôt, le révoquer (il reste dans l'historique git) et le charger depuis une variable d'environnement ou un coffre de secrets (OWASP A02/A07).",
+        "sources": [
+          "static"
+        ],
+        "confidence": 0.9,
+        "occurrences": [],
+        "id": "SEC-d5a533d0"
+      },
+      {
+        "axis": "security",
+        "rule_id": "SEC-SECRET",
+        "title": "Secret en clair : valeur de « API_TOKEN »",
+        "severity": "critical",
+        "location": {
+          "file": ".env",
+          "line": 3,
+          "end_line": null
+        },
+        "evidence": "API_TOKEN=fake****",
+        "recommendation": "Retirer le secret du dépôt, le révoquer (il reste dans l'historique git) et le charger depuis une variable d'environnement ou un coffre de secrets (OWASP A02/A07).",
+        "sources": [
+          "static"
+        ],
+        "confidence": 0.9,
+        "occurrences": [],
+        "id": "SEC-fa29a2f6"
+      },
+      {
+        "axis": "security",
+        "rule_id": "SEC-SQL-INJECTION",
+        "title": "Requête SQL construite par concaténation",
+        "severity": "critical",
+        "location": {
+          "file": "api/orders.php",
+          "line": 3,
+          "end_line": null
+        },
+        "evidence": "$result = mysqli_query($conn, \"SELECT * FROM orders WHERE id = \" . $id);",
+        "recommendation": "Utiliser des requêtes préparées (prepared statements) avec mysqli_prepare et bind_param au lieu de concaténer directement la variable dans la requête SQL.",
+        "sources": [
+          "llm",
+          "static"
+        ],
+        "confidence": 0.98,
+        "occurrences": [],
+        "id": "SEC-274568b4"
+      },
+      {
+        "axis": "security",
+        "rule_id": "SEC-SECRET",
+        "title": "Secret en clair : valeur affectée à « password »",
+        "severity": "critical",
+        "location": {
+          "file": "server.js",
+          "line": 8,
+          "end_line": null
+        },
+        "evidence": "const db = mysql.createConnection({ host: 'localhost', user: '****', password: '****' });",
+        "recommendation": "Retirer le secret du dépôt, le révoquer (il reste dans l'historique git) et le charger depuis une variable d'environnement ou un coffre de secrets (OWASP A02/A07).",
+        "sources": [
+          "static"
+        ],
+        "confidence": 0.6,
+        "occurrences": [],
+        "id": "SEC-87dd6466"
+      },
+      {
+        "axis": "security",
+        "rule_id": "SEC-SQL-INJECTION",
+        "title": "Requête SQL construite par concaténation",
+        "severity": "critical",
+        "location": {
+          "file": "server.js",
+          "line": 11,
+          "end_line": null
+        },
+        "evidence": "const sql = \"SELECT * FROM products WHERE name = '\" + req.query.name + \"'\";",
+        "recommendation": "Utiliser des requêtes préparées ou paramétrées, par exemple: db.query('SELECT * FROM products WHERE name = ?', [req.query.name], ...)",
+        "sources": [
+          "llm",
+          "static"
+        ],
+        "confidence": 0.98,
+        "occurrences": [],
+        "id": "SEC-234eadec"
+      },
+      {
+        "axis": "security",
+        "rule_id": "SEC-XSS",
+        "title": "Injection de HTML non échappé (XSS)",
+        "severity": "critical",
+        "location": {
+          "file": "templates/cart.php",
+          "line": 4,
+          "end_line": null
+        },
+        "evidence": "<p><?php echo $items; ?></p>",
+        "recommendation": "Échapper les données avant de les afficher dans le HTML avec htmlspecialchars($items, ENT_QUOTES, 'UTF-8').",
+        "sources": [
+          "llm",
+          "static"
+        ],
+        "confidence": 0.75,
+        "occurrences": [],
+        "id": "SEC-a3d2d523"
+      },
+      {
+        "axis": "accessibility",
+        "rule_id": "A11Y-LANG",
+        "title": "Langue de la page non déclarée",
+        "severity": "major",
+        "location": {
+          "file": "index.html",
+          "line": 2,
+          "end_line": null
+        },
+        "evidence": "<html>",
+        "recommendation": "Ajouter l'attribut lang à la balise html, par exemple <html lang=\"fr\">.",
+        "sources": [
+          "llm",
+          "static"
+        ],
+        "confidence": 0.98,
+        "occurrences": [],
+        "id": "A11Y-837e0234"
+      },
+      {
+        "axis": "accessibility",
+        "rule_id": "A11Y-IMG-ALT",
+        "title": "Image sans texte alternatif",
+        "severity": "major",
+        "location": {
+          "file": "index.html",
+          "line": 13,
+          "end_line": null
+        },
+        "evidence": "<img src=\"assets/hero.png\">",
+        "recommendation": "Ajouter un attribut alt décrivant l'image (ex: alt=\"Bannière des promotions\") ou alt=\"\" si l'image est purement décorative.",
+        "sources": [
+          "llm",
+          "static"
+        ],
+        "confidence": 0.98,
+        "occurrences": [],
+        "id": "A11Y-9ee8db9f"
+      },
+      {
+        "axis": "accessibility",
+        "rule_id": "A11Y-FORM-LABEL",
+        "title": "Champ de formulaire sans étiquette",
+        "severity": "major",
+        "location": {
+          "file": "index.html",
+          "line": 15,
+          "end_line": null
+        },
+        "evidence": "<input type=\"text\" name=\"q\">",
+        "recommendation": "Associer un élément <label> avec un attribut for, ou ajouter un attribut aria-label=\"Recherche\" à l'élément input.",
+        "sources": [
+          "llm",
+          "static"
+        ],
+        "confidence": 0.98,
+        "occurrences": [],
+        "id": "A11Y-45069ace"
+      },
+      {
+        "axis": "accessibility",
+        "rule_id": "A11Y-FOCUS",
+        "title": "Indicateur de focus supprimé",
+        "severity": "major",
+        "location": {
+          "file": "styles.css",
+          "line": 7,
+          "end_line": null
+        },
+        "evidence": "outline: none;",
+        "recommendation": "Ne pas supprimer outline sans le remplacer par un style :focus-visible bien visible (RGAA 10.7, WCAG 2.4.7).",
+        "sources": [
+          "static"
+        ],
+        "confidence": 0.75,
+        "occurrences": [],
+        "id": "A11Y-92fa4446"
+      },
+      {
+        "axis": "green_it",
+        "rule_id": "GREEN-DOM-IN-LOOP",
+        "title": "Modification du DOM dans une boucle",
+        "severity": "major",
+        "location": {
+          "file": "app.js",
+          "line": 6,
+          "end_line": null
+        },
+        "evidence": "results.innerHTML += '<p>' + product.name + '</p>';",
+        "recommendation": "Accumulez le HTML dans une chaîne de caractères ou utilisez un DocumentFragment, puis mettez à jour le DOM une seule fois après la boucle.",
+        "sources": [
+          "llm"
+        ],
+        "confidence": 0.6,
+        "occurrences": [],
+        "id": "GREEN-4c3d1b78"
+      },
+      {
+        "axis": "green_it",
+        "rule_id": "GREEN-REQUEST-IN-LOOP",
+        "title": "Interrogation périodique du serveur (polling)",
+        "severity": "major",
+        "location": {
+          "file": "app.js",
+          "line": 10,
+          "end_line": null
+        },
+        "evidence": "setInterval(() => fetch('/cart'), 1000);",
+        "recommendation": "Évitez le polling à intervalle fixe court. Utilisez des WebSockets, Server-Sent Events (SSE) ou augmentez l'intervalle si le rafraîchissement n'est pas critique.",
+        "sources": [
+          "llm",
+          "static"
+        ],
+        "confidence": 0.8,
+        "occurrences": [],
+        "id": "GREEN-84f7906b"
+      },
+      {
+        "axis": "green_it",
+        "rule_id": "GREEN-THIRD-PARTY",
+        "title": "Police chargée depuis un service tiers (fonts.googleapis.com)",
+        "severity": "major",
+        "location": {
+          "file": "index.html",
+          "line": 6,
+          "end_line": null
+        },
+        "evidence": "<link rel=\"stylesheet\" href=\"https://fonts.googleapis.com/css2?family=Roboto\">",
+        "recommendation": "Héberger les polices en local ou utiliser des polices système pour éviter des requêtes réseau HTTP/DNS supplémentaires.",
+        "sources": [
+          "llm",
+          "static"
+        ],
+        "confidence": 0.98,
+        "occurrences": [
+          {
+            "file": "index.html",
+            "line": 8,
+            "end_line": null
+          }
+        ],
+        "id": "GREEN-323edadf"
+      },
+      {
+        "axis": "security",
+        "rule_id": "SEC-INPUT-VALIDATION",
+        "title": "Absence de validation des entrées utilisateur",
+        "severity": "major",
+        "location": {
+          "file": "api/orders.php",
+          "line": 2,
+          "end_line": null
+        },
+        "evidence": "$id = $_GET['id'];",
+        "recommendation": "Valider et assainir les données reçues de $_GET['id'] (par exemple en vérifiant s'il s'agit bien d'un entier avec ctype_digit() ou filter_var()).",
+        "sources": [
+          "llm"
+        ],
+        "confidence": 0.6,
+        "occurrences": [],
+        "id": "SEC-67d8d228"
+      },
+      {
+        "axis": "security",
+        "rule_id": "SEC-XSS",
+        "title": "Injection de HTML non échappé (XSS)",
+        "severity": "major",
+        "location": {
+          "file": "app.js",
+          "line": 6,
+          "end_line": null
+        },
+        "evidence": "results.innerHTML += '<p>' + product.name + '</p>';",
+        "recommendation": "Utilisez textContent ou createTextNode au lieu de innerHTML pour insérer le nom du produit en toute sécurité dans le DOM.",
+        "sources": [
+          "llm",
+          "static"
+        ],
+        "confidence": 0.9500000000000001,
+        "occurrences": [],
+        "id": "SEC-829c6177"
+      },
+      {
+        "axis": "security",
+        "rule_id": "SEC-VULN-DEP",
+        "title": "Dépendance vulnérable : express ^4.17.1 (CVE-2024-29041)",
+        "severity": "major",
+        "location": {
+          "file": "package.json",
+          "line": 5,
+          "end_line": null
+        },
+        "evidence": "express ^4.17.1 — redirection ouverte",
+        "recommendation": "Mettre à jour express en version 4.19.2 ou supérieure et figer la version avec un lockfile.",
+        "sources": [
+          "static"
+        ],
+        "confidence": 0.5,
+        "occurrences": [],
+        "id": "SEC-7054f534"
+      },
+      {
+        "axis": "security",
+        "rule_id": "SEC-VULN-DEP",
+        "title": "Dépendance vulnérable : moment ^2.29.1 (CVE-2022-31129)",
+        "severity": "major",
+        "location": {
+          "file": "package.json",
+          "line": 7,
+          "end_line": null
+        },
+        "evidence": "moment ^2.29.1 — déni de service (ReDoS) au parsing de dates",
+        "recommendation": "Mettre à jour moment en version 2.29.4 ou supérieure et figer la version avec un lockfile.",
+        "sources": [
+          "static"
+        ],
+        "confidence": 0.5,
+        "occurrences": [],
+        "id": "SEC-eca430c6"
+      },
+      {
+        "axis": "security",
+        "rule_id": "SEC-VULN-DEP",
+        "title": "Dépendance vulnérable : lodash 4.17.15 (CVE-2021-23337)",
+        "severity": "major",
+        "location": {
+          "file": "package.json",
+          "line": 8,
+          "end_line": null
+        },
+        "evidence": "lodash 4.17.15 — injection de commande via template()",
+        "recommendation": "Mettre à jour lodash en version 4.17.21 ou supérieure.",
+        "sources": [
+          "static"
+        ],
+        "confidence": 0.85,
+        "occurrences": [],
+        "id": "SEC-70681ac3"
+      },
+      {
+        "axis": "security",
+        "rule_id": "SEC-PERMISSIVE-CONFIG",
+        "title": "Configuration trop permissive : CORS ouvert à toutes les origines (cors() sans options)",
+        "severity": "major",
+        "location": {
+          "file": "server.js",
+          "line": 6,
+          "end_line": null
+        },
+        "evidence": "app.use(cors());",
+        "recommendation": "Restreindre l'origine autorisée dans la configuration du middleware CORS au lieu d'autoriser toutes les origines (*).",
+        "sources": [
+          "llm",
+          "static"
+        ],
+        "confidence": 0.9500000000000001,
+        "occurrences": [],
+        "id": "SEC-908f1d0f"
+      },
+      {
+        "axis": "security",
+        "rule_id": "SEC-INPUT-VALIDATION",
+        "title": "Absence de validation des entrées",
+        "severity": "major",
+        "location": {
+          "file": "server.js",
+          "line": 11,
+          "end_line": null
+        },
+        "evidence": "const sql = \"SELECT * FROM products WHERE name = '\" + req.query.name + \"'\";",
+        "recommendation": "Valider et assainir les paramètres de requête (req.query.name) avant de les utiliser dans la logique de l'application.",
+        "sources": [
+          "llm"
+        ],
+        "confidence": 0.6,
+        "occurrences": [],
+        "id": "SEC-2f75ea8e"
+      },
+      {
+        "axis": "security",
+        "rule_id": "SEC-INPUT-VALIDATION",
+        "title": "Absence de validation des entrées utilisateur",
+        "severity": "major",
+        "location": {
+          "file": "templates/cart.php",
+          "line": 1,
+          "end_line": null
+        },
+        "evidence": "<?php $items = $_GET['items']; ?>",
+        "recommendation": "Valider et assainir la paramètre $_GET['items'] avant de l'utiliser.",
+        "sources": [
+          "llm"
+        ],
+        "confidence": 0.6,
+        "occurrences": [],
+        "id": "SEC-11aecd1c"
+      },
+      {
+        "axis": "accessibility",
+        "rule_id": "A11Y-HEADINGS",
+        "title": "Saut de niveau de titre : h1 suivi de h3",
+        "severity": "minor",
+        "location": {
+          "file": "index.html",
+          "line": 12,
+          "end_line": null
+        },
+        "evidence": "<h3>",
+        "recommendation": "Remplacer <h3> par <h2> pour maintenir une hiérarchie de titres logique (passer de h1 à h2).",
+        "sources": [
+          "llm",
+          "static"
+        ],
+        "confidence": 0.98,
+        "occurrences": [],
+        "id": "A11Y-8e3d5fd7"
+      },
+      {
+        "axis": "green_it",
+        "rule_id": "GREEN-IMG-LAZY",
+        "title": "Image chargée sans lazy loading",
+        "severity": "minor",
+        "location": {
+          "file": "index.html",
+          "line": 13,
+          "end_line": null
+        },
+        "evidence": "<img src=\"assets/hero.png\">",
+        "recommendation": "Ajouter l'attribut loading=\"lazy\" sur les images non critiques pour éviter le chargement inutile de ressources hors écran.",
+        "sources": [
+          "llm",
+          "static"
+        ],
+        "confidence": 0.75,
+        "occurrences": [],
+        "id": "GREEN-eeb18ca1"
+      },
+      {
+        "axis": "green_it",
+        "rule_id": "GREEN-HEAVY-DEP",
+        "title": "Dépendance lourde : moment",
+        "severity": "minor",
+        "location": {
+          "file": "package.json",
+          "line": 7,
+          "end_line": null
+        },
+        "evidence": "moment ^2.29.1",
+        "recommendation": "Remplacer par une alternative plus légère : dayjs, date-fns ou l'API Intl native (moment pèse environ 300 Ko avec ses locales).",
+        "sources": [
+          "static"
+        ],
+        "confidence": 0.7,
+        "occurrences": [],
+        "id": "GREEN-a55d7f26"
+      },
+      {
+        "axis": "green_it",
+        "rule_id": "GREEN-HEAVY-DEP",
+        "title": "Dépendance lourde : lodash",
+        "severity": "minor",
+        "location": {
+          "file": "package.json",
+          "line": 8,
+          "end_line": null
+        },
+        "evidence": "lodash 4.17.15",
+        "recommendation": "Remplacer par une alternative plus légère : imports ciblés (lodash-es, lodash/debounce) ou méthodes natives (Array, Object).",
+        "sources": [
+          "static"
+        ],
+        "confidence": 0.7,
+        "occurrences": [],
+        "id": "GREEN-41f9befc"
+      },
+      {
+        "axis": "green_it",
+        "rule_id": "GREEN-IMG-LAZY",
+        "title": "Image chargée sans lazy loading",
+        "severity": "minor",
+        "location": {
+          "file": "templates/cart.php",
+          "line": 3,
+          "end_line": null
+        },
+        "evidence": "<img src=\"cart.png\">",
+        "recommendation": "Ajouter l'attribut loading=\"lazy\" à la balise <img> pour éviter de charger l'image tant qu'elle n'est pas visible.",
+        "sources": [
+          "llm",
+          "static"
+        ],
+        "confidence": 0.75,
+        "occurrences": [],
+        "id": "GREEN-0f57a2b1"
+      },
+      {
+        "axis": "security",
+        "rule_id": "SEC-UNPINNED-DEP",
+        "title": "Aucun lockfile versionné à côté du manifeste",
+        "severity": "minor",
+        "location": {
+          "file": "package.json",
+          "line": null,
+          "end_line": null
+        },
+        "evidence": "package.json sans lockfile (npm)",
+        "recommendation": "Générer et commiter le lockfile (package-lock.json, poetry.lock, composer.lock...) pour figer les versions réellement installées.",
+        "sources": [
+          "static"
+        ],
+        "confidence": 0.8,
+        "occurrences": [],
+        "id": "SEC-873b24d0"
+      },
+      {
+        "axis": "security",
+        "rule_id": "SEC-UNPINNED-DEP",
+        "title": "Version de dépendance non figée : cors « * »",
+        "severity": "minor",
+        "location": {
+          "file": "package.json",
+          "line": 6,
+          "end_line": null
+        },
+        "evidence": "cors *",
+        "recommendation": "Figer les versions (version exacte ou plage bornée) et versionner un lockfile pour des installations reproductibles (OWASP A06/A08).",
+        "sources": [
+          "static"
+        ],
+        "confidence": 0.8,
+        "occurrences": [],
+        "id": "SEC-37ca443a"
+      },
+      {
+        "axis": "security",
+        "rule_id": "SEC-UNPINNED-DEP",
+        "title": "Version de dépendance non figée : mysql « latest »",
+        "severity": "minor",
+        "location": {
+          "file": "package.json",
+          "line": 9,
+          "end_line": null
+        },
+        "evidence": "mysql latest",
+        "recommendation": "Figer les versions (version exacte ou plage bornée) et versionner un lockfile pour des installations reproductibles (OWASP A06/A08).",
+        "sources": [
+          "static"
+        ],
+        "confidence": 0.8,
+        "occurrences": [],
+        "id": "SEC-fb69e4f0"
+      }
+    ],
+    "low_confidence": [],
+    "counts": {
+      "accessibility": {
+        "critical": 3,
+        "major": 4,
+        "minor": 1
+      },
+      "security": {
+        "critical": 7,
+        "major": 8,
+        "minor": 3
+      },
+      "green_it": {
+        "critical": 1,
+        "major": 3,
+        "minor": 4
+      }
+    }
+  }
+}

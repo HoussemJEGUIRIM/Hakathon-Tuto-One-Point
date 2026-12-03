@@ -65,7 +65,8 @@ def test_repository_config_is_valid():
     gemini, proxy, ollama = settings.providers
     assert gemini.priority < proxy.priority < ollama.priority  # gemini → proxy → ollama
     assert gemini.api_key_env == "GEMINI_API_KEY" and gemini.base_url.startswith("https://")
-    assert gemini.extra_body == {"reasoning_effort": "none"}
+    assert gemini.model == "gemini-3.6-flash" and gemini.extra_body == {"reasoning_effort": "minimal"}
+    assert proxy.extra_body == {"reasoning_effort": "none"} and proxy.max_concurrency == 1
     assert proxy.base_url is None  # the proxy URL stays out of the file
 
 

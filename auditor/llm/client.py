@@ -397,9 +397,11 @@ class OpenAICompatClient:
             hint = f" — vérifie la variable {self.cfg.api_key_env}" if self.cfg.api_key_env else ""
             return LLMAuthError(f"clé API refusée (HTTP {status}){hint}", provider=name, status_code=status)
         if status == 404:
+            server = _error_message(response)
             return LLMBadRequestError(
-                f"endpoint ou modèle introuvable (HTTP 404) — base_url doit finir par /v1 "
-                f"et le modèle '{self.cfg.model}' doit exister", provider=name, status_code=status)
+                f"endpoint ou modèle introuvable (HTTP 404) — vérifie base_url (…/v1 ou …/openai) "
+                f"et que le modèle '{self.cfg.model}' existe" + (f" ; serveur : {server}" if server else ""),
+                provider=name, status_code=status)
         if status == 405:
             return LLMBadRequestError(
                 "méthode HTTP refusée (HTTP 405) — l'endpoint n'accepte pas cette méthode ; "
@@ -423,6 +425,19 @@ class OpenAICompatClient:
         if isinstance(error, LLMUnavailableError) and error.retry_after_s is not None:
             return min(retry.max_delay_s, error.retry_after_s)
         return retry.delay(attempt)
+
+
+def _error_message(response: httpx.Response) -> str:
+    """Return the server's error message (OpenAI or Google shape), shortened; empty if none."""
+    try:
+        data = response.json()
+    except ValueError:
+        return response.text.strip()[:200]
+    if isinstance(data, list) and data:
+        data = data[0]
+    error = data.get("error") if isinstance(data, dict) else None
+    message = error.get("message") if isinstance(error, dict) else error
+    return str(message or "").strip()[:200]
 
 
 def _parse_retry_after(response: httpx.Response) -> float | None:

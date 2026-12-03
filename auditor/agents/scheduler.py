@@ -168,7 +168,8 @@ class WorkScheduler:
     def close(self) -> None:
         """Refuse further submissions (the queue may still hold items)."""
         logger.info("planification terminée : %s, %d repris d'un checkpoint",
-                    dict(self.scheduled) or "rien", sum(self.resumed.values()))
+                    {axis.value: count for axis, count in self.scheduled.items()} or "rien",
+                    sum(self.resumed.values()))
         self.closed = True
 
     def pending_items(self) -> list[WorkItem]:
