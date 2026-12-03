@@ -149,6 +149,13 @@ async def test_404_is_not_retried(make_client):
     assert len(handler.requests) == 1
 
 
+async def test_404_includes_the_server_message(make_client):
+    body = [{"error": {"code": 404, "message": "This model is no longer available to new users."}}]
+    client = make_client(Recorder(httpx.Response(404, json=body)))
+    with pytest.raises(LLMBadRequestError, match="no longer available to new users"):
+        await client.complete(MESSAGES)
+
+
 async def test_read_timeout_retried_only_once(make_client, sleeps):
     handler = Recorder(httpx.ReadTimeout("lent"))
     client = make_client(handler)
