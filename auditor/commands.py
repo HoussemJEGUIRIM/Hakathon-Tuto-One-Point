@@ -231,6 +231,55 @@ async def bench_command(
 # --------------------------------------------------------------------------- audit
 
 
+async def prepare_audit(
+    options: RunOptions,
+    *,
+    config_path: str = "auditor.toml",
+    env_file: str | None = ".env",
+    out: TextIO,
+    transport: httpx.AsyncBaseTransport | None = None,
+) -> tuple[RunOptions, ProviderPool | None] | None:
+    """Fill unset options from ``auditor.toml`` and build the provider pool.
+
+    Unset options are: empty ``axes``, negative ``max_llm_calls`` or ``report_every_s``, and a ``None``
+    deadline. Shared by the CLI and the web interface.
+
+    Args:
+        options: Run options, completed in place.
+        config_path: Path to ``auditor.toml``.
+        env_file: Path to ``.env``.
+        out: Stream receiving configuration errors.
+        transport: Custom httpx transport (tests).
+
+    Returns:
+        The options and the pool (``None`` for a static-only audit), or ``None`` on configuration error.
+        The caller closes the pool.
+    """
+    pool: ProviderPool | None = None
+    settings: Settings | None = None
+    if options.use_llm or Path(config_path).is_file():
+        loaded = _load(config_path, env_file, out, transport)
+        if loaded is None:
+            return None
+        settings, pool = loaded
+    if settings is not None:
+        options.axes = options.axes or list(settings.axes)
+        if options.max_llm_calls < 0:
+            options.max_llm_calls = settings.max_llm_calls
+        if options.report_every_s <= 0:
+            options.report_every_s = settings.report_every_s
+        if options.deadline is None:
+            options.deadline = settings.deadline
+    options.axes = options.axes or list(Axis)
+    options.max_llm_calls = max(options.max_llm_calls, 0)
+    if options.report_every_s <= 0:
+        options.report_every_s = 300
+    if not options.use_llm and pool is not None:
+        await pool.aclose()
+        pool = None
+    return options, pool
+
+
 async def audit_command(
     repo: str,
     options: RunOptions,
@@ -257,28 +306,11 @@ async def audit_command(
         0 on success (even with a partial report), 2 on configuration or input errors.
     """
     out = out or sys.stdout
-    pool: ProviderPool | None = None
-    settings: Settings | None = None
-    if options.use_llm or Path(config_path).is_file():
-        loaded = _load(config_path, env_file, out, transport)
-        if loaded is None:
-            return 2
-        settings, pool = loaded
-    if settings is not None:
-        options.axes = options.axes or list(settings.axes)
-        if options.max_llm_calls < 0:
-            options.max_llm_calls = settings.max_llm_calls
-        if options.report_every_s <= 0:
-            options.report_every_s = settings.report_every_s
-        if options.deadline is None:
-            options.deadline = settings.deadline
-    options.axes = options.axes or list(Axis)
-    options.max_llm_calls = max(options.max_llm_calls, 0)
-    if options.report_every_s <= 0:
-        options.report_every_s = 300
-    if not options.use_llm and pool is not None:
-        await pool.aclose()
-        pool = None
+    prepared = await prepare_audit(options, config_path=config_path, env_file=env_file, out=out,
+                                   transport=transport)
+    if prepared is None:
+        return 2
+    options, pool = prepared
     try:
         pipeline = AuditPipeline(options, pool=pool, out=out)
         outcome = await pipeline.run(repo)

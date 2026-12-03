@@ -162,6 +162,24 @@ async def test_periodic_partial_report(mini_repo, tmp_path):
     assert "interruption (Ctrl+C)" in report.read_text(encoding="utf-8")
 
 
+async def test_on_progress_receives_snapshots(mini_repo, tmp_path):
+    snapshots = []
+    slow = FakeLLM("proxy", delay=0.2)
+    out = io.StringIO()
+    pipeline = AuditPipeline(
+        options(tmp_path, progress_every_s=0.05, axes=[Axis.SECURITY]),
+        pool=fake_pool((slow, 0), max_concurrency=1),
+        out=out,
+        on_progress=snapshots.append,
+    )
+    await pipeline.run(mini_repo)
+    assert snapshots
+    last = snapshots[-1]
+    assert last.llm_enabled and last.files_total >= last.files_read > 0
+    assert last.to_dict()["by_provider"] == last.by_provider
+    assert out.getvalue().splitlines()[-1].endswith(last.line())  # même ligne que la console
+
+
 # --------------------------------------------------------------------------- commands
 
 TOML = """

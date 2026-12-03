@@ -16,6 +16,7 @@ from auditor.agents import (
     extract_json,
     priority_of,
 )
+from auditor.agents.base import JSON_REMINDER
 from auditor.detectors.base import make_finding
 from auditor.explore.models import Chunk, FileKind, SourceFile
 from auditor.llm.circuit import CircuitState
@@ -200,6 +201,17 @@ async def test_analyze_retries_once_on_invalid_json():
     result = await SecurityAgent().analyze(client, item())
     assert result.parse_ok and result.calls == 2 and len(result.findings) == 1
     assert client.seen[1][-1]["content"].startswith("Your previous answer was not valid JSON")
+
+
+async def test_analyze_retry_after_empty_answer_has_no_empty_assistant_turn():
+    # Mistral rejects an assistant message without content (HTTP 400 invalid_request_assistant_message).
+    answers = iter(["", answer(rule="SEC-SQL-INJECTION", line=12, evidence="SELECT")])
+    client = FakeLLM(responder=lambda messages: next(answers))
+    result = await SecurityAgent().analyze(client, item())
+    assert result.parse_ok and result.calls == 2 and len(result.findings) == 1
+    retry = client.seen[1]
+    assert [m["role"] for m in retry] == ["system", "user"]
+    assert retry[-1]["content"].endswith(JSON_REMINDER)
 
 
 async def test_analyze_gives_up_after_second_invalid_answer():

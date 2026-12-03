@@ -31,7 +31,7 @@ jobs:
           cache: pip
           cache-dependency-path: pyproject.toml
       - name: Install dependencies
-        run: python -m pip install -e ".[dev]"
+        run: python -m pip install -e ".[dev,web]"
       - name: Ruff
         run: python -m ruff check . --output-format=github
 
@@ -46,7 +46,7 @@ jobs:
           cache: pip
           cache-dependency-path: pyproject.toml
       - name: Install dependencies
-        run: python -m pip install -e ".[dev]"
+        run: python -m pip install -e ".[dev,web]"
       - name: pip-audit
         # The local `auditor` package is not on PyPI, so it is skipped; every dependency is audited.
         run: python -m pip_audit --skip-editable
@@ -71,6 +71,41 @@ jobs:
           cache: pip
           cache-dependency-path: pyproject.toml
       - name: Install dependencies
-        run: python -m pip install -e ".[dev]"
+        run: python -m pip install -e ".[dev,web]"
       - name: Pytest
         run: python -m pytest -q
+
+  frontend:
+    name: Frontend (typecheck + build)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - run: npm ci --no-audit --no-fund
+      - run: npm audit --omit=dev --audit-level=high
+      - run: npm run build
+
+  docker:
+    name: Image Docker
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build
+        run: docker build -t auditor:ci .
+      - name: Smoke test (healthcheck + jeton exigé)
+        run: |
+          docker run -d --name auditor -p 127.0.0.1:8765:8765 --read-only --tmpfs /tmp \
+            --tmpfs /data/uploads:uid=10001,gid=10001 --tmpfs /app/logs:uid=10001,gid=10001 \
+            --tmpfs /app/reports:uid=10001,gid=10001 --cap-drop ALL auditor:ci
+          for i in $(seq 1 30); do curl -fs http://127.0.0.1:8765/healthz && break; sleep 1; done
+          test "$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:8765/api/history)" = 401
+          test "$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:8765/)" = 200
+          docker logs auditor
+          docker rm -f auditor

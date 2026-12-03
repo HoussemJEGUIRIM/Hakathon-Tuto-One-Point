@@ -1,0 +1,538 @@
+{
+  "meta": {
+    "repo_name": "GreenHub-Backend-Services",
+    "repo_path": "C:\\Users\\jegui\\Documents\\Epitech\\Hakathon-Tuto-One-Point\\dossier_a_auditer\\GreenHub-Backend-Services",
+    "repo_commit": "3cdc72812451aafaa65dd4f9e31c71128f52eefb",
+    "started_at": "2026-12-03T14:21:32.813553",
+    "finished_at": "2026-12-03T14:22:11.101334",
+    "providers_used": [
+      "mammouth",
+      "proxy"
+    ],
+    "model": "mistral-small",
+    "llm_calls": 12,
+    "llm_failures": 1,
+    "partial": true,
+    "partial_reason": "interruption (Ctrl+C)"
+  },
+  "coverage": {
+    "files_total": 62,
+    "files_static_scanned": 62,
+    "chunks_analyzed_by_axis": {
+      "security": 6,
+      "green_it": 6
+    },
+    "chunks_skipped_by_axis": {
+      "green_it": 59,
+      "security": 97
+    },
+    "skipped_items": [
+      "backend/migrations/versions/20261009_base.py:1-18 (green_it) : interruption (Ctrl+C)",
+      "backend/models/session_model.py:1-47 (security) : interruption (Ctrl+C)",
+      "backend/repositories/base.py:1-34 (green_it) : interruption (Ctrl+C)",
+      "backend/repositories/session_repository.py:1-42 (security) : interruption (Ctrl+C)",
+      "backend/models/session_model.py:1-47 (green_it) : interruption (Ctrl+C)",
+      "backend/repositories/user_repository.py:1-19 (security) : interruption (Ctrl+C)",
+      "backend/schemas/auth_schema.py:1-31 (green_it) : interruption (Ctrl+C)",
+      "backend/repositories/session_repository.py:1-42 (green_it) : interruption (Ctrl+C)",
+      "backend/schemas/user_schema.py:1-119 (green_it) : interruption (Ctrl+C)",
+      "backend/models/user_model.py:1-31 (security) : interruption (Ctrl+C)",
+      "backend/models/user_model.py:1-31 (green_it) : interruption (Ctrl+C)",
+      ".env.example:1-15 (security) : interruption (Ctrl+C)",
+      "backend/repositories/user_repository.py:1-19 (green_it) : interruption (Ctrl+C)",
+      "database/utils/normalize_nutrition.py:107-224 (green_it) : interruption (Ctrl+C)",
+      "backend/routers/dependencies.py:1-34 (security) : interruption (Ctrl+C)",
+      "database/seed_nutrition.sql:1-56 (security) : interruption (Ctrl+C)",
+      "backend/schemas/user_schema.py:1-119 (security) : interruption (Ctrl+C)",
+      "backend/schemas/user_schema.py:110-163 (security) : interruption (Ctrl+C)",
+      "backend/schemas/user_schema.py:110-163 (green_it) : interruption (Ctrl+C)",
+      "backend/routers/auth_router.py:1-120 (green_it) : interruption (Ctrl+C)",
+      "backend/routers/auth_router.py:111-126 (green_it) : interruption (Ctrl+C)",
+      "backend/routers/health.py:1-26 (security) : interruption (Ctrl+C)",
+      "backend/repositories/base.py:1-34 (security) : interruption (Ctrl+C)",
+      "database/nutrition.json:2201-2320 (security) : interruption (Ctrl+C)",
+      ".github/workflows/ci-cd.yml:1-120 (security) : interruption (Ctrl+C)",
+      "backend/routers/health.py:1-26 (green_it) : interruption (Ctrl+C)",
+      "backend/schemas/auth_schema.py:1-31 (security) : interruption (Ctrl+C)",
+      "database/utils/normalize_nutrition.py:215-331 (security) : interruption (Ctrl+C)",
+      "database/utils/normalize_nutrition.py:322-440 (green_it) : interruption (Ctrl+C)",
+      "database/utils/normalize_nutrition.py:539-627 (green_it) : interruption (Ctrl+C)",
+      "backend/routers/dependencies.py:1-34 (green_it) : interruption (Ctrl+C)",
+      "database/seed_nutrition.sql:1-56 (green_it) : interruption (Ctrl+C)",
+      "database/init/01-postgis.sql:1-120 (green_it) : interruption (Ctrl+C)",
+      "database/init/01-postgis.sql:217-333 (green_it) : interruption (Ctrl+C)",
+      "database/nutrition.json:111-230 (security) : interruption (Ctrl+C)",
+      "database/nutrition.json:551-670 (security) : interruption (Ctrl+C)",
+      "database/nutrition.json:991-1110 (security) : interruption (Ctrl+C)",
+      "database/nutrition.json:1431-1550 (security) : interruption (Ctrl+C)",
+      "backend/routers/auth_router.py:1-120 (security) : interruption (Ctrl+C)",
+      "database/nutrition.json:2311-2430 (security) : interruption (Ctrl+C)",
+      "backend/routers/auth_router.py:111-126 (security) : interruption (Ctrl+C)",
+      "database/nutrition.json:2641-2760 (security) : interruption (Ctrl+C)",
+      "backend/services/auth_service.py:1-118 (security) : interruption (Ctrl+C)",
+      "backend/services/auth_service.py:1-118 (green_it) : interruption (Ctrl+C)",
+      "backend/services/auth_service.py:109-172 (security) : interruption (Ctrl+C)",
+      "backend/services/auth_service.py:109-172 (green_it) : interruption (Ctrl+C)",
+      "backend/tests/conftest.py:1-61 (security) : interruption (Ctrl+C)",
+      "backend/tests/conftest.py:1-61 (green_it) : interruption (Ctrl+C)",
+      "backend/tests/integration/test_auth_login.py:1-118 (security) : interruption (Ctrl+C)",
+      "backend/tests/integration/test_auth_login.py:1-118 (green_it) : interruption (Ctrl+C)",
+      "database/nutrition.json:2861-2980 (security) : interruption (Ctrl+C)",
+      ".github/workflows/ci-cd.yml:111-134 (security) : interruption (Ctrl+C)",
+      "backend/Dockerfile.prod:1-27 (security) : interruption (Ctrl+C)",
+      "backend/run-migrations.sh:1-4 (security) : interruption (Ctrl+C)",
+      "backend/run-migrations.sh:1-4 (green_it) : interruption (Ctrl+C)",
+      "backend/tests/unit/test_auth_router.py:1-120 (security) : interruption (Ctrl+C)",
+      "database/utils/normalize_nutrition.py:215-331 (green_it) : interruption (Ctrl+C)",
+      "database/utils/normalize_nutrition.py:431-548 (security) : interruption (Ctrl+C)",
+      "database/utils/normalize_nutrition.py:431-548 (green_it) : interruption (Ctrl+C)",
+      "backend/tests/unit/test_auth_service.py:1-115 (security) : interruption (Ctrl+C)",
+      "backend/utils/security.py:1-94 (security) : interruption (Ctrl+C)",
+      "backend/utils/security.py:1-94 (green_it) : interruption (Ctrl+C)",
+      "backend/tests/unit/test_auth_service.py:106-223 (green_it) : interruption (Ctrl+C)",
+      ".github/workflows/backend-tests.yml:1-78 (security) : interruption (Ctrl+C)",
+      "database/init/01-postgis.sql:1-120 (security) : interruption (Ctrl+C)",
+      "database/init/01-postgis.sql:111-226 (security) : interruption (Ctrl+C)",
+      "database/init/01-postgis.sql:111-226 (green_it) : interruption (Ctrl+C)",
+      "database/init/01-postgis.sql:324-437 (security) : interruption (Ctrl+C)",
+      "database/init/01-postgis.sql:324-437 (green_it) : interruption (Ctrl+C)",
+      "database/nutrition.json:221-340 (security) : interruption (Ctrl+C)",
+      "database/nutrition.json:331-450 (security) : interruption (Ctrl+C)",
+      "database/nutrition.json:661-780 (security) : interruption (Ctrl+C)",
+      "database/nutrition.json:771-890 (security) : interruption (Ctrl+C)",
+      "database/nutrition.json:1101-1220 (security) : interruption (Ctrl+C)",
+      "database/nutrition.json:1211-1330 (security) : interruption (Ctrl+C)",
+      "database/nutrition.json:1541-1660 (security) : interruption (Ctrl+C)",
+      "database/nutrition.json:1651-1770 (security) : interruption (Ctrl+C)",
+      "database/nutrition.json:1871-1990 (security) : interruption (Ctrl+C)",
+      "backend/database/session.py:1-23 (security) : interruption (Ctrl+C)",
+      "database/nutrition.json:2421-2540 (security) : interruption (Ctrl+C)",
+      "database/nutrition.json:2531-2650 (security) : interruption (Ctrl+C)",
+      "database/nutrition.json:2751-2870 (security) : interruption (Ctrl+C)",
+      "database/nutrition.json:2971-3090 (security) : interruption (Ctrl+C)",
+      "docker-compose.yml:1-52 (security) : interruption (Ctrl+C)",
+      "backend/tests/integration/test_user_repository.py:1-118 (green_it) : interruption (Ctrl+C)",
+      "backend/tests/integration/test_user_repository.py:109-132 (security) : interruption (Ctrl+C)",
+      "backend/tests/integration/test_user_repository.py:109-132 (green_it) : interruption (Ctrl+C)",
+      "backend/ruff.toml:1-36 (security) : interruption (Ctrl+C)",
+      "backend/tests/integration/test_database.py:1-102 (security) : interruption (Ctrl+C)",
+      "backend/tests/integration/test_database.py:1-102 (green_it) : interruption (Ctrl+C)",
+      "backend/tests/integration/conftest.py:1-110 (security) : interruption (Ctrl+C)",
+      "backend/tests/integration/conftest.py:1-110 (green_it) : interruption (Ctrl+C)",
+      "backend/tests/integration/conftest.py:101-201 (security) : interruption (Ctrl+C)",
+      "backend/tests/integration/conftest.py:101-201 (green_it) : interruption (Ctrl+C)",
+      "backend/tests/unit/test_auth_profile_router.py:1-118 (security) : interruption (Ctrl+C)",
+      "backend/tests/unit/test_auth_profile_router.py:1-118 (green_it) : interruption (Ctrl+C)",
+      "backend/tests/unit/test_auth_profile_router.py:109-211 (security) : interruption (Ctrl+C)",
+      "backend/tests/unit/test_auth_profile_router.py:109-211 (green_it) : interruption (Ctrl+C)",
+      "backend/tests/unit/test_user_schema.py:1-118 (security) : interruption (Ctrl+C)",
+      "backend/tests/unit/test_user_schema.py:1-118 (green_it) : interruption (Ctrl+C)",
+      "backend/tests/unit/test_user_schema.py:109-183 (security) : interruption (Ctrl+C)",
+      "backend/tests/unit/test_user_schema.py:109-183 (green_it) : interruption (Ctrl+C)",
+      "backend/tests/integration/test_auth_login.py:109-129 (security) : interruption (Ctrl+C)",
+      "backend/tests/integration/test_auth_login.py:109-129 (green_it) : interruption (Ctrl+C)",
+      "backend/tests/unit/test_deps.py:1-58 (security) : interruption (Ctrl+C)",
+      "backend/tests/unit/test_deps.py:1-58 (green_it) : interruption (Ctrl+C)",
+      "backend/tests/unit/test_health_router.py:1-86 (security) : interruption (Ctrl+C)",
+      "backend/tests/unit/test_health_router.py:1-86 (green_it) : interruption (Ctrl+C)",
+      "database/utils/normalize_nutrition.py:1-116 (security) : interruption (Ctrl+C)",
+      "database/utils/normalize_nutrition.py:1-116 (green_it) : interruption (Ctrl+C)",
+      "database/utils/normalize_nutrition.py:107-224 (security) : interruption (Ctrl+C)",
+      "backend/tests/unit/test_auth_session_router.py:105-222 (security) : interruption (Ctrl+C)",
+      "backend/tests/unit/test_auth_session_router.py:213-324 (green_it) : interruption (Ctrl+C)",
+      "backend/tests/unit/test_auth_router.py:1-120 (green_it) : interruption (Ctrl+C)",
+      "database/utils/normalize_nutrition.py:322-440 (security) : interruption (Ctrl+C)",
+      "backend/tests/unit/test_auth_router.py:111-194 (security) : interruption (Ctrl+C)",
+      "backend/Dockerfile.dev:1-20 (security) : interruption (Ctrl+C)",
+      "backend/tests/unit/test_auth_router.py:111-194 (green_it) : interruption (Ctrl+C)",
+      "database/utils/normalize_nutrition.py:539-627 (security) : interruption (Ctrl+C)",
+      "backend/tests/integration/test_user_repository.py:1-118 (security) : interruption (Ctrl+C)",
+      "backend/tests/unit/test_base_repository.py:1-104 (security) : interruption (Ctrl+C)",
+      "backend/tests/unit/test_base_repository.py:1-104 (green_it) : interruption (Ctrl+C)",
+      "backend/tests/unit/test_auth_service.py:1-115 (green_it) : interruption (Ctrl+C)",
+      "backend/tests/unit/test_auth_service.py:106-223 (security) : interruption (Ctrl+C)",
+      "backend/tests/unit/test_security.py:1-119 (security) : interruption (Ctrl+C)",
+      "backend/tests/unit/test_security.py:1-119 (green_it) : interruption (Ctrl+C)",
+      "backend/tests/unit/test_security.py:110-215 (security) : interruption (Ctrl+C)",
+      "backend/tests/unit/test_security.py:110-215 (green_it) : interruption (Ctrl+C)",
+      "backend/tests/unit/test_auth_service.py:214-331 (security) : interruption (Ctrl+C)",
+      "backend/tests/unit/test_auth_service.py:214-331 (green_it) : interruption (Ctrl+C)",
+      "database/nutrition.json:1981-2100 (security) : interruption (Ctrl+C)",
+      "backend/tests/unit/test_auth_service.py:322-439 (security) : interruption (Ctrl+C)",
+      "backend/tests/unit/test_auth_session_router.py:105-222 (green_it) : interruption (Ctrl+C)",
+      "backend/tests/unit/test_auth_service.py:322-439 (green_it) : interruption (Ctrl+C)",
+      "database/init/01-postgis.sql:217-333 (security) : interruption (Ctrl+C)",
+      "backend/tests/unit/test_auth_service.py:430-549 (security) : interruption (Ctrl+C)",
+      "backend/alembic.ini:1-4 (security) : interruption (Ctrl+C)",
+      "backend/tests/unit/test_auth_service.py:430-549 (green_it) : interruption (Ctrl+C)",
+      "database/nutrition.json:1-120 (security) : interruption (Ctrl+C)",
+      "backend/tests/unit/test_auth_service.py:540-580 (security) : interruption (Ctrl+C)",
+      "backend/tests/unit/test_auth_session_router.py:213-324 (security) : interruption (Ctrl+C)",
+      "backend/tests/unit/test_auth_service.py:540-580 (green_it) : interruption (Ctrl+C)",
+      "database/nutrition.json:441-560 (security) : interruption (Ctrl+C)",
+      "backend/tests/unit/test_auth_schema.py:1-75 (security) : interruption (Ctrl+C)",
+      "database/nutrition.json:3081-3111 (security) : interruption (Ctrl+C)",
+      "backend/tests/unit/test_auth_schema.py:1-75 (green_it) : interruption (Ctrl+C)",
+      "database/nutrition.json:881-1000 (security) : interruption (Ctrl+C)",
+      "backend/tests/integration/test_auth_register.py:1-115 (security) : interruption (Ctrl+C)",
+      "backend/tests/unit/test_auth_session_router.py:1-114 (green_it) : interruption (Ctrl+C)",
+      "backend/tests/integration/test_auth_register.py:1-115 (green_it) : interruption (Ctrl+C)",
+      "database/nutrition.json:1321-1440 (security) : interruption (Ctrl+C)",
+      "backend/tests/integration/test_auth_register.py:106-146 (security) : interruption (Ctrl+C)",
+      "database/nutrition.json:2091-2210 (security) : interruption (Ctrl+C)",
+      "backend/tests/integration/test_auth_register.py:106-146 (green_it) : interruption (Ctrl+C)",
+      "database/nutrition.json:1761-1880 (security) : interruption (Ctrl+C)",
+      "backend/tests/unit/test_auth_session_router.py:1-114 (security) : interruption (Ctrl+C)"
+    ],
+    "skipped_dirs": [],
+    "external_tools": [],
+    "errors": [
+      "provider gemini indisponible : trop de requêtes (HTTP 429)",
+      "provider ollama indisponible : connexion impossible (ConnectError)"
+    ],
+    "llm_enabled": true
+  },
+  "findings": {
+    "reported": [
+      {
+        "axis": "security",
+        "rule_id": "SEC-SECRET",
+        "title": "Secret en clair : valeur de « POSTGRES_PASSWORD »",
+        "severity": "critical",
+        "location": {
+          "file": ".github/workflows/backend-tests.yml",
+          "line": 31,
+          "end_line": null
+        },
+        "evidence": "POSTGRES_PASSWORD: ****",
+        "recommendation": "Retirer le secret du dépôt, le révoquer (il reste dans l'historique git) et le charger depuis une variable d'environnement ou un coffre de secrets (OWASP A02/A07).",
+        "sources": [
+          "static"
+        ],
+        "confidence": 0.9,
+        "occurrences": [],
+        "id": "SEC-e7f72096"
+      },
+      {
+        "axis": "security",
+        "rule_id": "SEC-SECRET",
+        "title": "Secret en clair : mot de passe dans une URL de connexion",
+        "severity": "critical",
+        "location": {
+          "file": ".github/workflows/backend-tests.yml",
+          "line": 45,
+          "end_line": null
+        },
+        "evidence": "postgresql+psycopg2://****:****@localhost:5432/****_test",
+        "recommendation": "Retirer le secret du dépôt, le révoquer (il reste dans l'historique git) et le charger depuis une variable d'environnement ou un coffre de secrets (OWASP A02/A07).",
+        "sources": [
+          "static"
+        ],
+        "confidence": 0.9,
+        "occurrences": [],
+        "id": "SEC-7bfbe1de"
+      },
+      {
+        "axis": "security",
+        "rule_id": "SEC-SECRET",
+        "title": "Secret en clair : valeur de « POSTGRES_PASSWORD »",
+        "severity": "critical",
+        "location": {
+          "file": ".github/workflows/ci-cd.yml",
+          "line": 35,
+          "end_line": null
+        },
+        "evidence": "POSTGRES_PASSWORD: ****",
+        "recommendation": "Retirer le secret du dépôt, le révoquer (il reste dans l'historique git) et le charger depuis une variable d'environnement ou un coffre de secrets (OWASP A02/A07).",
+        "sources": [
+          "static"
+        ],
+        "confidence": 0.9,
+        "occurrences": [],
+        "id": "SEC-263c7359"
+      },
+      {
+        "axis": "security",
+        "rule_id": "SEC-SECRET",
+        "title": "Secret en clair : mot de passe dans une URL de connexion",
+        "severity": "critical",
+        "location": {
+          "file": ".github/workflows/ci-cd.yml",
+          "line": 47,
+          "end_line": null
+        },
+        "evidence": "postgresql+psycopg2://****:****@localhost:5432/****_test",
+        "recommendation": "Retirer le secret du dépôt, le révoquer (il reste dans l'historique git) et le charger depuis une variable d'environnement ou un coffre de secrets (OWASP A02/A07).",
+        "sources": [
+          "static"
+        ],
+        "confidence": 0.9,
+        "occurrences": [],
+        "id": "SEC-b64e66bd"
+      },
+      {
+        "axis": "security",
+        "rule_id": "SEC-SECRET",
+        "title": "Secret en clair : mot de passe dans une URL de connexion",
+        "severity": "critical",
+        "location": {
+          "file": "backend/alembic.ini",
+          "line": 4,
+          "end_line": null
+        },
+        "evidence": "sqlalchemy.url = driver://user:****@localhost/dbname",
+        "recommendation": "Retirer le secret du dépôt, le révoquer (il reste dans l'historique git) et le charger depuis une variable d'environnement ou un coffre de secrets (OWASP A02/A07).",
+        "sources": [
+          "static"
+        ],
+        "confidence": 0.9,
+        "occurrences": [],
+        "id": "SEC-1ebf3c39"
+      },
+      {
+        "axis": "security",
+        "rule_id": "SEC-SECRET",
+        "title": "Secret en clair : valeur affectée à « password_hash »",
+        "severity": "critical",
+        "location": {
+          "file": "backend/tests/integration/test_user_repository.py",
+          "line": 25,
+          "end_line": null
+        },
+        "evidence": "\"password_hash\": \"pbkd****\",",
+        "recommendation": "Retirer le secret du dépôt, le révoquer (il reste dans l'historique git) et le charger depuis une variable d'environnement ou un coffre de secrets (OWASP A02/A07).",
+        "sources": [
+          "static"
+        ],
+        "confidence": 0.7999999999999999,
+        "occurrences": [],
+        "id": "SEC-d04b1f58"
+      },
+      {
+        "axis": "security",
+        "rule_id": "SEC-SECRET",
+        "title": "Secret en clair : valeur affectée à « password_hash »",
+        "severity": "critical",
+        "location": {
+          "file": "backend/tests/unit/test_auth_profile_router.py",
+          "line": 39,
+          "end_line": null
+        },
+        "evidence": "password_hash=\"pbkd****\",",
+        "recommendation": "Retirer le secret du dépôt, le révoquer (il reste dans l'historique git) et le charger depuis une variable d'environnement ou un coffre de secrets (OWASP A02/A07).",
+        "sources": [
+          "static"
+        ],
+        "confidence": 0.7999999999999999,
+        "occurrences": [],
+        "id": "SEC-b18b5aa3"
+      },
+      {
+        "axis": "security",
+        "rule_id": "SEC-SECRET",
+        "title": "Secret en clair : valeur affectée à « new_password »",
+        "severity": "critical",
+        "location": {
+          "file": "backend/tests/unit/test_auth_profile_router.py",
+          "line": 184,
+          "end_line": null
+        },
+        "evidence": "json={\"new_password\": \"Nouv****\"},",
+        "recommendation": "Retirer le secret du dépôt, le révoquer (il reste dans l'historique git) et le charger depuis une variable d'environnement ou un coffre de secrets (OWASP A02/A07).",
+        "sources": [
+          "static"
+        ],
+        "confidence": 0.7999999999999999,
+        "occurrences": [],
+        "id": "SEC-fabd7faa"
+      },
+      {
+        "axis": "security",
+        "rule_id": "SEC-SECRET",
+        "title": "Secret en clair : valeur affectée à « password_hash »",
+        "severity": "critical",
+        "location": {
+          "file": "backend/tests/unit/test_auth_router.py",
+          "line": 46,
+          "end_line": null
+        },
+        "evidence": "password_hash=\"pbkd****\",",
+        "recommendation": "Retirer le secret du dépôt, le révoquer (il reste dans l'historique git) et le charger depuis une variable d'environnement ou un coffre de secrets (OWASP A02/A07).",
+        "sources": [
+          "static"
+        ],
+        "confidence": 0.7999999999999999,
+        "occurrences": [],
+        "id": "SEC-aa7f09c3"
+      },
+      {
+        "axis": "security",
+        "rule_id": "SEC-SECRET",
+        "title": "Secret en clair : valeur affectée à « refresh_token »",
+        "severity": "critical",
+        "location": {
+          "file": "backend/tests/unit/test_auth_schema.py",
+          "line": 69,
+          "end_line": null
+        },
+        "evidence": "RefreshSessionRequest(****_token=\"****\")",
+        "recommendation": "Retirer le secret du dépôt, le révoquer (il reste dans l'historique git) et le charger depuis une variable d'environnement ou un coffre de secrets (OWASP A02/A07).",
+        "sources": [
+          "static"
+        ],
+        "confidence": 0.6,
+        "occurrences": [],
+        "id": "SEC-b3ed99a9"
+      },
+      {
+        "axis": "security",
+        "rule_id": "SEC-SECRET",
+        "title": "Secret en clair : valeur affectée à « password_hash »",
+        "severity": "critical",
+        "location": {
+          "file": "backend/tests/unit/test_auth_service.py",
+          "line": 200,
+          "end_line": null
+        },
+        "evidence": "password_****=\"****\",",
+        "recommendation": "Retirer le secret du dépôt, le révoquer (il reste dans l'historique git) et le charger depuis une variable d'environnement ou un coffre de secrets (OWASP A02/A07).",
+        "sources": [
+          "static"
+        ],
+        "confidence": 0.6,
+        "occurrences": [],
+        "id": "SEC-9fb6e5b1"
+      },
+      {
+        "axis": "security",
+        "rule_id": "SEC-SECRET",
+        "title": "Secret en clair : valeur affectée à « new_password »",
+        "severity": "critical",
+        "location": {
+          "file": "backend/tests/unit/test_auth_service.py",
+          "line": 238,
+          "end_line": null
+        },
+        "evidence": "PasswordChange(new_password=\"Nouv****\"),",
+        "recommendation": "Retirer le secret du dépôt, le révoquer (il reste dans l'historique git) et le charger depuis une variable d'environnement ou un coffre de secrets (OWASP A02/A07).",
+        "sources": [
+          "static"
+        ],
+        "confidence": 0.7999999999999999,
+        "occurrences": [],
+        "id": "SEC-23293956"
+      },
+      {
+        "axis": "security",
+        "rule_id": "SEC-SECRET",
+        "title": "Secret en clair : valeur affectée à « access_token » (8 occurrences)",
+        "severity": "critical",
+        "location": {
+          "file": "backend/tests/unit/test_auth_session_router.py",
+          "line": 39,
+          "end_line": null
+        },
+        "evidence": "****s_token=\"****\", refresh_token=\"rafr****\", expires_in=900",
+        "recommendation": "Retirer le secret du dépôt, le révoquer (il reste dans l'historique git) et le charger depuis une variable d'environnement ou un coffre de secrets (OWASP A02/A07).",
+        "sources": [
+          "static"
+        ],
+        "confidence": 0.7999999999999999,
+        "occurrences": [
+          {
+            "file": "backend/tests/unit/test_auth_session_router.py",
+            "line": 99,
+            "end_line": null
+          },
+          {
+            "file": "backend/tests/unit/test_auth_session_router.py",
+            "line": 117,
+            "end_line": null
+          },
+          {
+            "file": "backend/tests/unit/test_auth_session_router.py",
+            "line": 118,
+            "end_line": null
+          },
+          {
+            "file": "backend/tests/unit/test_auth_session_router.py",
+            "line": 215,
+            "end_line": null
+          },
+          {
+            "file": "backend/tests/unit/test_auth_session_router.py",
+            "line": 237,
+            "end_line": null
+          },
+          {
+            "file": "backend/tests/unit/test_auth_session_router.py",
+            "line": 252,
+            "end_line": null
+          },
+          {
+            "file": "backend/tests/unit/test_auth_session_router.py",
+            "line": 269,
+            "end_line": null
+          }
+        ],
+        "id": "SEC-8dbb2a7b"
+      },
+      {
+        "axis": "security",
+        "rule_id": "SEC-SECRET",
+        "title": "Secret en clair : valeur affectée à « password_hash »",
+        "severity": "critical",
+        "location": {
+          "file": "backend/tests/unit/test_base_repository.py",
+          "line": 53,
+          "end_line": null
+        },
+        "evidence": "password_hash=\"pbkd****\",",
+        "recommendation": "Retirer le secret du dépôt, le révoquer (il reste dans l'historique git) et le charger depuis une variable d'environnement ou un coffre de secrets (OWASP A02/A07).",
+        "sources": [
+          "static"
+        ],
+        "confidence": 0.7999999999999999,
+        "occurrences": [],
+        "id": "SEC-edb21b74"
+      },
+      {
+        "axis": "security",
+        "rule_id": "SEC-SECRET",
+        "title": "Secret en clair : valeur affectée à « password_hash »",
+        "severity": "critical",
+        "location": {
+          "file": "backend/tests/unit/test_user_schema.py",
+          "line": 170,
+          "end_line": null
+        },
+        "evidence": "password_hash = \"pbkd****\"",
+        "recommendation": "Retirer le secret du dépôt, le révoquer (il reste dans l'historique git) et le charger depuis une variable d'environnement ou un coffre de secrets (OWASP A02/A07).",
+        "sources": [
+          "static"
+        ],
+        "confidence": 0.7999999999999999,
+        "occurrences": [],
+        "id": "SEC-5c2ab5c4"
+      }
+    ],
+    "low_confidence": [],
+    "counts": {
+      "accessibility": {
+        "critical": 0,
+        "major": 0,
+        "minor": 0
+      },
+      "security": {
+        "critical": 15,
+        "major": 0,
+        "minor": 0
+      },
+      "green_it": {
+        "critical": 0,
+        "major": 0,
+        "minor": 0
+      }
+    }
+  }
+}

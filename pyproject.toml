@@ -13,6 +13,12 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
+# Interface web locale : python -m auditor serve
+web = [
+    "fastapi>=0.115",
+    "uvicorn>=0.30",
+    "python-multipart>=0.0.18",
+]
 dev = [
     "pytest>=8",
     "pytest-asyncio>=0.23",
