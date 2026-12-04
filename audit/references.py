@@ -4,7 +4,7 @@ This is also the severity grid. An LLM may suggest another severity, but only on
 from the default (see agents/verifier.py).
 
 References checked on 2026-12-03:
-- RGAA 4.1.2 (official criteria.json, 106 criteria) and the matching WCAG criteria;
+- RGAA 4.1.2 (official criteres.json from DISIC/accessibilite.numerique.gouv.fr, 106 criteria) and the matching WCAG criteria;
 - WCAG 2.2 (W3C, 2023), including 2.5.8 Target Size and 3.3.8 Accessible Authentication;
 - OWASP Top 10:2025 and the OWASP Cheat Sheet Series (one fix sheet per security rule);
 - RWEB, the "115 web eco-design best practices" (CNUMR / GreenIT.fr, 5th edition, CC BY-NC-ND):
