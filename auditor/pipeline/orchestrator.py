@@ -11,7 +11,7 @@ from collections.abc import AsyncIterator, Callable
 from dataclasses import dataclass, field
 from datetime import datetime, time
 from pathlib import Path
-from typing import TextIO
+from typing import Any, TextIO
 
 from auditor.agents import LLMBudget, LLMWorkerPool, WorkScheduler, default_agents
 from auditor.agents.base import AgentResult, WorkItem
@@ -23,7 +23,7 @@ from auditor.llm.pool import ProviderPool
 from auditor.models import Axis, Finding
 from auditor.pipeline.checkpoint import CheckpointState, CheckpointStore
 from auditor.pipeline.deadline import resolve_deadline, to_loop_time
-from auditor.pipeline.progress import ProgressTracker
+from auditor.pipeline.progress import ProgressSnapshot, ProgressTracker
 from auditor.report import AuditReport, Coverage, ReportWriter, RunMetadata, git_commit_reports
 
 logger = logging.getLogger(__name__)
@@ -105,6 +105,7 @@ class AuditPipeline:
         external: External tools runner.
         out: Stream for progress lines; ``None`` to stay silent.
         clock: Wall clock, injectable for tests.
+        on_progress: Called with a :class:`ProgressSnapshot` at every progress tick (web interface).
     """
 
     def __init__(
@@ -117,6 +118,7 @@ class AuditPipeline:
         external: ExternalToolRunner | None = None,
         out: TextIO | None = None,
         clock: Callable[[], datetime] = datetime.now,
+        on_progress: Callable[[ProgressSnapshot], None] | None = None,
     ) -> None:
         """Store the collaborators."""
         self.options = options
@@ -126,6 +128,7 @@ class AuditPipeline:
         self.external = external or ExternalToolRunner()
         self.out = out
         self.clock = clock
+        self.on_progress = on_progress
 
     # ------------------------------------------------------------------ run
 
@@ -449,29 +452,41 @@ class AuditPipeline:
         progress: ProgressTracker,
         deadline: datetime | None,
     ) -> Callable[[], str]:
-        """Return the function rendering the progress line."""
+        """Return the function rendering the progress line (and notifying :attr:`on_progress`)."""
+
+        def snapshot() -> ProgressSnapshot:
+            """State of every stage."""
+            total = len(state.walk.entries) if state.walk else 0
+            llm: dict[str, Any] = {}
+            if workers is not None:
+                done = sum(workers.stats.done_by_axis.values())
+                llm = {
+                    "llm_enabled": True,
+                    "llm_done": done,
+                    "llm_scheduled": sum(scheduler.scheduled.values()),
+                    "llm_queued": scheduler.queue.qsize(),
+                    "llm_failures": workers.stats.failures,
+                    "by_provider": dict(workers.stats.by_provider),
+                    "eta": progress.estimate_end(done, scheduler.queue.qsize(), self.clock()),
+                }
+            return ProgressSnapshot(
+                files_read=progress.counters["files"],
+                files_total=total,
+                static_done=state.static_done,
+                raw_findings=len(aggregator),
+                deadline=deadline,
+                **llm,
+            )
 
         def render() -> str:
             """One-line status of every stage."""
-            total = len(state.walk.entries) if state.walk else 0
-            parts = [
-                f"fichiers {progress.counters['files']}/{total}",
-                f"statique {state.static_done}/{total}",
-            ]
-            if workers is not None:
-                done = sum(workers.stats.done_by_axis.values())
-                scheduled = sum(scheduler.scheduled.values())
-                providers = ", ".join(f"{name} {count}" for name, count in workers.stats.by_provider.items())
-                parts.append(
-                    f"LLM {done}/{scheduled} ({providers or 'aucun'}, échecs {workers.stats.failures})"
-                )
-                eta = progress.estimate_end(done, scheduler.queue.qsize(), self.clock())
-                if eta:
-                    parts.append(f"fin estimée {eta:%H:%M}")
-            parts.append(f"constats bruts {len(aggregator)}")
-            if deadline:
-                parts.append(f"échéance {deadline:%H:%M}")
-            return " · ".join(parts)
+            snap = snapshot()
+            if self.on_progress is not None:
+                try:
+                    self.on_progress(snap)
+                except Exception:  # a listener must never break the audit
+                    logger.exception("on_progress a échoué")
+            return snap.line()
 
         return render
 

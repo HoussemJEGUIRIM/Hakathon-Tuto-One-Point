@@ -11,7 +11,7 @@ from collections.abc import AsyncIterator, Sequence
 from dataclasses import dataclass, field
 from datetime import datetime
 from pathlib import Path
-from typing import TextIO
+from typing import Any, TextIO
 
 import httpx
 
@@ -38,6 +38,7 @@ logger = logging.getLogger(__name__)
 
 SEVERITY_LABELS = {Severity.CRITICAL: "CRITIQUE", Severity.MAJOR: "MAJEURE", Severity.MINOR: "MINEURE"}
 AXIS_LABELS = {Axis.ACCESSIBILITY: "Accessibilité", Axis.SECURITY: "Sécurité", Axis.GREEN_IT: "Green IT"}
+WEB_TOKEN_ENV = "AUDITOR_WEB_TOKEN"
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -125,6 +126,33 @@ def build_parser() -> argparse.ArgumentParser:
     audit.add_argument("--no-processes", action="store_true", help="threads au lieu de processus (débogage)")
     audit.add_argument("--out", help="dossier du rapport (défaut : reports/<nom du dépôt>)")
     audit.add_argument("--git-commit", action="store_true", help="commite le dossier du rapport (sans push)")
+
+    serve = sub.add_parser("serve", help="interface web locale : historique et lancement d'audits")
+    serve.add_argument("--host", default="127.0.0.1", help="adresse d'écoute (défaut : 127.0.0.1)")
+    serve.add_argument("--port", type=int, default=8765, help="port (défaut : 8765)")
+    serve.add_argument(
+        "--allow-root",
+        action="append",
+        default=[],
+        metavar="DOSSIER",
+        help="dossier local auditable avec ses sous-dossiers, répétable (défaut : dossier_a_auditer)",
+    )
+    serve.add_argument("--reports-dir", default="reports", help="dossier des rapports (défaut : reports)")
+    serve.add_argument(
+        "--uploads-dir", default=".auditor-uploads", help="dossier des envois (défaut : .auditor-uploads)"
+    )
+    serve.add_argument("--max-upload-mb", type=int, default=200, help="taille max d'un envoi (défaut : 200)")
+    serve.add_argument("--keep-uploads", action="store_true", help="garde les fichiers envoyés après l'audit")
+    serve.add_argument("--no-processes", action="store_true", help="threads au lieu de processus (débogage)")
+    serve.add_argument("--open", action="store_true", help="ouvre l'interface dans le navigateur")
+    serve.add_argument(
+        "--allowed-host",
+        action="append",
+        default=[],
+        metavar="NOM",
+        help="nom d'hôte accepté en plus de localhost (domaine derrière un reverse proxy), répétable",
+    )
+    serve.add_argument("--static-dir", help="frontend construit (défaut : frontend/dist)")
     return parser
 
 
@@ -212,8 +240,81 @@ def _dispatch(parser: argparse.ArgumentParser, args: argparse.Namespace) -> int:
         return asyncio.run(
             audit_command(args.repo, _run_options(args), config_path=args.config, env_file=args.env_file)
         )
+    if args.command == "serve":
+        return serve_command(args)
     parser.print_help()
     return 2
+
+
+# --------------------------------------------------------------------------- serve
+
+
+def serve_command(args: argparse.Namespace, *, out: TextIO | None = None) -> int:
+    """Run the local web interface until Ctrl+C.
+
+    Args:
+        args: Parsed ``serve`` arguments.
+        out: Output stream; defaults to ``sys.stdout``.
+
+    Returns:
+        0 after a clean stop, 2 when the ``web`` extra is missing.
+    """
+    out = out or sys.stdout
+    try:
+        import uvicorn
+
+        from auditor.web import WebSettings, create_app
+        from auditor.web.security import LOOPBACK_HOSTS
+        from auditor.web.uploads import UploadLimits
+    except ImportError:
+        print("Interface web indisponible : installer l'extra web (pip install -e .[web]).", file=out)
+        return 2
+
+    roots = [Path(root) for root in args.allow_root] or [Path("dossier_a_auditer")]
+    missing = [str(root) for root in roots if not root.is_dir()]
+    for root in missing:
+        print(f"Attention : racine locale introuvable, ignorée : {root}", file=out)
+    extra_hosts = [host.strip().lower() for host in args.allowed_host if host.strip()]
+    if args.host not in LOOPBACK_HOSTS:
+        print(f"ATTENTION : écoute sur {args.host}, l'interface est joignable depuis le réseau. "
+              "Le jeton reste obligatoire ; servir derrière un reverse proxy HTTPS.", file=out)
+        if args.host not in ("0.0.0.0", "::"):
+            extra_hosts.append(args.host)
+    fixed_token = load_environment(args.env_file).get(WEB_TOKEN_ENV, "").strip()
+    if fixed_token and len(fixed_token) < 32:
+        print(f"Erreur : {WEB_TOKEN_ENV} doit faire au moins 32 caractères "
+              "(ex. python -c \"import secrets; print(secrets.token_urlsafe(32))\").", file=out)
+        return 2
+    optional: dict[str, Any] = {"token": fixed_token} if fixed_token else {}
+    if args.static_dir:
+        optional["static_dir"] = Path(args.static_dir)
+    settings = WebSettings(
+        reports_dir=Path(args.reports_dir),
+        uploads_dir=Path(args.uploads_dir),
+        allowed_roots=roots,
+        config_path=args.config,
+        env_file=args.env_file,
+        limits=UploadLimits(max_request_bytes=max(args.max_upload_mb, 1) * 1024 * 1024),
+        keep_uploads=args.keep_uploads,
+        use_processes=not args.no_processes,
+        extra_hosts=extra_hosts,
+        **optional,
+    )
+    display_host = "127.0.0.1" if args.host in ("0.0.0.0", "::") else args.host
+    if fixed_token:
+        url = f"http://{display_host}:{args.port}/"
+        print(f"Interface auditor : {url} (jeton : valeur de {WEB_TOKEN_ENV})", file=out, flush=True)
+    else:
+        url = f"http://{display_host}:{args.port}/#token={settings.token}"
+        print(f"Interface auditor : {url}", file=out)
+        print("(le jeton change à chaque démarrage ; Ctrl+C pour arrêter)", file=out, flush=True)
+    if args.open:
+        import webbrowser
+
+        webbrowser.open(url)
+    uvicorn.run(create_app(settings), host=args.host, port=args.port, log_level="warning",
+                server_header=False, proxy_headers=False)
+    return 0
 
 
 # --------------------------------------------------------------------------- ping

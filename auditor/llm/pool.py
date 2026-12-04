@@ -1,4 +1,4 @@
-"""Provider pool: primary provider (VPS) and last-resort fallback (local Ollama)."""
+"""Provider pool: providers grouped by priority, the best available level doing the work."""
 
 from __future__ import annotations
 
@@ -56,8 +56,8 @@ class ProviderPool:
     """Providers sorted by priority (lower is preferred).
 
     :meth:`active` only returns the providers of the best priority level that is
-    still available, so Ollama (priority 10) is used only when every priority-0
-    provider is down.
+    still available, so a provider of priority 10 is used only when every
+    priority-0 provider is down.
 
     Args:
         slots: Providers of the pool.

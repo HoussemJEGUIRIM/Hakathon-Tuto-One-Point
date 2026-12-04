@@ -1,0 +1,57 @@
+# Déploiement d'auditor (interface web + moteur d'audit).
+#
+#   docker compose up -d --build
+#   docker compose logs auditor        # affiche l'URL avec le jeton (si AUDITOR_WEB_TOKEN n'est pas défini)
+#
+# Secrets (clés LLM, AUDITOR_WEB_TOKEN) : dans .env, jamais dans ce fichier ni dans l'image.
+
+services:
+  auditor:
+    build: .
+    image: auditor:latest
+    restart: unless-stopped
+    # Clés LLM et AUDITOR_WEB_TOKEN.
+    env_file:
+      - path: .env
+        required: false
+    command:
+      - serve
+      - --host=0.0.0.0
+      - --port=8765
+      - --allow-root=/data/repos
+      - --uploads-dir=/data/uploads
+      - --reports-dir=/app/reports
+      - --static-dir=/app/frontend/dist
+      # Derrière un reverse proxy HTTPS, accepter son nom de domaine :
+      # - --allowed-host=audit.mondomaine.fr
+    ports:
+      # Local uniquement. Pour un serveur : garder 127.0.0.1 et publier via un reverse proxy HTTPS
+      # (Caddy, Nginx…), puis décommenter --allowed-host ci-dessus.
+      - "127.0.0.1:8765:8765"
+    volumes:
+      # Dépôts auditables depuis l'onglet « Dossier local » : lecture seule.
+      - ./dossier_a_auditer:/data/repos:ro
+      # Historique : les rapports restent sur l'hôte.
+      - ./reports:/app/reports
+      # Configuration (sans secret), modifiable sans reconstruire l'image.
+      - ./auditor.toml:/app/auditor.toml:ro
+      - uploads:/data/uploads
+      - logs:/app/logs
+    # Durcissement : système de fichiers en lecture seule, aucune capacité Linux, pas d'élévation.
+    read_only: true
+    tmpfs:
+      - /tmp:size=512m
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    deploy:
+      resources:
+        limits:
+          cpus: "2"
+          memory: 2g
+          pids: 256
+
+volumes:
+  uploads:
+  logs:

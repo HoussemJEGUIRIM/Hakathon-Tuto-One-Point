@@ -1,0 +1,2726 @@
+{
+  "meta": {
+    "repo_name": "T-AIA-901-PAR-9-1-crashlearn-1",
+    "repo_path": "/data/uploads/1dc4f2899a5847a1a9cb66f624808e84/src/T-AIA-901-PAR-9-1-crashlearn-1",
+    "repo_commit": null,
+    "started_at": "2026-12-03T15:41:09.873366",
+    "finished_at": "2026-12-03T16:01:17.422430",
+    "providers_used": [
+      "mammouth",
+      "proxy"
+    ],
+    "model": "mistral-small",
+    "llm_calls": 400,
+    "llm_failures": 17,
+    "partial": false,
+    "partial_reason": ""
+  },
+  "coverage": {
+    "files_total": 304,
+    "files_static_scanned": 304,
+    "chunks_analyzed_by_axis": {
+      "security": 175,
+      "green_it": 137,
+      "accessibility": 59
+    },
+    "chunks_skipped_by_axis": {
+      "security": 246,
+      "green_it": 258,
+      "accessibility": 194
+    },
+    "skipped_items": [
+      "maps/examples/waypoint_follow.py:210-290 (security) : budget d'appels LLM atteint",
+      "maps/examples/waypoint_follow.py:210-290 (green_it) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/_modules/src/networks.html:1-113 (accessibility) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/_modules/src/networks.html:104-209 (accessibility) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/_modules/src/networks.html:200-274 (accessibility) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/_modules/src/networks.html:265-299 (accessibility) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/_modules/src/networks.html:290-331 (accessibility) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/_modules/src/networks.html:322-376 (accessibility) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/_modules/src/networks.html:367-443 (accessibility) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/_modules/src/bootstrap.html:1-113 (accessibility) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/_modules/src/bootstrap.html:104-209 (accessibility) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/_modules/src/bootstrap.html:200-278 (accessibility) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/_modules/src/bootstrap.html:269-350 (accessibility) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/_modules/src/maps.html:1-113 (accessibility) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/_modules/src/maps.html:104-209 (accessibility) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/_modules/src/maps.html:200-278 (accessibility) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/_modules/src/maps.html:269-351 (accessibility) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/_modules/src/actions.html:1-113 (accessibility) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/_modules/src/actions.html:104-209 (accessibility) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/_modules/src/actions.html:200-292 (accessibility) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/_modules/src/actions.html:283-336 (accessibility) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/_modules/src/actions.html:327-380 (accessibility) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/_modules/src/actions.html:371-437 (accessibility) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/_modules/src/learner.html:1-113 (accessibility) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/_modules/src/learner.html:104-209 (accessibility) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/_modules/src/learner.html:200-269 (accessibility) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/_modules/src/learner.html:260-290 (accessibility) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/_modules/src/learner.html:281-317 (accessibility) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/_modules/src/learner.html:308-352 (accessibility) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/_modules/src/learner.html:343-385 (accessibility) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/_modules/src/learner.html:376-419 (accessibility) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/_modules/src/learner.html:410-439 (accessibility) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/_modules/src/learner.html:430-485 (accessibility) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/_modules/src/learner.html:476-494 (accessibility) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/_modules/src/export.html:1-113 (accessibility) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/_modules/src/export.html:104-209 (accessibility) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/_modules/src/export.html:200-261 (accessibility) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/_modules/src/export.html:252-318 (accessibility) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/_modules/src/observation.html:1-113 (accessibility) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/_modules/src/observation.html:104-209 (accessibility) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/_modules/src/observation.html:200-259 (accessibility) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/_modules/src/observation.html:250-284 (accessibility) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/_modules/src/observation.html:275-335 (accessibility) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/_modules/src/observation.html:326-344 (accessibility) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/_modules/src/environment.html:1-113 (accessibility) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/_modules/src/environment.html:104-209 (accessibility) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/_modules/src/environment.html:200-278 (accessibility) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/_modules/src/environment.html:269-338 (accessibility) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/_modules/src/environment.html:329-389 (accessibility) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/_modules/src/environment.html:380-427 (accessibility) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/_modules/src/environment.html:418-473 (accessibility) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/_modules/src/environment.html:464-520 (accessibility) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/_modules/src/environment.html:511-557 (accessibility) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/_modules/src/environment.html:548-612 (accessibility) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/_modules/src/environment.html:603-651 (accessibility) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/_modules/src/environment.html:642-682 (accessibility) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/_modules/src/environment.html:673-721 (accessibility) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/_modules/src/environment.html:712-768 (accessibility) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/_modules/src/environment.html:759-797 (accessibility) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/_modules/src/environment.html:788-854 (accessibility) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/_modules/src/replay.html:1-113 (accessibility) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/_modules/src/replay.html:104-209 (accessibility) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/_modules/src/replay.html:200-291 (accessibility) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/_modules/src/replay.html:282-329 (accessibility) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/_modules/src/replay.html:320-376 (accessibility) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/_modules/src/replay.html:367-403 (accessibility) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/_modules/src/replay.html:394-430 (accessibility) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/_modules/src/replay.html:421-464 (accessibility) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/_modules/src/agent.html:1-113 (accessibility) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/_modules/src/agent.html:104-209 (accessibility) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/_modules/src/agent.html:200-278 (accessibility) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/_modules/src/agent.html:269-321 (accessibility) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/_modules/src/agent.html:312-385 (accessibility) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/_modules/src/agent.html:376-395 (accessibility) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/_modules/src/baseline.html:1-113 (accessibility) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/_modules/src/baseline.html:104-209 (accessibility) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/_modules/src/baseline.html:200-286 (accessibility) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/_modules/src/baseline.html:277-331 (accessibility) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/_modules/src/baseline.html:322-347 (accessibility) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/_modules/src/baseline.html:338-394 (accessibility) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/_static/french-stemmer.js:1-120 (security) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/_static/french-stemmer.js:1-120 (green_it) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/_static/french-stemmer.js:111-230 (security) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/_static/french-stemmer.js:111-230 (green_it) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/_static/french-stemmer.js:221-340 (security) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/_static/french-stemmer.js:221-340 (green_it) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/_static/french-stemmer.js:331-450 (security) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/_static/french-stemmer.js:331-450 (green_it) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/_static/french-stemmer.js:441-551 (security) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/_static/french-stemmer.js:441-551 (green_it) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/_static/french-stemmer.js:542-661 (security) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/_static/french-stemmer.js:542-661 (green_it) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/_static/french-stemmer.js:652-771 (security) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/_static/french-stemmer.js:652-771 (green_it) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/_static/french-stemmer.js:762-881 (security) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/_static/french-stemmer.js:762-881 (green_it) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/_static/french-stemmer.js:872-975 (security) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/_static/french-stemmer.js:872-975 (green_it) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/_static/french-stemmer.js:966-1085 (security) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/_static/french-stemmer.js:966-1085 (green_it) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/_static/french-stemmer.js:1076-1195 (security) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/_static/french-stemmer.js:1076-1195 (green_it) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/_static/french-stemmer.js:1186-1305 (security) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/_static/french-stemmer.js:1186-1305 (green_it) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/_static/french-stemmer.js:1296-1365 (security) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/_static/french-stemmer.js:1296-1365 (green_it) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/_static/sphinx_highlight.js:1-117 (security) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/_static/sphinx_highlight.js:1-117 (green_it) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/_static/sphinx_highlight.js:108-159 (security) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/_static/sphinx_highlight.js:108-159 (green_it) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/guide/rapport.html:1-112 (accessibility) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/guide/rapport.html:103-210 (accessibility) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/guide/rapport.html:201-306 (accessibility) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/guide/rapport.html:297-399 (accessibility) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/guide/architecture.html:1-112 (accessibility) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/guide/architecture.html:103-210 (accessibility) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/guide/architecture.html:201-290 (accessibility) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/guide/architecture.html:281-350 (accessibility) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/guide/architecture.html:341-423 (accessibility) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/_static/translations.js:1-64 (security) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/_static/translations.js:1-64 (green_it) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/genindex.html:1-113 (accessibility) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/genindex.html:104-208 (accessibility) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/genindex.html:199-306 (accessibility) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/genindex.html:297-410 (accessibility) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/genindex.html:401-502 (accessibility) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/genindex.html:493-610 (accessibility) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/genindex.html:601-716 (accessibility) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/genindex.html:707-819 (accessibility) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/genindex.html:810-921 (accessibility) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/genindex.html:912-930 (accessibility) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/guide/demarrage.html:1-112 (accessibility) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/guide/demarrage.html:103-210 (accessibility) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/guide/demarrage.html:201-283 (accessibility) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/guide/demarrage.html:274-369 (accessibility) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/api.html:1-113 (accessibility) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/api.html:104-210 (accessibility) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/api.html:201-259 (accessibility) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/api.html:250-259 (accessibility) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/api.html:251-259 (accessibility) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/api.html:252-259 (accessibility) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/api.html:253-259 (accessibility) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/api.html:254-259 (accessibility) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/api.html:255-259 (accessibility) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/api.html:256-259 (accessibility) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/api.html:257-259 (accessibility) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/api.html:258-259 (accessibility) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/api.html:259-268 (accessibility) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/api.html:260-268 (accessibility) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/api.html:261-268 (accessibility) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/api.html:262-268 (accessibility) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/api.html:263-268 (accessibility) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/api.html:264-268 (accessibility) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/api.html:265-268 (accessibility) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/api.html:266-268 (accessibility) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/api.html:267-268 (accessibility) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/api.html:268-268 (accessibility) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/api.html:269-269 (accessibility) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/api.html:270-333 (accessibility) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/api.html:324-398 (accessibility) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/api.html:389-453 (accessibility) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/api.html:444-508 (accessibility) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/api.html:499-562 (accessibility) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/api.html:553-614 (accessibility) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/api.html:605-669 (accessibility) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/api.html:660-716 (accessibility) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/api.html:707-759 (accessibility) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/api.html:750-796 (accessibility) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/api.html:787-839 (accessibility) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/api.html:830-893 (accessibility) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/api.html:884-938 (accessibility) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/api.html:929-990 (accessibility) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/api.html:981-1048 (accessibility) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/api.html:1039-1101 (accessibility) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/api.html:1092-1149 (accessibility) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/api.html:1140-1201 (accessibility) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/api.html:1192-1247 (accessibility) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/api.html:1238-1295 (accessibility) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/api.html:1286-1356 (accessibility) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/api.html:1347-1423 (accessibility) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/api.html:1414-1468 (accessibility) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/api.html:1459-1524 (accessibility) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/api.html:1515-1576 (accessibility) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/api.html:1567-1622 (accessibility) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/api.html:1613-1668 (accessibility) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/api.html:1659-1718 (accessibility) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/api.html:1709-1783 (accessibility) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/api.html:1774-1850 (accessibility) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/api.html:1841-1903 (accessibility) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/api.html:1894-1953 (accessibility) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/api.html:1944-1998 (accessibility) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/api.html:1989-2081 (accessibility) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/api.html:2072-2124 (accessibility) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/api.html:2115-2153 (accessibility) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/api.html:2144-2184 (accessibility) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/api.html:2175-2214 (accessibility) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/api.html:2205-2250 (accessibility) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/api.html:2241-2309 (accessibility) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/py-modindex.html:1-113 (accessibility) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/py-modindex.html:104-208 (accessibility) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/py-modindex.html:199-318 (accessibility) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/py-modindex.html:309-394 (accessibility) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/guide/configuration.html:1-112 (accessibility) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/guide/configuration.html:103-210 (accessibility) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/guide/configuration.html:201-310 (accessibility) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/guide/configuration.html:301-395 (accessibility) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/guide/configuration.html:386-489 (accessibility) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/guide/configuration.html:480-521 (accessibility) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/search.html:106-210 (accessibility) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/_static/searchtools.js:217-333 (security) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/_modules/src/settings.html:283-290 (accessibility) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/_modules/src/reward.html:1-113 (accessibility) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/guide/entrainement.html:1-112 (security) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/guide/entrainement.html:1-112 (green_it) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/guide/entrainement.html:103-210 (security) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/guide/entrainement.html:103-210 (green_it) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/guide/entrainement.html:201-285 (security) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/guide/entrainement.html:201-285 (green_it) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/guide/entrainement.html:276-354 (security) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/guide/entrainement.html:276-354 (green_it) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/guide/entrainement.html:345-430 (security) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/guide/entrainement.html:345-430 (green_it) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/guide/entrainement.html:421-514 (security) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/guide/entrainement.html:421-514 (green_it) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/search.html:1-115 (security) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/search.html:1-115 (green_it) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/search.html:106-210 (security) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/search.html:106-210 (green_it) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/search.html:201-288 (security) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/search.html:201-288 (green_it) : budget d'appels LLM atteint",
+      "maps/examples/config_example_map.yaml:1-44 (security) : budget d'appels LLM atteint",
+      "maps/examples/example_map.yaml:1-6 (security) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/_static/basic.css:1-117 (accessibility) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/_static/basic.css:1-117 (green_it) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/_static/basic.css:108-224 (accessibility) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/_static/basic.css:108-224 (green_it) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/_static/basic.css:215-328 (accessibility) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/_static/basic.css:215-328 (green_it) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/_static/basic.css:319-435 (accessibility) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/_static/basic.css:319-435 (green_it) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/_static/basic.css:426-544 (accessibility) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/_static/basic.css:426-544 (green_it) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/_static/basic.css:535-651 (accessibility) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/_static/basic.css:535-651 (green_it) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/_static/basic.css:642-754 (accessibility) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/_static/basic.css:642-754 (green_it) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/_static/basic.css:745-861 (accessibility) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/_static/basic.css:745-861 (green_it) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/_static/basic.css:852-906 (accessibility) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/_static/basic.css:852-906 (green_it) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/_modules/src/safety.html:1-113 (security) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/_modules/src/safety.html:1-113 (green_it) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/_modules/src/safety.html:104-209 (security) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/_modules/src/safety.html:104-209 (green_it) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/_modules/src/safety.html:200-289 (security) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/_modules/src/safety.html:200-289 (green_it) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/_modules/src/safety.html:280-339 (security) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/_modules/src/safety.html:280-339 (green_it) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/_modules/src/safety.html:330-370 (security) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/_modules/src/safety.html:330-370 (green_it) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/_static/pygments.css:1-93 (accessibility) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/_static/pygments.css:1-93 (green_it) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/_static/pygments.css:84-152 (accessibility) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/_static/pygments.css:84-152 (green_it) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/_static/pygments.css:143-205 (accessibility) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/_static/pygments.css:143-205 (green_it) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/_static/pygments.css:196-250 (accessibility) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/_static/pygments.css:196-250 (green_it) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/_static/debug.css:1-69 (accessibility) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/_static/debug.css:1-69 (green_it) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/_modules/src/settings.html:1-113 (security) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/_modules/src/settings.html:1-113 (green_it) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/_modules/src/settings.html:104-209 (security) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/_modules/src/settings.html:104-209 (green_it) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/_modules/src/settings.html:200-276 (security) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/_modules/src/settings.html:200-276 (green_it) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/_modules/src/settings.html:267-290 (security) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/_modules/src/settings.html:267-290 (green_it) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/_modules/src/settings.html:281-290 (security) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/_modules/src/settings.html:281-290 (green_it) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/_modules/src/settings.html:282-290 (security) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/_modules/src/settings.html:282-290 (green_it) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/_modules/src/settings.html:283-290 (security) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/_modules/src/settings.html:283-290 (green_it) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/_modules/src/settings.html:284-290 (security) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/_modules/src/settings.html:284-290 (green_it) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/_modules/src/settings.html:285-290 (security) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/_modules/src/settings.html:285-290 (green_it) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/_modules/src/settings.html:286-290 (security) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/_modules/src/settings.html:286-290 (green_it) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/_modules/src/settings.html:287-303 (security) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/_modules/src/settings.html:287-303 (green_it) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/_modules/src/settings.html:294-303 (security) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/_modules/src/settings.html:294-303 (green_it) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/_modules/src/settings.html:295-311 (security) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/_modules/src/settings.html:295-311 (green_it) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/_modules/src/settings.html:302-316 (security) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/_modules/src/settings.html:302-316 (green_it) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/_modules/src/settings.html:307-333 (security) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/_modules/src/settings.html:307-333 (green_it) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/_modules/src/settings.html:324-367 (security) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/_modules/src/settings.html:324-367 (green_it) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/_modules/src/settings.html:358-402 (security) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/_modules/src/settings.html:358-402 (green_it) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/_modules/src/settings.html:393-464 (security) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/_modules/src/settings.html:393-464 (green_it) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/_modules/src/trainer.html:1-113 (security) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/_modules/src/trainer.html:1-113 (green_it) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/_modules/src/trainer.html:104-209 (security) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/_modules/src/trainer.html:104-209 (green_it) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/_modules/src/trainer.html:200-280 (security) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/_modules/src/trainer.html:200-280 (green_it) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/_modules/src/trainer.html:271-327 (security) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/_modules/src/trainer.html:271-327 (green_it) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/_modules/src/trainer.html:318-360 (security) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/_modules/src/trainer.html:318-360 (green_it) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/_modules/src/trainer.html:351-386 (security) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/_modules/src/trainer.html:351-386 (green_it) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/_modules/src/trainer.html:377-402 (security) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/_modules/src/trainer.html:377-402 (green_it) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/_modules/src/trainer.html:393-420 (security) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/_modules/src/trainer.html:393-420 (green_it) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/_modules/src/trainer.html:411-442 (security) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/_modules/src/trainer.html:411-442 (green_it) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/_modules/src/trainer.html:433-450 (security) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/_modules/src/trainer.html:433-450 (green_it) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/_modules/src/trainer.html:441-473 (security) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/_modules/src/trainer.html:441-473 (green_it) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/_modules/src/trainer.html:464-495 (security) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/_modules/src/trainer.html:464-495 (green_it) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/_modules/src/trainer.html:486-547 (security) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/_modules/src/trainer.html:486-547 (green_it) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/_modules/src/reward.html:1-113 (security) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/_modules/src/reward.html:1-113 (green_it) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/_modules/src/reward.html:104-209 (security) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/_modules/src/reward.html:104-209 (green_it) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/_modules/src/reward.html:200-284 (security) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/_modules/src/reward.html:200-284 (green_it) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/_modules/src/reward.html:275-346 (security) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/_modules/src/reward.html:275-346 (green_it) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/_modules/src/reward.html:337-355 (security) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/_modules/src/reward.html:337-355 (green_it) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/_static/skeleton.css:1-112 (accessibility) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/_static/skeleton.css:1-112 (green_it) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/_static/skeleton.css:103-222 (accessibility) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/_static/skeleton.css:103-222 (green_it) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/_static/skeleton.css:213-296 (accessibility) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/_static/skeleton.css:213-296 (green_it) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/_modules/src/networks.html:1-113 (security) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/_modules/src/networks.html:1-113 (green_it) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/_modules/src/networks.html:104-209 (security) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/_modules/src/networks.html:104-209 (green_it) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/_modules/src/networks.html:200-274 (security) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/_modules/src/networks.html:200-274 (green_it) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/_modules/src/networks.html:265-299 (security) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/_modules/src/networks.html:265-299 (green_it) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/_modules/src/networks.html:290-331 (security) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/_modules/src/networks.html:290-331 (green_it) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/_modules/src/networks.html:322-376 (security) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/_modules/src/networks.html:322-376 (green_it) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/_modules/src/networks.html:367-443 (security) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/_modules/src/networks.html:367-443 (green_it) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/_modules/src/bootstrap.html:1-113 (security) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/_modules/src/bootstrap.html:1-113 (green_it) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/_modules/src/bootstrap.html:104-209 (security) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/_modules/src/bootstrap.html:104-209 (green_it) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/_modules/src/bootstrap.html:200-278 (security) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/_modules/src/bootstrap.html:200-278 (green_it) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/_modules/src/bootstrap.html:269-350 (security) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/_modules/src/bootstrap.html:269-350 (green_it) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/_modules/src/maps.html:1-113 (security) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/_modules/src/maps.html:1-113 (green_it) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/_modules/src/maps.html:104-209 (security) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/_modules/src/maps.html:104-209 (green_it) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/_modules/src/maps.html:200-278 (security) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/_modules/src/maps.html:200-278 (green_it) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/_modules/src/maps.html:269-351 (security) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/_modules/src/maps.html:269-351 (green_it) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/Makefile:1-9 (security) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/_modules/src/actions.html:1-113 (security) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/_modules/src/actions.html:1-113 (green_it) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/_modules/src/actions.html:104-209 (security) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/_modules/src/actions.html:104-209 (green_it) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/_modules/src/actions.html:200-292 (security) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/_modules/src/actions.html:200-292 (green_it) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/_modules/src/actions.html:283-336 (security) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/_modules/src/actions.html:283-336 (green_it) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/_modules/src/actions.html:327-380 (security) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/_modules/src/actions.html:327-380 (green_it) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/_modules/src/actions.html:371-437 (security) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/_modules/src/actions.html:371-437 (green_it) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/_modules/src/learner.html:1-113 (security) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/_modules/src/learner.html:1-113 (green_it) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/_modules/src/learner.html:104-209 (security) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/_modules/src/learner.html:104-209 (green_it) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/_modules/src/learner.html:200-269 (security) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/_modules/src/learner.html:200-269 (green_it) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/_modules/src/learner.html:260-290 (security) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/_modules/src/learner.html:260-290 (green_it) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/_modules/src/learner.html:281-317 (security) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/_modules/src/learner.html:281-317 (green_it) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/_modules/src/learner.html:308-352 (security) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/_modules/src/learner.html:308-352 (green_it) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/_modules/src/learner.html:343-385 (security) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/_modules/src/learner.html:343-385 (green_it) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/_modules/src/learner.html:376-419 (security) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/_modules/src/learner.html:376-419 (green_it) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/_modules/src/learner.html:410-439 (security) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/_modules/src/learner.html:410-439 (green_it) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/_modules/src/learner.html:430-485 (security) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/_modules/src/learner.html:430-485 (green_it) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/_modules/src/learner.html:476-494 (security) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/_modules/src/learner.html:476-494 (green_it) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/_modules/src/export.html:1-113 (security) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/_modules/src/export.html:1-113 (green_it) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/_modules/src/export.html:104-209 (security) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/_modules/src/export.html:104-209 (green_it) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/_modules/src/export.html:200-261 (security) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/_modules/src/export.html:200-261 (green_it) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/_modules/src/export.html:252-318 (security) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/_modules/src/export.html:252-318 (green_it) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/_modules/src/observation.html:1-113 (security) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/_modules/src/observation.html:1-113 (green_it) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/_modules/src/observation.html:104-209 (security) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/_modules/src/observation.html:104-209 (green_it) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/_modules/src/observation.html:200-259 (security) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/_modules/src/observation.html:200-259 (green_it) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/_modules/src/observation.html:250-284 (security) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/_modules/src/observation.html:250-284 (green_it) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/_modules/src/observation.html:275-335 (security) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/_modules/src/observation.html:275-335 (green_it) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/_modules/src/observation.html:326-344 (security) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/_modules/src/observation.html:326-344 (green_it) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/_modules/src/environment.html:1-113 (security) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/_modules/src/environment.html:1-113 (green_it) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/_modules/src/environment.html:104-209 (security) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/_modules/src/environment.html:104-209 (green_it) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/_modules/src/environment.html:200-278 (security) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/_modules/src/environment.html:200-278 (green_it) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/_modules/src/environment.html:269-338 (security) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/_modules/src/environment.html:269-338 (green_it) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/_modules/src/environment.html:329-389 (security) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/_modules/src/environment.html:329-389 (green_it) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/_modules/src/environment.html:380-427 (security) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/_modules/src/environment.html:380-427 (green_it) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/_modules/src/environment.html:418-473 (security) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/_modules/src/environment.html:418-473 (green_it) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/_modules/src/environment.html:464-520 (security) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/_modules/src/environment.html:464-520 (green_it) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/_modules/src/environment.html:511-557 (security) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/_modules/src/environment.html:511-557 (green_it) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/_modules/src/environment.html:548-612 (security) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/_modules/src/environment.html:548-612 (green_it) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/_modules/src/environment.html:603-651 (security) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/_modules/src/environment.html:603-651 (green_it) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/_modules/src/environment.html:642-682 (security) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/_modules/src/environment.html:642-682 (green_it) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/_modules/src/environment.html:673-721 (security) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/_modules/src/environment.html:673-721 (green_it) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/_modules/src/environment.html:712-768 (security) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/_modules/src/environment.html:712-768 (green_it) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/_modules/src/environment.html:759-797 (security) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/_modules/src/environment.html:759-797 (green_it) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/_modules/src/environment.html:788-854 (security) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/_modules/src/environment.html:788-854 (green_it) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/_modules/src/replay.html:1-113 (security) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/_modules/src/replay.html:1-113 (green_it) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/_modules/src/replay.html:104-209 (security) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/_modules/src/replay.html:104-209 (green_it) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/_modules/src/replay.html:200-291 (security) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/_modules/src/replay.html:200-291 (green_it) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/_modules/src/replay.html:282-329 (security) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/_modules/src/replay.html:282-329 (green_it) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/_modules/src/replay.html:320-376 (security) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/_modules/src/replay.html:320-376 (green_it) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/_modules/src/replay.html:367-403 (security) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/_modules/src/replay.html:367-403 (green_it) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/_modules/src/replay.html:394-430 (security) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/_modules/src/replay.html:394-430 (green_it) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/_modules/src/replay.html:421-464 (security) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/_modules/src/replay.html:421-464 (green_it) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/_modules/src/agent.html:1-113 (security) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/_modules/src/agent.html:1-113 (green_it) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/_modules/src/agent.html:104-209 (security) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/_modules/src/agent.html:104-209 (green_it) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/_modules/src/agent.html:200-278 (security) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/_modules/src/agent.html:200-278 (green_it) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/_modules/src/agent.html:269-321 (security) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/_modules/src/agent.html:269-321 (green_it) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/_modules/src/agent.html:312-385 (security) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/_modules/src/agent.html:312-385 (green_it) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/_modules/src/agent.html:376-395 (security) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/_modules/src/agent.html:376-395 (green_it) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/_modules/src/baseline.html:1-113 (security) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/_modules/src/baseline.html:1-113 (green_it) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/_modules/src/baseline.html:104-209 (security) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/_modules/src/baseline.html:104-209 (green_it) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/_modules/src/baseline.html:200-286 (security) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/_modules/src/baseline.html:200-286 (green_it) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/_modules/src/baseline.html:277-331 (security) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/_modules/src/baseline.html:277-331 (green_it) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/_modules/src/baseline.html:322-347 (security) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/_modules/src/baseline.html:322-347 (green_it) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/_modules/src/baseline.html:338-394 (security) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/_modules/src/baseline.html:338-394 (green_it) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/guide/rapport.html:1-112 (security) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/guide/rapport.html:1-112 (green_it) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/guide/rapport.html:103-210 (security) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/guide/rapport.html:103-210 (green_it) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/guide/rapport.html:201-306 (security) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/guide/rapport.html:201-306 (green_it) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/guide/rapport.html:297-399 (security) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/guide/rapport.html:297-399 (green_it) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/guide/architecture.html:1-112 (security) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/guide/architecture.html:1-112 (green_it) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/guide/architecture.html:103-210 (security) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/guide/architecture.html:103-210 (green_it) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/guide/architecture.html:201-290 (security) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/guide/architecture.html:201-290 (green_it) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/guide/architecture.html:281-350 (security) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/guide/architecture.html:281-350 (green_it) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/guide/architecture.html:341-423 (security) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/guide/architecture.html:341-423 (green_it) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/genindex.html:1-113 (security) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/genindex.html:1-113 (green_it) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/genindex.html:104-208 (security) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/genindex.html:104-208 (green_it) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/genindex.html:199-306 (security) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/genindex.html:199-306 (green_it) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/genindex.html:297-410 (security) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/genindex.html:297-410 (green_it) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/genindex.html:401-502 (security) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/genindex.html:401-502 (green_it) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/genindex.html:493-610 (security) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/genindex.html:493-610 (green_it) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/genindex.html:601-716 (security) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/genindex.html:601-716 (green_it) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/genindex.html:707-819 (security) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/genindex.html:707-819 (green_it) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/genindex.html:810-921 (security) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/genindex.html:810-921 (green_it) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/genindex.html:912-930 (security) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/genindex.html:912-930 (green_it) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/guide/demarrage.html:1-112 (security) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/guide/demarrage.html:1-112 (green_it) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/guide/demarrage.html:103-210 (security) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/guide/demarrage.html:103-210 (green_it) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/guide/demarrage.html:201-283 (security) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/guide/demarrage.html:201-283 (green_it) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/guide/demarrage.html:274-369 (security) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/guide/demarrage.html:274-369 (green_it) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/api.html:1-113 (security) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/api.html:1-113 (green_it) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/api.html:104-210 (security) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/api.html:104-210 (green_it) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/api.html:201-259 (security) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/api.html:201-259 (green_it) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/api.html:250-259 (security) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/api.html:250-259 (green_it) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/api.html:251-259 (security) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/api.html:251-259 (green_it) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/api.html:252-259 (security) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/api.html:252-259 (green_it) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/api.html:253-259 (security) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/api.html:253-259 (green_it) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/api.html:254-259 (security) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/api.html:254-259 (green_it) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/api.html:255-259 (security) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/api.html:255-259 (green_it) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/api.html:256-259 (security) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/api.html:256-259 (green_it) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/api.html:257-259 (security) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/api.html:257-259 (green_it) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/api.html:258-259 (security) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/api.html:258-259 (green_it) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/api.html:259-268 (security) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/api.html:259-268 (green_it) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/api.html:260-268 (security) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/api.html:260-268 (green_it) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/api.html:261-268 (security) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/api.html:261-268 (green_it) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/api.html:262-268 (security) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/api.html:262-268 (green_it) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/api.html:263-268 (security) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/api.html:263-268 (green_it) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/api.html:264-268 (security) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/api.html:264-268 (green_it) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/api.html:265-268 (security) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/api.html:265-268 (green_it) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/api.html:266-268 (security) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/api.html:266-268 (green_it) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/api.html:267-268 (security) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/api.html:267-268 (green_it) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/api.html:268-268 (security) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/api.html:268-268 (green_it) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/api.html:269-269 (security) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/api.html:269-269 (green_it) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/api.html:270-333 (security) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/api.html:270-333 (green_it) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/api.html:324-398 (security) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/api.html:324-398 (green_it) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/api.html:389-453 (security) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/api.html:389-453 (green_it) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/api.html:444-508 (security) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/api.html:444-508 (green_it) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/api.html:499-562 (security) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/api.html:499-562 (green_it) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/api.html:553-614 (security) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/api.html:553-614 (green_it) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/api.html:605-669 (security) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/api.html:605-669 (green_it) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/api.html:660-716 (security) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/api.html:660-716 (green_it) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/api.html:707-759 (security) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/api.html:707-759 (green_it) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/api.html:750-796 (security) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/api.html:750-796 (green_it) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/api.html:787-839 (security) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/api.html:787-839 (green_it) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/api.html:830-893 (security) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/api.html:830-893 (green_it) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/api.html:884-938 (security) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/api.html:884-938 (green_it) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/api.html:929-990 (security) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/api.html:929-990 (green_it) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/api.html:981-1048 (security) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/api.html:981-1048 (green_it) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/api.html:1039-1101 (security) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/api.html:1039-1101 (green_it) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/api.html:1092-1149 (security) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/api.html:1092-1149 (green_it) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/api.html:1140-1201 (security) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/api.html:1140-1201 (green_it) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/api.html:1192-1247 (security) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/api.html:1192-1247 (green_it) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/api.html:1238-1295 (security) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/api.html:1238-1295 (green_it) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/api.html:1286-1356 (security) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/api.html:1286-1356 (green_it) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/api.html:1347-1423 (security) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/api.html:1347-1423 (green_it) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/api.html:1414-1468 (security) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/api.html:1414-1468 (green_it) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/api.html:1459-1524 (security) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/api.html:1459-1524 (green_it) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/api.html:1515-1576 (security) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/api.html:1515-1576 (green_it) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/api.html:1567-1622 (security) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/api.html:1567-1622 (green_it) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/api.html:1613-1668 (security) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/api.html:1613-1668 (green_it) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/api.html:1659-1718 (security) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/api.html:1659-1718 (green_it) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/api.html:1709-1783 (security) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/api.html:1709-1783 (green_it) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/api.html:1774-1850 (security) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/api.html:1774-1850 (green_it) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/api.html:1841-1903 (security) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/api.html:1841-1903 (green_it) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/api.html:1894-1953 (security) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/api.html:1894-1953 (green_it) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/api.html:1944-1998 (security) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/api.html:1944-1998 (green_it) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/api.html:1989-2081 (security) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/api.html:1989-2081 (green_it) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/api.html:2072-2124 (security) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/api.html:2072-2124 (green_it) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/api.html:2115-2153 (security) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/api.html:2115-2153 (green_it) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/api.html:2144-2184 (security) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/api.html:2144-2184 (green_it) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/api.html:2175-2214 (security) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/api.html:2175-2214 (green_it) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/api.html:2205-2250 (security) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/api.html:2205-2250 (green_it) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/api.html:2241-2309 (security) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/api.html:2241-2309 (green_it) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/py-modindex.html:1-113 (security) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/py-modindex.html:1-113 (green_it) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/py-modindex.html:104-208 (security) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/py-modindex.html:104-208 (green_it) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/py-modindex.html:199-318 (security) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/py-modindex.html:199-318 (green_it) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/py-modindex.html:309-394 (security) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/py-modindex.html:309-394 (green_it) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/latex/Makefile:1-82 (security) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/guide/configuration.html:1-112 (security) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/guide/configuration.html:1-112 (green_it) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/guide/configuration.html:103-210 (security) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/guide/configuration.html:103-210 (green_it) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/guide/configuration.html:201-310 (security) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/guide/configuration.html:201-310 (green_it) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/guide/configuration.html:301-395 (security) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/guide/configuration.html:301-395 (green_it) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/guide/configuration.html:386-489 (security) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/guide/configuration.html:386-489 (green_it) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/guide/configuration.html:480-521 (security) : budget d'appels LLM atteint",
+      "Houssem_Lauda-Ferrari/docs/_build/html/guide/configuration.html:480-521 (green_it) : budget d'appels LLM atteint"
+    ],
+    "skipped_dirs": [],
+    "external_tools": [],
+    "errors": [
+      "provider gemini indisponible : backend du provider indisponible (HTTP 503)",
+      "provider ollama indisponible : connexion impossible (ConnectError)"
+    ],
+    "llm_enabled": true
+  },
+  "findings": {
+    "reported": [
+      {
+        "axis": "accessibility",
+        "rule_id": "A11Y-IMG-ALT",
+        "title": "Élément SVG sans texte alternatif (4 occurrences)",
+        "severity": "critical",
+        "location": {
+          "file": "Houssem_Lauda-Ferrari/docs/_build/html/_modules/index.html",
+          "line": 104,
+          "end_line": null
+        },
+        "evidence": "<circle cx=\"14.5\" cy=\"9.55\" r=\"3.6\"/>",
+        "recommendation": "Ajouter un attribut aria-hidden=\"true\" si l'élément est décoratif, ou ajouter un attribut aria-label avec une description appropriée.",
+        "sources": [
+          "llm"
+        ],
+        "confidence": 0.6,
+        "occurrences": [
+          {
+            "file": "Houssem_Lauda-Ferrari/docs/_build/html/_modules/index.html",
+            "line": 108,
+            "end_line": null
+          },
+          {
+            "file": "Houssem_Lauda-Ferrari/docs/_build/html/_modules/index.html",
+            "line": 217,
+            "end_line": null
+          },
+          {
+            "file": "Houssem_Lauda-Ferrari/docs/_build/html/_modules/index.html",
+            "line": 231,
+            "end_line": null
+          }
+        ],
+        "id": "A11Y-d94debbb"
+      },
+      {
+        "axis": "accessibility",
+        "rule_id": "A11Y-IMG-ALT",
+        "title": "Élément SVG sans description accessible (4 occurrences)",
+        "severity": "critical",
+        "location": {
+          "file": "Houssem_Lauda-Ferrari/docs/_build/html/_modules/main.html",
+          "line": 107,
+          "end_line": null
+        },
+        "evidence": "<symbol id=\"svg-moon-with-sun\" viewBox=\"0 0 24 24\">",
+        "recommendation": "Ajouter un attribut aria-label ou role='img' avec une description textuelle à l'élément <symbol> ou au <svg> parent.",
+        "sources": [
+          "llm"
+        ],
+        "confidence": 0.6,
+        "occurrences": [
+          {
+            "file": "Houssem_Lauda-Ferrari/docs/_build/html/_modules/main.html",
+            "line": 124,
+            "end_line": null
+          },
+          {
+            "file": "Houssem_Lauda-Ferrari/docs/_build/html/_modules/main.html",
+            "line": 133,
+            "end_line": null
+          },
+          {
+            "file": "Houssem_Lauda-Ferrari/docs/_build/html/_modules/main.html",
+            "line": 217,
+            "end_line": null
+          }
+        ],
+        "id": "A11Y-cd5f7517"
+      },
+      {
+        "axis": "accessibility",
+        "rule_id": "A11Y-LANG",
+        "title": "Élément HTML sans attribut lang",
+        "severity": "critical",
+        "location": {
+          "file": "Houssem_Lauda-Ferrari/docs/_build/html/_modules/src/reward.html",
+          "line": 355,
+          "end_line": null
+        },
+        "evidence": "</html>",
+        "recommendation": "Ajouter l'attribut lang à la balise <html> avec la langue appropriée, par exemple <html lang=\"fr\">",
+        "sources": [
+          "llm"
+        ],
+        "confidence": 0.6,
+        "occurrences": [],
+        "id": "A11Y-72caa641"
+      },
+      {
+        "axis": "accessibility",
+        "rule_id": "A11Y-IMG-ALT",
+        "title": "Image SVG sans texte alternatif",
+        "severity": "critical",
+        "location": {
+          "file": "Houssem_Lauda-Ferrari/docs/_build/html/_modules/src/settings.html",
+          "line": 159,
+          "end_line": null
+        },
+        "evidence": "<span class=\"icon\"><svg><use href=\"#svg-menu\"></use></svg></span>",
+        "recommendation": "Ajouter un attribut aria-label ou aria-hidden à l'icône SVG, par exemple : <svg aria-label=\"Menu\"><use href=\"#svg-menu\"></use></svg> ou <svg aria-hidden=\"true\"><use href=\"#svg-menu\"></use></svg> si l'icône est purement décorative.",
+        "sources": [
+          "llm"
+        ],
+        "confidence": 0.6,
+        "occurrences": [],
+        "id": "A11Y-e525521a"
+      },
+      {
+        "axis": "accessibility",
+        "rule_id": "A11Y-LINK-TEXT",
+        "title": "Lien sans texte accessible",
+        "severity": "critical",
+        "location": {
+          "file": "Houssem_Lauda-Ferrari/docs/_build/html/_modules/src/settings.html",
+          "line": 412,
+          "end_line": null
+        },
+        "evidence": "<a class=\"viewcode-back\" href=\"../../api.html#src.settings.load_settings\">[docs]</a>",
+        "recommendation": "Ajouter un attribut aria-label ou aria-labelledby avec un texte descriptif, ou ajouter du texte visible entre les balises <a>. Exemple : <a class=\"viewcode-back\" href=\"../../api.html#src.settings.load_settings\" aria-label=\"Documentation de la fonction load_settings\">Documentation</a>",
+        "sources": [
+          "llm"
+        ],
+        "confidence": 0.6,
+        "occurrences": [],
+        "id": "A11Y-43edc50b"
+      },
+      {
+        "axis": "green_it",
+        "rule_id": "GREEN-COSTLY-LOOP",
+        "title": "Boucles imbriquées sur la même collection (range) (5 occurrences)",
+        "severity": "critical",
+        "location": {
+          "file": "env_simulation.py",
+          "line": 594,
+          "end_line": null
+        },
+        "evidence": "for i in range(n):",
+        "recommendation": "Fusionner les opérations de snapshot des agents en une seule boucle vectorisée ou utiliser des opérations numpy pour traiter tous les agents simultanément afin d'éviter les itérations répétées sur les mêmes données.",
+        "sources": [
+          "static",
+          "llm"
+        ],
+        "confidence": 0.98,
+        "occurrences": [
+          {
+            "file": "env_simulation.py",
+            "line": 602,
+            "end_line": null
+          },
+          {
+            "file": "env_simulation.py",
+            "line": 610,
+            "end_line": null
+          },
+          {
+            "file": "env_simulation.py",
+            "line": 631,
+            "end_line": null
+          },
+          {
+            "file": "env_simulation.py",
+            "line": 1102,
+            "end_line": null
+          }
+        ],
+        "id": "GREEN-2ba4b116"
+      },
+      {
+        "axis": "green_it",
+        "rule_id": "GREEN-NO-CACHE",
+        "title": "Calcul répété sans mise en cache",
+        "severity": "critical",
+        "location": {
+          "file": "gym/f110_gym/unittest/scan_sim.py",
+          "line": 287,
+          "end_line": null
+        },
+        "evidence": "scan = get_scan(pose, self.theta_dis, self.fov, self.num_beams, self.theta_index_increment, self.sines, self.cosines, self.eps, self.orig_x, self.orig_y, self.orig_c, self.orig_s, self.map_height, sel…",
+        "recommendation": "Mettre en cache les résultats de get_scan() pour les mêmes paramètres (sauf pose) afin d'éviter les calculs redondants dans la boucle.",
+        "sources": [
+          "llm"
+        ],
+        "confidence": 0.6,
+        "occurrences": [],
+        "id": "GREEN-19f98eba"
+      },
+      {
+        "axis": "green_it",
+        "rule_id": "GREEN-COSTLY-LOOP",
+        "title": "Boucles imbriquées sur la même collection (enumerate)",
+        "severity": "critical",
+        "location": {
+          "file": "maps/rename.py",
+          "line": 23,
+          "end_line": null
+        },
+        "evidence": "for count2, filename2 in enumerate(os.listdir(directory2)):",
+        "recommendation": "Éviter la boucle imbriquée en utilisant une seule itération sur les fichiers ou en préchargeant la liste des fichiers avant la boucle principale.",
+        "sources": [
+          "static",
+          "llm"
+        ],
+        "confidence": 0.98,
+        "occurrences": [],
+        "id": "GREEN-9205f1b2"
+      },
+      {
+        "axis": "security",
+        "rule_id": "SEC-ENV-COMMITTED",
+        "title": "Fichier d'environnement versionné (.env)",
+        "severity": "critical",
+        "location": {
+          "file": "Houssem_Lauda-Ferrari/.env",
+          "line": null,
+          "end_line": null
+        },
+        "evidence": "Houssem_Lauda-Ferrari/.env présent dans le dépôt",
+        "recommendation": "Retirer le fichier du dépôt et de l'historique, l'ajouter au .gitignore, révoquer les secrets qu'il contient et fournir un .env.example sans valeurs.",
+        "sources": [
+          "static"
+        ],
+        "confidence": 0.95,
+        "occurrences": [],
+        "id": "SEC-fbc636bb"
+      },
+      {
+        "axis": "accessibility",
+        "rule_id": "A11Y-LINK-TEXT",
+        "title": "Lien sans texte accessible pour les lecteurs d'écran",
+        "severity": "major",
+        "location": {
+          "file": "Houssem_Lauda-Ferrari/docs/_build/html/_modules/index.html",
+          "line": 215,
+          "end_line": null
+        },
+        "evidence": "<a href=\"#\" class=\"back-to-top muted-link\">",
+        "recommendation": "Ajouter un attribut `aria-label` ou `aria-hidden=\"true\"` si le lien est purement iconique, ou inclure un texte visible pour les lecteurs d'écran (le texte 'Back to top' est déjà présent dans un `<span>`, mais le SVG doit avoir une alternative).",
+        "sources": [
+          "llm"
+        ],
+        "confidence": 0.6,
+        "occurrences": [],
+        "id": "A11Y-d5a89700"
+      },
+      {
+        "axis": "accessibility",
+        "rule_id": "A11Y-CONTRAST",
+        "title": "Contraste de texte insuffisant (3.2:1)",
+        "severity": "major",
+        "location": {
+          "file": "Houssem_Lauda-Ferrari/docs/_build/html/_static/pygments.css",
+          "line": 100,
+          "end_line": null
+        },
+        "evidence": "body[data-theme=\"dark\"] .highlight .cs { body[data-theme=\"dark\"] .highlight .cs { color: #E50808; font-weight: bold; background-color: #520000 } … }",
+        "recommendation": "Assurer un contraste d'au moins 4,5:1 entre le texte et son fond (3:1 pour le texte large) (RGAA 3.2, WCAG 1.4.3).",
+        "sources": [
+          "static"
+        ],
+        "confidence": 0.85,
+        "occurrences": [],
+        "id": "A11Y-442c1f64"
+      },
+      {
+        "axis": "accessibility",
+        "rule_id": "A11Y-CONTRAST",
+        "title": "Contraste de texte insuffisant (3.2:1)",
+        "severity": "major",
+        "location": {
+          "file": "Houssem_Lauda-Ferrari/docs/_build/html/_static/pygments.css",
+          "line": 186,
+          "end_line": null
+        },
+        "evidence": "body:not([data-theme=\"light\"]) .highlight .cs { body:not([data-theme=\"light\"]) .highlight .cs { color: #E50808; font-weight: bold; background-color: #520000 } … }",
+        "recommendation": "Assurer un contraste d'au moins 4,5:1 entre le texte et son fond (3:1 pour le texte large) (RGAA 3.2, WCAG 1.4.3).",
+        "sources": [
+          "static"
+        ],
+        "confidence": 0.85,
+        "occurrences": [],
+        "id": "A11Y-19dd81bf"
+      },
+      {
+        "axis": "green_it",
+        "rule_id": "GREEN-NO-CACHE",
+        "title": "Données récupérées sans mise en cache",
+        "severity": "major",
+        "location": {
+          "file": "Houssem_Lauda-Ferrari/docs/_build/html/_static/searchtools.js",
+          "line": 114,
+          "end_line": null
+        },
+        "evidence": "fetch(requestUrl)",
+        "recommendation": "Mettre en cache les résultats de la requête fetch pour éviter de recharger les mêmes données à chaque itération.",
+        "sources": [
+          "llm"
+        ],
+        "confidence": 0.6,
+        "occurrences": [],
+        "id": "GREEN-9c58ba75"
+      },
+      {
+        "axis": "green_it",
+        "rule_id": "GREEN-COSTLY-LOOP",
+        "title": "Boucles imbriquées sur des données d'index de recherche (5 occurrences)",
+        "severity": "major",
+        "location": {
+          "file": "Houssem_Lauda-Ferrari/docs/_build/html/_static/searchtools.js",
+          "line": 365,
+          "end_line": null
+        },
+        "evidence": "for (const [title, foundTitles] of Object.entries(allTitles)) {",
+        "recommendation": "Pré-calculer ou optimiser les structures de données pour éviter les boucles imbriquées sur les résultats de recherche. Utiliser des index inversés ou des structures de données plus efficaces pour réduire la complexité.",
+        "sources": [
+          "llm"
+        ],
+        "confidence": 0.6,
+        "occurrences": [
+          {
+            "file": "Houssem_Lauda-Ferrari/docs/_build/html/_static/searchtools.js",
+            "line": 389,
+            "end_line": null
+          },
+          {
+            "file": "Houssem_Lauda-Ferrari/docs/_build/html/_static/searchtools.js",
+            "line": 543,
+            "end_line": null
+          },
+          {
+            "file": "Houssem_Lauda-Ferrari/docs/_build/html/_static/searchtools.js",
+            "line": 582,
+            "end_line": null
+          },
+          {
+            "file": "Houssem_Lauda-Ferrari/docs/_build/html/_static/searchtools.js",
+            "line": 588,
+            "end_line": null
+          }
+        ],
+        "id": "GREEN-2a3e9e0a"
+      },
+      {
+        "axis": "green_it",
+        "rule_id": "GREEN-HEAVY-DEP",
+        "title": "Importation d'une bibliothèque lourde pour une utilisation minimale",
+        "severity": "major",
+        "location": {
+          "file": "Houssem_Lauda-Ferrari/src/export.py",
+          "line": 7,
+          "end_line": null
+        },
+        "evidence": "import torch",
+        "recommendation": "Évaluer si PyTorch est strictement nécessaire pour cette tâche d'export ONNX. Si possible, utiliser une bibliothèque plus légère comme ONNX Runtime directement ou un outil dédié à l'export ONNX sans charger l'ensemble de PyTorch. Sinon, documenter clairement pourquoi PyTorch est indispensable malgré son empreinte lourde.",
+        "sources": [
+          "llm"
+        ],
+        "confidence": 0.6,
+        "occurrences": [],
+        "id": "GREEN-e48d5be0"
+      },
+      {
+        "axis": "green_it",
+        "rule_id": "GREEN-NO-CACHE",
+        "title": "Récupération répétée de l'état de la simulation sans mise en cache",
+        "severity": "major",
+        "location": {
+          "file": "demo.py",
+          "line": 85,
+          "end_line": null
+        },
+        "evidence": "obs = get_obs(0)",
+        "recommendation": "Mettre en cache les valeurs de `info` et `obs` au début de chaque itération de boucle pour éviter de les recalculer ou récupérer à chaque étape.",
+        "sources": [
+          "llm"
+        ],
+        "confidence": 0.6,
+        "occurrences": [
+          {
+            "file": "demo.py",
+            "line": 86,
+            "end_line": null
+          }
+        ],
+        "id": "GREEN-a047a020"
+      },
+      {
+        "axis": "green_it",
+        "rule_id": "GREEN-NO-CACHE",
+        "title": "Calcul répété des classements sans mise en cache",
+        "severity": "major",
+        "location": {
+          "file": "env_simulation.py",
+          "line": 824,
+          "end_line": null
+        },
+        "evidence": "ranks = self._compute_ranks()",
+        "recommendation": "Mettre en cache le résultat de _compute_ranks() dans une variable d'instance mise à jour uniquement lorsque les données changent (par exemple, après chaque simulation_step), plutôt que de le recalculer à chaque appel de get_obs().",
+        "sources": [
+          "llm"
+        ],
+        "confidence": 0.6,
+        "occurrences": [],
+        "id": "GREEN-9e6df9d7"
+      },
+      {
+        "axis": "green_it",
+        "rule_id": "GREEN-COSTLY-LOOP",
+        "title": "Boucle coûteuse sur les adversaires",
+        "severity": "major",
+        "location": {
+          "file": "gym/f110_gym/envs/base_classes.py",
+          "line": 221,
+          "end_line": null
+        },
+        "evidence": "for opp_pose in self.opp_poses:",
+        "recommendation": "Vérifier si ray_cast est une opération coûteuse et envisager une optimisation (caching, vectorisation ou parallélisation) ou limiter le nombre d'adversaires traités.",
+        "sources": [
+          "llm"
+        ],
+        "confidence": 0.6,
+        "occurrences": [],
+        "id": "GREEN-bb578c57"
+      },
+      {
+        "axis": "green_it",
+        "rule_id": "GREEN-COSTLY-LOOP",
+        "title": "Boucles imbriquées sur la même collection (range)",
+        "severity": "major",
+        "location": {
+          "file": "gym/f110_gym/envs/collision_models.py",
+          "line": 200,
+          "end_line": null
+        },
+        "evidence": "for j in range(i+1, vertices.shape[0]):",
+        "recommendation": "Utiliser une structure de données spatiale (comme un octree ou un BVH) pour réduire le nombre de paires à tester, ou pré-calculer les paires candidates",
+        "sources": [
+          "static",
+          "llm"
+        ],
+        "confidence": 0.98,
+        "occurrences": [],
+        "id": "GREEN-cd596b70"
+      },
+      {
+        "axis": "green_it",
+        "rule_id": "GREEN-NO-CACHE",
+        "title": "Calculs répétés sans mise en cache",
+        "severity": "major",
+        "location": {
+          "file": "gym/f110_gym/envs/collision_models.py",
+          "line": 329,
+          "end_line": null
+        },
+        "evidence": "for _ in range(1000):",
+        "recommendation": "Précalculer les données ou utiliser une structure de cache pour éviter de recalculer les mêmes opérations 1000 fois. Par exemple, pré-générer les perturbations aléatoires ou utiliser un générateur de nombres aléatoires avec une graine fixe pour la reproductibilité.",
+        "sources": [
+          "llm"
+        ],
+        "confidence": 0.6,
+        "occurrences": [],
+        "id": "GREEN-0ddc68a6"
+      },
+      {
+        "axis": "green_it",
+        "rule_id": "GREEN-NO-CACHE",
+        "title": "Calcul répété sans mise en cache",
+        "severity": "major",
+        "location": {
+          "file": "gym/f110_gym/envs/dynamic_models.py",
+          "line": 272,
+          "end_line": null
+        },
+        "evidence": "for i in range(10000):",
+        "recommendation": "Mettre en cache le résultat de l'appel à vehicle_dynamics_st car les paramètres ne changent pas dans la boucle, ou utiliser une approche vectorisée pour traiter toutes les itérations en une seule fois.",
+        "sources": [
+          "llm"
+        ],
+        "confidence": 0.6,
+        "occurrences": [],
+        "id": "GREEN-d9a688b9"
+      },
+      {
+        "axis": "green_it",
+        "rule_id": "GREEN-DOM-IN-LOOP",
+        "title": "Mise à jour du DOM élément par élément dans une boucle",
+        "severity": "major",
+        "location": {
+          "file": "gym/f110_gym/unittest/pyglet_test.py",
+          "line": 163,
+          "end_line": null
+        },
+        "evidence": "for i in range(map_points.shape[0]):",
+        "recommendation": "Utiliser une seule opération de rendu pour tous les points (par exemple, en utilisant glDrawArrays ou glDrawElements) au lieu d'ajouter chaque point individuellement dans la boucle.",
+        "sources": [
+          "llm"
+        ],
+        "confidence": 0.6,
+        "occurrences": [],
+        "id": "GREEN-bdf52253"
+      },
+      {
+        "axis": "green_it",
+        "rule_id": "GREEN-HEAVY-DEP",
+        "title": "Importation d'une bibliothèque lourde inutilement",
+        "severity": "major",
+        "location": {
+          "file": "gym/f110_gym/unittest/random_trackgen.py",
+          "line": 30,
+          "end_line": null
+        },
+        "evidence": "import cv2",
+        "recommendation": "Déplacer l'importation de cv2 uniquement dans les fonctions où il est utilisé, ou supprimer si non nécessaire pour la génération de pistes aléatoires",
+        "sources": [
+          "llm"
+        ],
+        "confidence": 0.6,
+        "occurrences": [],
+        "id": "GREEN-9165c97b"
+      },
+      {
+        "axis": "green_it",
+        "rule_id": "GREEN-HEAVY-DEP",
+        "title": "Importation d'une bibliothèque lourde inutilement",
+        "severity": "major",
+        "location": {
+          "file": "gym/f110_gym/unittest/random_trackgen.py",
+          "line": 33,
+          "end_line": null
+        },
+        "evidence": "import numpy as np",
+        "recommendation": "Déplacer l'importation de numpy uniquement dans les fonctions où il est utilisé, ou supprimer si non nécessaire pour la génération de pistes aléatoires",
+        "sources": [
+          "llm"
+        ],
+        "confidence": 0.6,
+        "occurrences": [
+          {
+            "file": "gym/f110_gym/unittest/random_trackgen.py",
+            "line": 34,
+            "end_line": null
+          },
+          {
+            "file": "gym/f110_gym/unittest/random_trackgen.py",
+            "line": 35,
+            "end_line": null
+          },
+          {
+            "file": "gym/f110_gym/unittest/random_trackgen.py",
+            "line": 36,
+            "end_line": null
+          },
+          {
+            "file": "gym/f110_gym/unittest/random_trackgen.py",
+            "line": 37,
+            "end_line": null
+          }
+        ],
+        "id": "GREEN-aa3fbffe"
+      },
+      {
+        "axis": "green_it",
+        "rule_id": "GREEN-HEAVY-DEP",
+        "title": "Importation d'une bibliothèque lourde (matplotlib) pour une tâche simple",
+        "severity": "major",
+        "location": {
+          "file": "gym/f110_gym/unittest/random_trackgen.py",
+          "line": 178,
+          "end_line": null
+        },
+        "evidence": "fig, ax = plt.subplots()",
+        "recommendation": "Utiliser une bibliothèque plus légère comme PIL/Pillow ou dessiner directement avec des outils plus simples si possible. Si matplotlib est indispensable, s'assurer que le backend utilisé est le plus léger possible.",
+        "sources": [
+          "llm"
+        ],
+        "confidence": 0.6,
+        "occurrences": [],
+        "id": "GREEN-3bc1ac4c"
+      },
+      {
+        "axis": "green_it",
+        "rule_id": "GREEN-HEAVY-DEP",
+        "title": "Bibliothèque lourde importée pour une opération simple",
+        "severity": "major",
+        "location": {
+          "file": "maps/convert.py",
+          "line": 32,
+          "end_line": null
+        },
+        "evidence": "import numpy as np",
+        "recommendation": "Utiliser des fonctions Python standard (math) au lieu de numpy pour les opérations trigonométriques simples.",
+        "sources": [
+          "llm"
+        ],
+        "confidence": 0.6,
+        "occurrences": [
+          {
+            "file": "maps/convert.py",
+            "line": 33,
+            "end_line": null
+          }
+        ],
+        "id": "GREEN-1a7428f4"
+      },
+      {
+        "axis": "green_it",
+        "rule_id": "GREEN-NO-CACHE",
+        "title": "Fichier relu sans mise en cache",
+        "severity": "major",
+        "location": {
+          "file": "maps/convert.py",
+          "line": 65,
+          "end_line": null
+        },
+        "evidence": "headers = list(csv.reader(open(file)))[0:3]",
+        "recommendation": "Lire le fichier une seule fois et extraire les en-têtes lors de la première lecture avec pandas.",
+        "sources": [
+          "llm"
+        ],
+        "confidence": 0.6,
+        "occurrences": [],
+        "id": "GREEN-2d0a2b4d"
+      },
+      {
+        "axis": "green_it",
+        "rule_id": "GREEN-NO-CACHE",
+        "title": "Appel répété de simulation_step() dans une boucle",
+        "severity": "major",
+        "location": {
+          "file": "test_integration.py",
+          "line": 53,
+          "end_line": null
+        },
+        "evidence": "simulation_step()",
+        "recommendation": "Stocker les résultats intermédiaires ou utiliser un cache pour éviter les calculs répétés.",
+        "sources": [
+          "llm"
+        ],
+        "confidence": 0.6,
+        "occurrences": [
+          {
+            "file": "test_integration.py",
+            "line": 54,
+            "end_line": null
+          }
+        ],
+        "id": "GREEN-2ca3c2f6"
+      },
+      {
+        "axis": "green_it",
+        "rule_id": "GREEN-NO-CACHE",
+        "title": "Appel répété de simulation_step() dans une boucle",
+        "severity": "major",
+        "location": {
+          "file": "test_integration.py",
+          "line": 105,
+          "end_line": null
+        },
+        "evidence": "simulation_step()",
+        "recommendation": "Stocker les résultats intermédiaires ou utiliser un cache pour éviter les calculs répétés.",
+        "sources": [
+          "llm"
+        ],
+        "confidence": 0.6,
+        "occurrences": [],
+        "id": "GREEN-d9f65615"
+      },
+      {
+        "axis": "green_it",
+        "rule_id": "GREEN-NO-CACHE",
+        "title": "Appel répété de simulation_step() dans une boucle",
+        "severity": "major",
+        "location": {
+          "file": "test_integration.py",
+          "line": 115,
+          "end_line": null
+        },
+        "evidence": "simulation_step()",
+        "recommendation": "Stocker les résultats intermédiaires ou utiliser un cache pour éviter les calculs répétés.",
+        "sources": [
+          "llm"
+        ],
+        "confidence": 0.6,
+        "occurrences": [
+          {
+            "file": "test_integration.py",
+            "line": 116,
+            "end_line": null
+          }
+        ],
+        "id": "GREEN-1f0476a9"
+      },
+      {
+        "axis": "security",
+        "rule_id": "SEC-XSS",
+        "title": "Injection de HTML non échappé (XSS)",
+        "severity": "major",
+        "location": {
+          "file": "Houssem_Lauda-Ferrari/docs/_build/html/_static/doctools.js",
+          "line": 60,
+          "end_line": null
+        },
+        "evidence": "Documentation.PLURAL_EXPR = new Function(",
+        "recommendation": "Insérer du texte avec textContent, échapper les sorties (htmlspecialchars en PHP) ou assainir le HTML (DOMPurify) ; éviter eval (OWASP A03).",
+        "sources": [
+          "static"
+        ],
+        "confidence": 0.6,
+        "occurrences": [],
+        "id": "SEC-19b75949"
+      },
+      {
+        "axis": "security",
+        "rule_id": "SEC-XSS",
+        "title": "Injection de HTML non échappé (XSS)",
+        "severity": "major",
+        "location": {
+          "file": "Houssem_Lauda-Ferrari/docs/_build/html/_static/searchtools.js",
+          "line": 103,
+          "end_line": null
+        },
+        "evidence": "linkEl.innerHTML = _escapeHTML(title);",
+        "recommendation": "Insérer du texte avec textContent, échapper les sorties (htmlspecialchars en PHP) ou assainir le HTML (DOMPurify) ; éviter eval (OWASP A03).",
+        "sources": [
+          "static"
+        ],
+        "confidence": 0.8,
+        "occurrences": [],
+        "id": "SEC-67c357d8"
+      },
+      {
+        "axis": "security",
+        "rule_id": "SEC-XSS",
+        "title": "Injection de HTML non échappé (XSS)",
+        "severity": "major",
+        "location": {
+          "file": "Houssem_Lauda-Ferrari/docs/_build/html/_static/searchtools.js",
+          "line": 105,
+          "end_line": null
+        },
+        "evidence": "listItem.appendChild(document.createElement(\"span\")).innerHTML =",
+        "recommendation": "Insérer du texte avec textContent, échapper les sorties (htmlspecialchars en PHP) ou assainir le HTML (DOMPurify) ; éviter eval (OWASP A03).",
+        "sources": [
+          "static"
+        ],
+        "confidence": 0.8,
+        "occurrences": [],
+        "id": "SEC-824a6074"
+      },
+      {
+        "axis": "security",
+        "rule_id": "SEC-VULN-DEP",
+        "title": "Dépendance vulnérable : pillow >=10.0 (CVE-2023-4863)",
+        "severity": "major",
+        "location": {
+          "file": "Houssem_Lauda-Ferrari/pyproject.toml",
+          "line": 17,
+          "end_line": null
+        },
+        "evidence": "pillow >=10.0 — dépassement de tampon (libwebp)",
+        "recommendation": "Mettre à jour pillow en version 10.0.1 ou supérieure et figer la version avec un lockfile.",
+        "sources": [
+          "static"
+        ],
+        "confidence": 0.5,
+        "occurrences": [],
+        "id": "SEC-a6a5a813"
+      },
+      {
+        "axis": "security",
+        "rule_id": "SEC-INPUT-VALIDATION",
+        "title": "Entrée utilisateur non validée dans le chemin de soumission",
+        "severity": "major",
+        "location": {
+          "file": "agent_loader.py",
+          "line": 145,
+          "end_line": null
+        },
+        "evidence": "root = Path(submissions_path).resolve()",
+        "recommendation": "Valider et normaliser le chemin d'entrée pour éviter les attaques par traversée de répertoire. Utiliser os.path.abspath() et vérifier que le chemin résolu est bien dans le répertoire attendu.",
+        "sources": [
+          "llm"
+        ],
+        "confidence": 0.6,
+        "occurrences": [],
+        "id": "SEC-2a18bea7"
+      },
+      {
+        "axis": "security",
+        "rule_id": "SEC-INPUT-VALIDATION",
+        "title": "Utilisation non validée d'une entrée utilisateur (4 occurrences)",
+        "severity": "major",
+        "location": {
+          "file": "env_simulation.py",
+          "line": 797,
+          "end_line": null
+        },
+        "evidence": "def get_obs(self, agent_id: int) -> dict:",
+        "recommendation": "Ajouter une validation de l'agent_id pour s'assurer qu'il est dans la plage valide des agents avant de l'utiliser dans les accès aux tableaux (self._sim.agents, self._progress, etc.)",
+        "sources": [
+          "llm"
+        ],
+        "confidence": 0.6,
+        "occurrences": [
+          {
+            "file": "env_simulation.py",
+            "line": 1060,
+            "end_line": null
+          },
+          {
+            "file": "env_simulation.py",
+            "line": 1064,
+            "end_line": null
+          },
+          {
+            "file": "env_simulation.py",
+            "line": 1072,
+            "end_line": null
+          }
+        ],
+        "id": "SEC-2e4c29b3"
+      },
+      {
+        "axis": "security",
+        "rule_id": "SEC-INPUT-VALIDATION",
+        "title": "Utilisation non validée de chemins de fichiers",
+        "severity": "major",
+        "location": {
+          "file": "gym/f110_gym/envs/laser_models.py",
+          "line": 398,
+          "end_line": null
+        },
+        "evidence": "map_img_path = os.path.splitext(map_path)[0] + map_ext",
+        "recommendation": "Valider et nettoyer les paramètres map_path et map_ext avant utilisation, en utilisant des fonctions comme os.path.abspath() et en vérifiant les chemins absolus pour éviter les attaques par traversée de répertoire.",
+        "sources": [
+          "llm"
+        ],
+        "confidence": 0.6,
+        "occurrences": [
+          {
+            "file": "gym/f110_gym/envs/laser_models.py",
+            "line": 399,
+            "end_line": null
+          }
+        ],
+        "id": "SEC-f1d2c6c3"
+      },
+      {
+        "axis": "security",
+        "rule_id": "SEC-INPUT-VALIDATION",
+        "title": "Ouverture de fichier YAML avec chemin non validé",
+        "severity": "major",
+        "location": {
+          "file": "gym/f110_gym/envs/laser_models.py",
+          "line": 410,
+          "end_line": null
+        },
+        "evidence": "with open(map_path, 'r') as yaml_stream:",
+        "recommendation": "Valider le chemin map_path avant de l'utiliser pour lire un fichier YAML, en appliquant des restrictions sur les caractères autorisés et en vérifiant que le chemin est dans un répertoire dédié.",
+        "sources": [
+          "llm"
+        ],
+        "confidence": 0.6,
+        "occurrences": [],
+        "id": "SEC-a86c8974"
+      },
+      {
+        "axis": "security",
+        "rule_id": "SEC-INPUT-VALIDATION",
+        "title": "Absence de validation des chemins d'accès fournis en entrée",
+        "severity": "major",
+        "location": {
+          "file": "gym/f110_gym/unittest/pyglet_test.py",
+          "line": 105,
+          "end_line": null
+        },
+        "evidence": "with open(args.map_path + '.yaml', 'r') as yaml_stream:",
+        "recommendation": "Valider et normaliser les chemins d'accès en utilisant des bibliothèques comme os.path pour éviter les attaques par traversée de répertoire. Exemple : utiliser os.path.abspath() et vérifier que le chemin final est bien dans le répertoire attendu.",
+        "sources": [
+          "llm"
+        ],
+        "confidence": 0.6,
+        "occurrences": [],
+        "id": "SEC-ba237cad"
+      },
+      {
+        "axis": "security",
+        "rule_id": "SEC-INPUT-VALIDATION",
+        "title": "Absence de validation des chemins d'accès fournis en entrée",
+        "severity": "major",
+        "location": {
+          "file": "gym/f110_gym/unittest/pyglet_test.py",
+          "line": 116,
+          "end_line": null
+        },
+        "evidence": "map_img = np.array(Image.open(args.map_path + args.map_ext).transpose(Image.FLIP_TOP_BOTTOM)).astype(np.float64)",
+        "recommendation": "Valider et normaliser les chemins d'accès en utilisant des bibliothèques comme os.path pour éviter les attaques par traversée de répertoire. Exemple : utiliser os.path.abspath() et vérifier que le chemin final est bien dans le répertoire attendu.",
+        "sources": [
+          "llm"
+        ],
+        "confidence": 0.6,
+        "occurrences": [],
+        "id": "SEC-dff72883"
+      },
+      {
+        "axis": "security",
+        "rule_id": "SEC-INPUT-VALIDATION",
+        "title": "Absence de validation des chemins d'accès",
+        "severity": "major",
+        "location": {
+          "file": "gym/f110_gym/unittest/scan_sim.py",
+          "line": 241,
+          "end_line": null
+        },
+        "evidence": "map_img_path = os.path.splitext(map_path)[0] + map_ext",
+        "recommendation": "Valider et normaliser les paramètres map_path et map_ext avant utilisation. Utiliser os.path.abspath() et vérifier les extensions autorisées.",
+        "sources": [
+          "llm"
+        ],
+        "confidence": 0.6,
+        "occurrences": [
+          {
+            "file": "gym/f110_gym/unittest/scan_sim.py",
+            "line": 242,
+            "end_line": null
+          }
+        ],
+        "id": "SEC-5bebc57f"
+      },
+      {
+        "axis": "security",
+        "rule_id": "SEC-INPUT-VALIDATION",
+        "title": "Absence de validation des chemins d'accès",
+        "severity": "major",
+        "location": {
+          "file": "gym/f110_gym/unittest/scan_sim.py",
+          "line": 253,
+          "end_line": null
+        },
+        "evidence": "with open(map_path, 'r') as yaml_stream:",
+        "recommendation": "Valider et normaliser le paramètre map_path avant utilisation. Utiliser os.path.abspath() et vérifier l'extension .yaml.",
+        "sources": [
+          "llm"
+        ],
+        "confidence": 0.6,
+        "occurrences": [],
+        "id": "SEC-1ac6b5cc"
+      },
+      {
+        "axis": "security",
+        "rule_id": "SEC-INPUT-VALIDATION",
+        "title": "Absence de validation des entrées utilisateur",
+        "severity": "major",
+        "location": {
+          "file": "maps/convert.py",
+          "line": 49,
+          "end_line": null
+        },
+        "evidence": "all_files = glob.glob(args.pattern)",
+        "recommendation": "Valider et nettoyer le motif de fichier fourni par l'utilisateur avant de l'utiliser avec glob.glob(). Par exemple, vérifier que le motif ne contient que des caractères autorisés et ne permet pas de traversée de répertoire.",
+        "sources": [
+          "llm"
+        ],
+        "confidence": 0.6,
+        "occurrences": [],
+        "id": "SEC-de6ca8cc"
+      },
+      {
+        "axis": "security",
+        "rule_id": "SEC-INPUT-VALIDATION",
+        "title": "Absence de validation des chemins d'accès aux fichiers",
+        "severity": "major",
+        "location": {
+          "file": "viz_replay.py",
+          "line": 54,
+          "end_line": null
+        },
+        "evidence": "existing = sorted(glob.glob(os.path.join(RECORD_DIR, \"episode_*.npz\")))",
+        "recommendation": "Valider le chemin RECORD_DIR et vérifier que les fichiers correspondent bien au répertoire attendu avant utilisation. Utiliser os.path.abspath() et os.path.realpath() pour normaliser les chemins.",
+        "sources": [
+          "llm"
+        ],
+        "confidence": 0.6,
+        "occurrences": [],
+        "id": "SEC-8c85240a"
+      },
+      {
+        "axis": "security",
+        "rule_id": "SEC-INPUT-VALIDATION",
+        "title": "Absence de validation du chemin du fichier NPZ",
+        "severity": "major",
+        "location": {
+          "file": "viz_replay.py",
+          "line": 79,
+          "end_line": null
+        },
+        "evidence": "ep = np.load(args.npz)",
+        "recommendation": "Valider le chemin du fichier NPZ avant de le charger. Vérifier l'extension, le chemin absolu et s'assurer qu'il se trouve dans un répertoire autorisé.",
+        "sources": [
+          "llm"
+        ],
+        "confidence": 0.6,
+        "occurrences": [],
+        "id": "SEC-5880d787"
+      },
+      {
+        "axis": "security",
+        "rule_id": "SEC-INPUT-VALIDATION",
+        "title": "Absence de validation des entrées utilisateur pour map_name",
+        "severity": "major",
+        "location": {
+          "file": "viz_replay.py",
+          "line": 118,
+          "end_line": null
+        },
+        "evidence": "auto = os.path.join(_maps_dir, f\"{str(ep['map_name']).strip()}.yaml\")",
+        "recommendation": "Valider et assainir la valeur de 'map_name' avant de l'utiliser dans la construction de chemin. Utiliser une liste blanche de caractères autorisés ou une expression régulière pour s'assurer que le nom du fichier ne contient que des caractères sûrs.",
+        "sources": [
+          "llm"
+        ],
+        "confidence": 0.6,
+        "occurrences": [],
+        "id": "SEC-0ee44b58"
+      },
+      {
+        "axis": "accessibility",
+        "rule_id": "A11Y-HEADINGS",
+        "title": "Niveau de titre incorrect ou manquant",
+        "severity": "minor",
+        "location": {
+          "file": "Houssem_Lauda-Ferrari/docs/_build/html/_modules/index.html",
+          "line": 200,
+          "end_line": null
+        },
+        "evidence": "<p class=\"caption\" role=\"heading\"><span class=\"caption-text\">Référence</span></p>",
+        "recommendation": "Remplacer l'élément `<p>` par un élément de titre sémantique comme `<h2>` ou `<h3>` selon la hiérarchie de la page.",
+        "sources": [
+          "llm"
+        ],
+        "confidence": 0.6,
+        "occurrences": [],
+        "id": "A11Y-4b81f711"
+      },
+      {
+        "axis": "accessibility",
+        "rule_id": "A11Y-HEADINGS",
+        "title": "Élément de titre sans niveau de titre explicite",
+        "severity": "minor",
+        "location": {
+          "file": "Houssem_Lauda-Ferrari/docs/_build/html/_modules/main.html",
+          "line": 192,
+          "end_line": null
+        },
+        "evidence": "<p class=\"caption\" role=\"heading\"><span class=\"caption-text\">Guide</span></p>",
+        "recommendation": "Remplacer par un élément de titre approprié (<h2>, <h3>, etc.) au lieu d'utiliser role='heading' sans niveau.",
+        "sources": [
+          "llm"
+        ],
+        "confidence": 0.6,
+        "occurrences": [],
+        "id": "A11Y-af2eaf20"
+      },
+      {
+        "axis": "accessibility",
+        "rule_id": "A11Y-HEADINGS",
+        "title": "Titre utilisé comme en-tête sans élément de titre sémantique",
+        "severity": "minor",
+        "location": {
+          "file": "Houssem_Lauda-Ferrari/docs/_build/html/_modules/main.html",
+          "line": 200,
+          "end_line": null
+        },
+        "evidence": "<p class=\"caption\" role=\"heading\"><span class=\"caption-text\">Référence</span></p>",
+        "recommendation": "Remplacer <p role=\"heading\"> par <h2> ou un autre élément de titre approprié (<h1>-<h6>).",
+        "sources": [
+          "llm"
+        ],
+        "confidence": 0.6,
+        "occurrences": [],
+        "id": "A11Y-14607ea0"
+      },
+      {
+        "axis": "accessibility",
+        "rule_id": "A11Y-HEADINGS",
+        "title": "Titre utilisé uniquement pour le style",
+        "severity": "minor",
+        "location": {
+          "file": "Houssem_Lauda-Ferrari/docs/_build/html/_modules/src/reward.html",
+          "line": 200,
+          "end_line": null
+        },
+        "evidence": "<p class=\"caption\" role=\"heading\"><span class=\"caption-text\">Référence</span></p>",
+        "recommendation": "Remplacer la balise <p> par une balise de titre appropriée (<h2>, <h3>, etc.) en fonction de la hiérarchie du document.",
+        "sources": [
+          "llm"
+        ],
+        "confidence": 0.6,
+        "occurrences": [],
+        "id": "A11Y-74d1f0d4"
+      },
+      {
+        "axis": "accessibility",
+        "rule_id": "A11Y-LINK-TEXT",
+        "title": "Lien sans texte accessible",
+        "severity": "minor",
+        "location": {
+          "file": "Houssem_Lauda-Ferrari/docs/_build/html/_modules/src/safety.html",
+          "line": 215,
+          "end_line": null
+        },
+        "evidence": "<a href=\"#\" class=\"back-to-top muted-link\">",
+        "recommendation": "Ajouter du texte descriptif dans l'attribut href ou ajouter un élément de texte visible à l'intérieur de la balise a, par exemple : <a href=\"#\" class=\"back-to-top muted-link\">Remonter en haut</a>",
+        "sources": [
+          "llm"
+        ],
+        "confidence": 0.6,
+        "occurrences": [],
+        "id": "A11Y-626a0fac"
+      },
+      {
+        "axis": "accessibility",
+        "rule_id": "A11Y-HEADINGS",
+        "title": "Élément de titre non conforme",
+        "severity": "minor",
+        "location": {
+          "file": "Houssem_Lauda-Ferrari/docs/_build/html/_modules/src/trainer.html",
+          "line": 200,
+          "end_line": null
+        },
+        "evidence": "<p class=\"caption\" role=\"heading\"><span class=\"caption-text\">Référence</span></p>",
+        "recommendation": "Remplacer la balise <p> par une balise de titre appropriée (h2, h3, etc.) en fonction de la hiérarchie du document. Par exemple : <h2 class=\"caption\">Référence</h2>",
+        "sources": [
+          "llm"
+        ],
+        "confidence": 0.6,
+        "occurrences": [],
+        "id": "A11Y-47c52b69"
+      },
+      {
+        "axis": "accessibility",
+        "rule_id": "A11Y-HEADINGS",
+        "title": "Titre utilisé comme paragraphe avec rôle heading",
+        "severity": "minor",
+        "location": {
+          "file": "Houssem_Lauda-Ferrari/docs/_build/html/guide/entrainement.html",
+          "line": 201,
+          "end_line": null
+        },
+        "evidence": "<p class=\"caption\" role=\"heading\"><span class=\"caption-text\">Référence</span></p>",
+        "recommendation": "Remplacer la balise <p> par une balise de titre sémantique appropriée (par exemple <h2>Référence</h2>) et supprimer l'attribut role=\"heading\".",
+        "sources": [
+          "llm"
+        ],
+        "confidence": 0.6,
+        "occurrences": [],
+        "id": "A11Y-3e41a5e1"
+      },
+      {
+        "axis": "accessibility",
+        "rule_id": "A11Y-HEADINGS",
+        "title": "Hiérarchie des titres incorrecte",
+        "severity": "minor",
+        "location": {
+          "file": "Houssem_Lauda-Ferrari/docs/_build/html/guide/entrainement.html",
+          "line": 404,
+          "end_line": null
+        },
+        "evidence": "<span id=\"historique\"></span><h2>Historique des corrections<a class=\"headerlink\" href=\"#historique-des-corrections\" title=\"Lien vers cette rubrique\">¶</a></h2>",
+        "recommendation": "Placer le titre de niveau h2 avant le titre de niveau h3 ou réorganiser la structure pour respecter la hiérarchie séquentielle des titres.",
+        "sources": [
+          "llm"
+        ],
+        "confidence": 0.6,
+        "occurrences": [],
+        "id": "A11Y-16b456c2"
+      },
+      {
+        "axis": "accessibility",
+        "rule_id": "A11Y-HEADINGS",
+        "title": "Titre utilisé comme paragraphe avec rôle heading",
+        "severity": "minor",
+        "location": {
+          "file": "Houssem_Lauda-Ferrari/docs/_build/html/index.html",
+          "line": 201,
+          "end_line": null
+        },
+        "evidence": "<p class=\"caption\" role=\"heading\"><span class=\"caption-text\">Référence</span></p>",
+        "recommendation": "Remplacer la balise <p> par une balise de titre appropriée (<h2>, <h3>, etc.) selon la hiérarchie des titres.",
+        "sources": [
+          "llm"
+        ],
+        "confidence": 0.6,
+        "occurrences": [],
+        "id": "A11Y-2322435b"
+      },
+      {
+        "axis": "accessibility",
+        "rule_id": "A11Y-HEADINGS",
+        "title": "Titre utilisé comme paragraphe avec rôle heading",
+        "severity": "minor",
+        "location": {
+          "file": "Houssem_Lauda-Ferrari/docs/_build/html/index.html",
+          "line": 249,
+          "end_line": null
+        },
+        "evidence": "<p class=\"caption\" role=\"heading\"><span class=\"caption-text\">Guide</span></p>",
+        "recommendation": "Remplacer la balise <p> par une balise de titre appropriée (<h2>, <h3>, etc.) selon la hiérarchie des titres.",
+        "sources": [
+          "llm"
+        ],
+        "confidence": 0.6,
+        "occurrences": [],
+        "id": "A11Y-5b52367c"
+      },
+      {
+        "axis": "accessibility",
+        "rule_id": "A11Y-HEADINGS",
+        "title": "Titre utilisé comme paragraphe avec rôle heading",
+        "severity": "minor",
+        "location": {
+          "file": "Houssem_Lauda-Ferrari/docs/_build/html/index.html",
+          "line": 286,
+          "end_line": null
+        },
+        "evidence": "<p class=\"caption\" role=\"heading\"><span class=\"caption-text\">Référence</span></p>",
+        "recommendation": "Remplacer la balise <p> par une balise de titre appropriée (<h2>, <h3>, etc.) selon la hiérarchie des titres.",
+        "sources": [
+          "llm"
+        ],
+        "confidence": 0.6,
+        "occurrences": [],
+        "id": "A11Y-4d58104d"
+      },
+      {
+        "axis": "accessibility",
+        "rule_id": "A11Y-HEADINGS",
+        "title": "Page sans titre h1",
+        "severity": "minor",
+        "location": {
+          "file": "Houssem_Lauda-Ferrari/docs/_build/html/search.html",
+          "line": null,
+          "end_line": null
+        },
+        "evidence": "",
+        "recommendation": "Structurer les titres sans sauter de niveau (h1 puis h2 puis h3) avec un seul h1 par page (RGAA 9.1).",
+        "sources": [
+          "static"
+        ],
+        "confidence": 0.8,
+        "occurrences": [],
+        "id": "A11Y-ed2d9513"
+      },
+      {
+        "axis": "accessibility",
+        "rule_id": "A11Y-HEADINGS",
+        "title": "Niveau de titre manquant ou incorrect",
+        "severity": "minor",
+        "location": {
+          "file": "Houssem_Lauda-Ferrari/docs/_build/html/search.html",
+          "line": 201,
+          "end_line": null
+        },
+        "evidence": "<p class=\"caption\" role=\"heading\"><span class=\"caption-text\">Référence</span></p>",
+        "recommendation": "Remplacer la balise <p> par un élément de titre approprié (par exemple, <h2>Référence</h2>) et supprimer l'attribut role=\"heading\".",
+        "sources": [
+          "llm"
+        ],
+        "confidence": 0.6,
+        "occurrences": [],
+        "id": "A11Y-2fc857e3"
+      },
+      {
+        "axis": "green_it",
+        "rule_id": "GREEN-DOM-IN-LOOP",
+        "title": "Mise à jour du DOM élément par élément dans une boucle (4 occurrences)",
+        "severity": "minor",
+        "location": {
+          "file": "Houssem_Lauda-Ferrari/docs/_build/html/_static/doctools.js",
+          "line": 83,
+          "end_line": null
+        },
+        "evidence": "toggledRows.forEach((el) => (el.style.display = \"none\"));",
+        "recommendation": "Regrouper les mises à jour du DOM ou utiliser des méthodes plus efficaces comme classList.toggle() pour éviter les mises à jour répétées.",
+        "sources": [
+          "llm"
+        ],
+        "confidence": 0.6,
+        "occurrences": [
+          {
+            "file": "Houssem_Lauda-Ferrari/docs/_build/html/_static/doctools.js",
+            "line": 86,
+            "end_line": null
+          },
+          {
+            "file": "Houssem_Lauda-Ferrari/docs/_build/html/_static/doctools.js",
+            "line": 91,
+            "end_line": null
+          },
+          {
+            "file": "Houssem_Lauda-Ferrari/docs/_build/html/_static/doctools.js",
+            "line": 94,
+            "end_line": null
+          }
+        ],
+        "id": "GREEN-8abc06c8"
+      },
+      {
+        "axis": "green_it",
+        "rule_id": "GREEN-NO-CACHE",
+        "title": "Sélecteur DOM répété sans mise en cache",
+        "severity": "minor",
+        "location": {
+          "file": "Houssem_Lauda-Ferrari/docs/_build/html/_static/doctools.js",
+          "line": 118,
+          "end_line": null
+        },
+        "evidence": "const prevLink = document.querySelector('link[rel=\"prev\"]');",
+        "recommendation": "Stocker le résultat du sélecteur dans une variable en dehors de l'écouteur d'événement pour éviter de requêter le DOM à chaque pression de touche.",
+        "sources": [
+          "llm"
+        ],
+        "confidence": 0.6,
+        "occurrences": [],
+        "id": "GREEN-27fe2f99"
+      },
+      {
+        "axis": "green_it",
+        "rule_id": "GREEN-NO-CACHE",
+        "title": "Sélecteur DOM répété sans mise en cache",
+        "severity": "minor",
+        "location": {
+          "file": "Houssem_Lauda-Ferrari/docs/_build/html/_static/doctools.js",
+          "line": 127,
+          "end_line": null
+        },
+        "evidence": "const nextLink = document.querySelector('link[rel=\"next\"]');",
+        "recommendation": "Stocker le résultat du sélecteur dans une variable en dehors de l'écouteur d'événement pour éviter de requêter le DOM à chaque pression de touche.",
+        "sources": [
+          "llm"
+        ],
+        "confidence": 0.6,
+        "occurrences": [],
+        "id": "GREEN-dcc9ab3d"
+      },
+      {
+        "axis": "green_it",
+        "rule_id": "GREEN-THIRD-PARTY",
+        "title": "Ressource chargée depuis un domaine tiers (cdn.jsdelivr.net)",
+        "severity": "minor",
+        "location": {
+          "file": "Houssem_Lauda-Ferrari/docs/_build/html/guide/architecture.html",
+          "line": 421,
+          "end_line": null
+        },
+        "evidence": "<script defer=\"defer\" src=\"https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js\">",
+        "recommendation": "Limiter les ressources tierces : héberger les polices localement (WOFF2, sous-ensemble), supprimer les trackers non indispensables (CNUMR n°4, RGESN 6.x).",
+        "sources": [
+          "static"
+        ],
+        "confidence": 0.85,
+        "occurrences": [],
+        "id": "GREEN-2080cfa2"
+      },
+      {
+        "axis": "green_it",
+        "rule_id": "GREEN-THIRD-PARTY",
+        "title": "Ressource chargée depuis un domaine tiers (cdn.jsdelivr.net)",
+        "severity": "minor",
+        "location": {
+          "file": "Houssem_Lauda-Ferrari/docs/_build/html/guide/entrainement.html",
+          "line": 512,
+          "end_line": null
+        },
+        "evidence": "<script defer=\"defer\" src=\"https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js\">",
+        "recommendation": "Limiter les ressources tierces : héberger les polices localement (WOFF2, sous-ensemble), supprimer les trackers non indispensables (CNUMR n°4, RGESN 6.x).",
+        "sources": [
+          "static"
+        ],
+        "confidence": 0.85,
+        "occurrences": [],
+        "id": "GREEN-92b8dbc1"
+      },
+      {
+        "axis": "green_it",
+        "rule_id": "GREEN-IMG-LAZY",
+        "title": "Image chargée sans lazy loading",
+        "severity": "minor",
+        "location": {
+          "file": "Houssem_Lauda-Ferrari/docs/_build/html/py-modindex.html",
+          "line": 259,
+          "end_line": null
+        },
+        "evidence": "<img src=\"_static/minus.png\" class=\"toggler\"\n              id=\"toggle-1\" style=\"display: none\" alt=\"-\" />",
+        "recommendation": "Ajouter loading=\"lazy\" aux images hors du premier écran et préciser width/height pour éviter les recalculs de mise en page (CNUMR, bonne pratique n°34).",
+        "sources": [
+          "static"
+        ],
+        "confidence": 0.6,
+        "occurrences": [],
+        "id": "GREEN-baee4230"
+      },
+      {
+        "axis": "green_it",
+        "rule_id": "GREEN-NO-CACHE",
+        "title": "Calcul répété de la moyenne du log_prob sans mise en cache",
+        "severity": "minor",
+        "location": {
+          "file": "Houssem_Lauda-Ferrari/src/learner.py",
+          "line": 203,
+          "end_line": null
+        },
+        "evidence": "\"entropy\": float(-log_prob.detach().mean().cpu()),",
+        "recommendation": "Stocker la valeur de log_prob.mean() dans une variable en début de fonction et réutiliser cette variable dans les calculs ultérieurs.",
+        "sources": [
+          "llm"
+        ],
+        "confidence": 0.6,
+        "occurrences": [
+          {
+            "file": "Houssem_Lauda-Ferrari/src/learner.py",
+            "line": 204,
+            "end_line": null
+          }
+        ],
+        "id": "GREEN-66766a0e"
+      },
+      {
+        "axis": "green_it",
+        "rule_id": "GREEN-NO-CACHE",
+        "title": "Calcul répété de la moyenne de la cible sans mise en cache",
+        "severity": "minor",
+        "location": {
+          "file": "Houssem_Lauda-Ferrari/src/learner.py",
+          "line": 210,
+          "end_line": null
+        },
+        "evidence": "\"target_q_mean\": float(backup.mean().cpu()),",
+        "recommendation": "Stocker la valeur de backup.mean() dans une variable en début de fonction et réutiliser cette variable dans les calculs ultérieurs.",
+        "sources": [
+          "llm"
+        ],
+        "confidence": 0.6,
+        "occurrences": [],
+        "id": "GREEN-4fb751b9"
+      },
+      {
+        "axis": "green_it",
+        "rule_id": "GREEN-DOM-IN-LOOP",
+        "title": "Boucle de mise à jour des données",
+        "severity": "minor",
+        "location": {
+          "file": "env_simulation.py",
+          "line": 430,
+          "end_line": null
+        },
+        "evidence": "for i in range(num_cars):",
+        "recommendation": "Utiliser une méthode vectorisée ou numpy pour mettre à jour les tableaux en une seule opération plutôt que dans une boucle Python.",
+        "sources": [
+          "llm"
+        ],
+        "confidence": 0.6,
+        "occurrences": [],
+        "id": "GREEN-570a4c8b"
+      },
+      {
+        "axis": "green_it",
+        "rule_id": "GREEN-NO-CACHE",
+        "title": "Calcul répété sans cache",
+        "severity": "minor",
+        "location": {
+          "file": "env_simulation.py",
+          "line": 433,
+          "end_line": null
+        },
+        "evidence": "p0 = self._compute_progress(x, y)",
+        "recommendation": "Si la fonction _compute_progress est appelée plusieurs fois avec les mêmes arguments, implémenter un cache (mémoire ou LRU) pour éviter de recalculer le résultat.",
+        "sources": [
+          "llm"
+        ],
+        "confidence": 0.6,
+        "occurrences": [],
+        "id": "GREEN-713722e6"
+      },
+      {
+        "axis": "green_it",
+        "rule_id": "GREEN-NO-CACHE",
+        "title": "Calcul répété de données sans mise en cache",
+        "severity": "minor",
+        "location": {
+          "file": "env_simulation.py",
+          "line": 879,
+          "end_line": null
+        },
+        "evidence": "ranks = self._compute_ranks()",
+        "recommendation": "Stocker le résultat de self._compute_ranks() dans une variable d'instance lors de la première utilisation (ligne 824) et réutiliser cette valeur dans get_step_info() au lieu de recalculer.",
+        "sources": [
+          "llm"
+        ],
+        "confidence": 0.6,
+        "occurrences": [],
+        "id": "GREEN-92dc8942"
+      },
+      {
+        "axis": "green_it",
+        "rule_id": "GREEN-DOM-IN-LOOP",
+        "title": "Mise à jour de la carte dans une boucle",
+        "severity": "minor",
+        "location": {
+          "file": "gym/f110_gym/envs/base_classes.py",
+          "line": 513,
+          "end_line": null
+        },
+        "evidence": "agent.set_map(map_path, map_ext)",
+        "recommendation": "Optimiser en préchargeant la carte une fois et en l'appliquant aux agents via un dictionnaire ou en évitant les appels répétés si possible.",
+        "sources": [
+          "llm"
+        ],
+        "confidence": 0.6,
+        "occurrences": [],
+        "id": "GREEN-00a6c48b"
+      },
+      {
+        "axis": "green_it",
+        "rule_id": "GREEN-NO-CACHE",
+        "title": "Calcul répété des sommets",
+        "severity": "minor",
+        "location": {
+          "file": "gym/f110_gym/envs/base_classes.py",
+          "line": 551,
+          "end_line": null
+        },
+        "evidence": "all_vertices[i, :, :] = get_vertices(np.append(self.agents[i].state[0:2],self.agents[i].state[4]), self.params['length'], self.params['width'])",
+        "recommendation": "Pré-calculer les sommets de tous les véhicules en une seule opération avant le traitement de collision.",
+        "sources": [
+          "llm"
+        ],
+        "confidence": 0.6,
+        "occurrences": [],
+        "id": "GREEN-dd374a11"
+      },
+      {
+        "axis": "green_it",
+        "rule_id": "GREEN-HEAVY-DEP",
+        "title": "Importation d'une bibliothèque lourde dans les tests",
+        "severity": "minor",
+        "location": {
+          "file": "gym/f110_gym/envs/collision_models.py",
+          "line": 287,
+          "end_line": null
+        },
+        "evidence": "import matplotlib.pyplot as plt",
+        "recommendation": "Éviter d'importer matplotlib dans les tests unitaires ou utiliser une alternative plus légère comme asciichart ou un mock pour les assertions visuelles.",
+        "sources": [
+          "llm"
+        ],
+        "confidence": 0.6,
+        "occurrences": [],
+        "id": "GREEN-8e28bf1a"
+      },
+      {
+        "axis": "green_it",
+        "rule_id": "GREEN-THIRD-PARTY",
+        "title": "Chargement d'une dépendance tierce lourde dans les tests",
+        "severity": "minor",
+        "location": {
+          "file": "gym/f110_gym/envs/collision_models.py",
+          "line": 287,
+          "end_line": null
+        },
+        "evidence": "import matplotlib.pyplot as plt",
+        "recommendation": "Remplacer matplotlib par une solution plus légère pour les tests ou externaliser le rendu graphique dans un script séparé.",
+        "sources": [
+          "llm"
+        ],
+        "confidence": 0.6,
+        "occurrences": [],
+        "id": "GREEN-10d8fede"
+      },
+      {
+        "axis": "green_it",
+        "rule_id": "GREEN-HEAVY-DEP",
+        "title": "Importation répétée d'une bibliothèque lourde",
+        "severity": "minor",
+        "location": {
+          "file": "gym/f110_gym/unittest/dynamics_test.py",
+          "line": 321,
+          "end_line": null
+        },
+        "evidence": "from scipy.integrate import odeint",
+        "recommendation": "Déplacer l'importation de scipy.integrate.odeint au niveau du module (en haut du fichier) plutôt que dans chaque méthode de test.",
+        "sources": [
+          "llm"
+        ],
+        "confidence": 0.6,
+        "occurrences": [],
+        "id": "GREEN-b9bb4f3e"
+      },
+      {
+        "axis": "green_it",
+        "rule_id": "GREEN-HEAVY-DEP",
+        "title": "Importation répétée d'une bibliothèque lourde",
+        "severity": "minor",
+        "location": {
+          "file": "gym/f110_gym/unittest/dynamics_test.py",
+          "line": 359,
+          "end_line": null
+        },
+        "evidence": "from scipy.integrate import odeint",
+        "recommendation": "Déplacer l'importation de scipy.integrate.odeint au niveau du module (en haut du fichier) plutôt que dans chaque méthode de test.",
+        "sources": [
+          "llm"
+        ],
+        "confidence": 0.6,
+        "occurrences": [],
+        "id": "GREEN-81e19dd5"
+      },
+      {
+        "axis": "green_it",
+        "rule_id": "GREEN-HEAVY-DEP",
+        "title": "Importation d'une bibliothèque lourde (shapely) pour une opération simple",
+        "severity": "minor",
+        "location": {
+          "file": "gym/f110_gym/unittest/random_trackgen.py",
+          "line": 167,
+          "end_line": null
+        },
+        "evidence": "track_poly = shp.Polygon(track_xy)",
+        "recommendation": "Vérifier si l'opération de polygone peut être réalisée avec des outils plus légers comme numpy ou des calculs manuels.",
+        "sources": [
+          "llm"
+        ],
+        "confidence": 0.6,
+        "occurrences": [],
+        "id": "GREEN-fcba2c9b"
+      },
+      {
+        "axis": "green_it",
+        "rule_id": "GREEN-NO-CACHE",
+        "title": "Calcul répété des mêmes données sans mise en cache",
+        "severity": "minor",
+        "location": {
+          "file": "maps/examples/waypoint_follow.py",
+          "line": 187,
+          "end_line": null
+        },
+        "evidence": "wpts = np.vstack((self.waypoints[:, self.conf.wpt_xind], self.waypoints[:, self.conf.wpt_yind])).T",
+        "recommendation": "Stocker le résultat du calcul dans une variable d'instance lors de l'initialisation (dans load_waypoints) et réutiliser cette variable plutôt que de recalculer à chaque appel de _get_current_waypoint.",
+        "sources": [
+          "llm"
+        ],
+        "confidence": 0.6,
+        "occurrences": [],
+        "id": "GREEN-5215144c"
+      },
+      {
+        "axis": "security",
+        "rule_id": "SEC-INPUT-VALIDATION",
+        "title": "Absence de validation des entrées utilisateur pour les cartes",
+        "severity": "minor",
+        "location": {
+          "file": "Houssem_Lauda-Ferrari/scripts/evaluate.py",
+          "line": 56,
+          "end_line": null
+        },
+        "evidence": "wanted = args.maps.split(\",\")",
+        "recommendation": "Valider les valeurs de args.maps avant de les utiliser, par exemple en vérifiant qu'elles correspondent à une liste prédéfinie de cartes valides ou en utilisant une expression régulière pour autoriser uniquement les caractères alphanumériques et les tirets.",
+        "sources": [
+          "llm"
+        ],
+        "confidence": 0.6,
+        "occurrences": [],
+        "id": "SEC-b80ddb30"
+      },
+      {
+        "axis": "security",
+        "rule_id": "SEC-AUTH",
+        "title": "Bloc d'exception générique",
+        "severity": "minor",
+        "location": {
+          "file": "gym/f110_gym/unittest/random_trackgen.py",
+          "line": 231,
+          "end_line": null
+        },
+        "evidence": "except:",
+        "recommendation": "Remplacer 'except:' par une liste de exceptions spécifiques (ex: except Exception as e:) pour éviter l'affichage d'informations sensibles et permettre un traitement plus précis des erreurs.",
+        "sources": [
+          "llm"
+        ],
+        "confidence": 0.6,
+        "occurrences": [],
+        "id": "SEC-b672ac2b"
+      },
+      {
+        "axis": "security",
+        "rule_id": "SEC-INSECURE-HTTP",
+        "title": "Communication non chiffrée (http://)",
+        "severity": "minor",
+        "location": {
+          "file": "maps/examples/waypoint_follow.py",
+          "line": 56,
+          "end_line": null
+        },
+        "evidence": "http://codereview.stackexchange.com/questions/86421/line-segment-to-circle-collision-algorithm",
+        "recommendation": "Utiliser https:// pour toute ressource ou API distante (OWASP A02).",
+        "sources": [
+          "static"
+        ],
+        "confidence": 0.6,
+        "occurrences": [],
+        "id": "SEC-51d7454f"
+      },
+      {
+        "axis": "security",
+        "rule_id": "SEC-INPUT-VALIDATION",
+        "title": "Utilisation de données d'entrée non validées",
+        "severity": "minor",
+        "location": {
+          "file": "sim_recorder.py",
+          "line": 128,
+          "end_line": null
+        },
+        "evidence": "sub_path = args.submissions.strip()",
+        "recommendation": "Valider le chemin du fichier avant utilisation avec des vérifications comme os.path.isdir() ou os.path.exists() et rejeter les chemins suspects (contenant des caractères spéciaux ou des séquences comme '../' ou '..\\\\').",
+        "sources": [
+          "llm"
+        ],
+        "confidence": 0.6,
+        "occurrences": [],
+        "id": "SEC-2e42812b"
+      }
+    ],
+    "low_confidence": [
+      {
+        "axis": "accessibility",
+        "rule_id": "A11Y-LINK-TEXT",
+        "title": "Label de lien sans texte accessible",
+        "severity": "critical",
+        "location": {
+          "file": "Houssem_Lauda-Ferrari/docs/_build/html/_modules/src/reward.html",
+          "line": 231,
+          "end_line": null
+        },
+        "evidence": "<label class=\"toc-overlay-icon toc-content-icon no-toc\" for=\"__toc\">\n            <span class=\"icon\"><svg><use href=\"#svg-toc\"></use></svg></span>\n          </label>",
+        "recommendation": "Ajouter un attribut aria-label ou aria-hidden='true' si l'icône est décorative, ou inclure du texte visible pour le label.",
+        "sources": [
+          "llm"
+        ],
+        "confidence": 0.35,
+        "occurrences": [],
+        "id": "A11Y-affb6807"
+      },
+      {
+        "axis": "green_it",
+        "rule_id": "GREEN-NO-CACHE",
+        "title": "Cache Numba désactivé",
+        "severity": "critical",
+        "location": {
+          "file": "Houssem_Lauda-Ferrari/docs/_build/html/_modules/main.html",
+          "line": 250,
+          "end_line": null
+        },
+        "evidence": "os.environ.setdefault(\"NUMBA_CACHE_DIR\", \"\")",
+        "recommendation": "Activer le cache Numba en supprimant cette ligne ou en définissant NUMBA_CACHE_DIR vers un répertoire valide pour éviter la recompilation répétée du code.",
+        "sources": [
+          "llm"
+        ],
+        "confidence": 0.35,
+        "occurrences": [
+          {
+            "file": "Houssem_Lauda-Ferrari/docs/_build/html/_modules/main.html",
+            "line": 251,
+            "end_line": null
+          }
+        ],
+        "id": "GREEN-5f80806b"
+      },
+      {
+        "axis": "green_it",
+        "rule_id": "GREEN-REQUEST-IN-LOOP",
+        "title": "Requête réseau en boucle avec polling",
+        "severity": "critical",
+        "location": {
+          "file": "Houssem_Lauda-Ferrari/docs/_build/html/_static/searchtools.js",
+          "line": 154,
+          "end_line": null
+        },
+        "evidence": "setTimeout(() => _displayNextItem(results, resultCount, searchTerms, highlightTerms), 5)",
+        "recommendation": "Remplacer la boucle de polling par un chargement par lots des résultats ou utiliser une approche asynchrone sans délai artificiel.",
+        "sources": [
+          "llm"
+        ],
+        "confidence": 0.35,
+        "occurrences": [],
+        "id": "GREEN-5d81b8e8"
+      },
+      {
+        "axis": "green_it",
+        "rule_id": "GREEN-DOM-IN-LOOP",
+        "title": "Mise à jour du DOM élément par élément dans une boucle",
+        "severity": "major",
+        "location": {
+          "file": "Houssem_Lauda-Ferrari/docs/_build/html/_static/searchtools.js",
+          "line": 118,
+          "end_line": null
+        },
+        "evidence": "listItem.appendChild(Search.makeSearchSummary(data, searchTerms, anchor))",
+        "recommendation": "Construire tout le contenu HTML en mémoire avant de l'ajouter au DOM en une seule opération.",
+        "sources": [
+          "llm"
+        ],
+        "confidence": 0.35,
+        "occurrences": [],
+        "id": "GREEN-2285eb39"
+      },
+      {
+        "axis": "green_it",
+        "rule_id": "GREEN-DOM-IN-LOOP",
+        "title": "Mise à jour du DOM dans une boucle de surlignage",
+        "severity": "major",
+        "location": {
+          "file": "Houssem_Lauda-Ferrari/docs/_build/html/_static/searchtools.js",
+          "line": 124,
+          "end_line": null
+        },
+        "evidence": "highlightTerms.forEach((term) => _highlightText(listItem, term, \"highlighted\"))",
+        "recommendation": "Construire une chaîne HTML complète avec tous les surlignages avant de l'insérer dans le DOM.",
+        "sources": [
+          "llm"
+        ],
+        "confidence": 0.35,
+        "occurrences": [],
+        "id": "GREEN-030bd640"
+      },
+      {
+        "axis": "green_it",
+        "rule_id": "GREEN-DOM-IN-LOOP",
+        "title": "Écriture séquentielle dans une boucle",
+        "severity": "major",
+        "location": {
+          "file": "gym/f110_gym/unittest/random_trackgen.py",
+          "line": 221,
+          "end_line": null
+        },
+        "evidence": "for row in xy_pixels:\n        waypoints_csv.write(str(0.05*row[0]) + ', ' + str(0.05*row[1]) + '\\n')",
+        "recommendation": "Écrire toutes les données en une seule opération plutôt que ligne par ligne. Par exemple : `waypoints_csv.write('\\n'.join([f\"{0.05*row[0]}, {0.05*row[1]}\" for row in xy_pixels]))`",
+        "sources": [
+          "llm"
+        ],
+        "confidence": 0.35,
+        "occurrences": [],
+        "id": "GREEN-17b7d0f3"
+      },
+      {
+        "axis": "green_it",
+        "rule_id": "GREEN-DOM-IN-LOOP",
+        "title": "Mise à jour du DOM élément par élément dans une boucle",
+        "severity": "major",
+        "location": {
+          "file": "maps/examples/waypoint_follow.py",
+          "line": 177,
+          "end_line": null
+        },
+        "evidence": "b = e.batch.add(1, GL_POINTS, None, ('v3f/stream', [scaled_points[i, 0], scaled_points[i, 1], 0.]), ('c3B/stream', [183, 193, 222]))",
+        "recommendation": "Préparer toutes les données nécessaires en dehors de la boucle puis effectuer une seule mise à jour groupée du DOM plutôt que des mises à jour individuelles dans la boucle.",
+        "sources": [
+          "llm"
+        ],
+        "confidence": 0.35,
+        "occurrences": [],
+        "id": "GREEN-7a6e5bc9"
+      },
+      {
+        "axis": "green_it",
+        "rule_id": "GREEN-NO-CACHE",
+        "title": "Calcul répété de la moyenne des Q-values sans mise en cache",
+        "severity": "minor",
+        "location": {
+          "file": "Houssem_Lauda-Ferrari/src/learner.py",
+          "line": 207,
+          "end_line": null
+        },
+        "evidence": "torch.min(current_first, current_second).detach().mean().cpu()",
+        "recommendation": "Stocker les valeurs de current_first et current_second dans des variables et calculer leur moyenne une seule fois.",
+        "sources": [
+          "llm"
+        ],
+        "confidence": 0.35,
+        "occurrences": [],
+        "id": "GREEN-4167b505"
+      },
+      {
+        "axis": "green_it",
+        "rule_id": "GREEN-NO-CACHE",
+        "title": "Génération de données inutiles",
+        "severity": "minor",
+        "location": {
+          "file": "agent_loader.py",
+          "line": 18,
+          "end_line": null
+        },
+        "evidence": "lidar: np.full((100,), 5.0, dtype=np.float32),",
+        "recommendation": "Utiliser des variables globales ou un cache pour les observations et infos dummy si elles sont réutilisées souvent.",
+        "sources": [
+          "llm"
+        ],
+        "confidence": 0.35,
+        "occurrences": [],
+        "id": "GREEN-9cefc553"
+      },
+      {
+        "axis": "green_it",
+        "rule_id": "GREEN-NO-CACHE",
+        "title": "Génération de données inutiles",
+        "severity": "minor",
+        "location": {
+          "file": "agent_loader.py",
+          "line": 40,
+          "end_line": null
+        },
+        "evidence": "friction_current: 1.0,",
+        "recommendation": "Utiliser des variables globales ou un cache pour les observations et infos dummy si elles sont réutilisées souvent.",
+        "sources": [
+          "llm"
+        ],
+        "confidence": 0.35,
+        "occurrences": [],
+        "id": "GREEN-762c3e10"
+      },
+      {
+        "axis": "green_it",
+        "rule_id": "GREEN-COSTLY-LOOP",
+        "title": "Boucles imbriquées sur la même collection (range)",
+        "severity": "minor",
+        "location": {
+          "file": "gym/f110_gym/envs/laser_models.py",
+          "line": 341,
+          "end_line": null
+        },
+        "evidence": "for j in range(4):",
+        "recommendation": "Charger les données en une requête (jointure, IN (...), chargement groupé) et éviter les boucles imbriquées sur une même collection (index, dictionnaire).",
+        "sources": [
+          "static"
+        ],
+        "confidence": 0.4,
+        "occurrences": [],
+        "id": "GREEN-7ce4a8bf"
+      },
+      {
+        "axis": "green_it",
+        "rule_id": "GREEN-NO-CACHE",
+        "title": "Calcul de statistiques répété",
+        "severity": "minor",
+        "location": {
+          "file": "viz_replay.py",
+          "line": 318,
+          "end_line": null
+        },
+        "evidence": "lines += [f\"calc time: {cur_ms:4.2f} ms ({mean_ms:.2f}±{std_ms:.2f}ms)\", \"",
+        "recommendation": "Pré-calculer les statistiques (moyenne, écart-type) pour chaque équipe et les stocker dans une structure de données optimisée.",
+        "sources": [
+          "llm"
+        ],
+        "confidence": 0.35,
+        "occurrences": [],
+        "id": "GREEN-a6d89712"
+      }
+    ],
+    "counts": {
+      "accessibility": {
+        "critical": 5,
+        "major": 3,
+        "minor": 13
+      },
+      "security": {
+        "critical": 1,
+        "major": 16,
+        "minor": 4
+      },
+      "green_it": {
+        "critical": 3,
+        "major": 18,
+        "minor": 19
+      }
+    }
+  }
+}

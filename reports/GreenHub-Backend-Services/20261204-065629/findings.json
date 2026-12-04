@@ -1,0 +1,589 @@
+{
+  "meta": {
+    "repo_name": "GreenHub-Backend-Services",
+    "repo_path": "/data/uploads/664d1d8425de4ec5ad66a32d82833c83/src/GreenHub-Backend-Services",
+    "repo_commit": null,
+    "started_at": "2026-12-04T06:56:29.592850",
+    "finished_at": "2026-12-04T07:03:25.406843",
+    "providers_used": [
+      "mammouth",
+      "proxy"
+    ],
+    "model": "mistral-small",
+    "llm_calls": 175,
+    "llm_failures": 6,
+    "partial": false,
+    "partial_reason": ""
+  },
+  "coverage": {
+    "files_total": 62,
+    "files_static_scanned": 62,
+    "chunks_analyzed_by_axis": {
+      "security": 104,
+      "green_it": 66
+    },
+    "chunks_skipped_by_axis": {},
+    "skipped_items": [],
+    "skipped_dirs": [],
+    "external_tools": [],
+    "errors": [
+      "provider gemini indisponible : requête refusée (HTTP 400) : [{   \"error\": {     \"code\": 400,     \"message\": \"* GenerateContentRequest.model: unexpected model name format\\n\",     \"status\": \"INVALID_ARGUMENT\"   } } ]",
+      "provider ollama indisponible : connexion impossible (ConnectError)"
+    ],
+    "llm_enabled": true
+  },
+  "findings": {
+    "reported": [
+      {
+        "axis": "security",
+        "rule_id": "SEC-SECRET",
+        "title": "Secret en clair : valeur de « POSTGRES_PASSWORD »",
+        "severity": "critical",
+        "location": {
+          "file": ".github/workflows/backend-tests.yml",
+          "line": 31,
+          "end_line": null
+        },
+        "evidence": "POSTGRES_PASSWORD: ****",
+        "recommendation": "Retirer le secret du dépôt, le révoquer (il reste dans l'historique git) et le charger depuis une variable d'environnement ou un coffre de secrets (OWASP A02/A07).",
+        "sources": [
+          "static"
+        ],
+        "confidence": 0.9,
+        "occurrences": [],
+        "id": "SEC-e7f72096"
+      },
+      {
+        "axis": "security",
+        "rule_id": "SEC-SECRET",
+        "title": "Secret en clair : mot de passe dans une URL de connexion",
+        "severity": "critical",
+        "location": {
+          "file": ".github/workflows/backend-tests.yml",
+          "line": 45,
+          "end_line": null
+        },
+        "evidence": "postgresql+psycopg2://****:****@localhost:5432/****_test",
+        "recommendation": "Retirer le secret du dépôt, le révoquer (il reste dans l'historique git) et le charger depuis une variable d'environnement ou un coffre de secrets (OWASP A02/A07).",
+        "sources": [
+          "static"
+        ],
+        "confidence": 0.9,
+        "occurrences": [],
+        "id": "SEC-7bfbe1de"
+      },
+      {
+        "axis": "security",
+        "rule_id": "SEC-SECRET",
+        "title": "Secret en clair : valeur de « POSTGRES_PASSWORD »",
+        "severity": "critical",
+        "location": {
+          "file": ".github/workflows/ci-cd.yml",
+          "line": 35,
+          "end_line": null
+        },
+        "evidence": "POSTGRES_PASSWORD: ****",
+        "recommendation": "Retirer le secret du dépôt, le révoquer (il reste dans l'historique git) et le charger depuis une variable d'environnement ou un coffre de secrets (OWASP A02/A07).",
+        "sources": [
+          "static"
+        ],
+        "confidence": 0.9,
+        "occurrences": [],
+        "id": "SEC-263c7359"
+      },
+      {
+        "axis": "security",
+        "rule_id": "SEC-SECRET",
+        "title": "Secret en clair : mot de passe dans une URL de connexion",
+        "severity": "critical",
+        "location": {
+          "file": ".github/workflows/ci-cd.yml",
+          "line": 47,
+          "end_line": null
+        },
+        "evidence": "postgresql+psycopg2://****:****@localhost:5432/****_test",
+        "recommendation": "Retirer le secret du dépôt, le révoquer (il reste dans l'historique git) et le charger depuis une variable d'environnement ou un coffre de secrets (OWASP A02/A07).",
+        "sources": [
+          "static"
+        ],
+        "confidence": 0.9,
+        "occurrences": [],
+        "id": "SEC-b64e66bd"
+      },
+      {
+        "axis": "security",
+        "rule_id": "SEC-SECRET",
+        "title": "Secret en clair : mot de passe dans une URL de connexion",
+        "severity": "critical",
+        "location": {
+          "file": "backend/alembic.ini",
+          "line": 4,
+          "end_line": null
+        },
+        "evidence": "sqlalchemy.url = driver://user:****@localhost/dbname",
+        "recommendation": "Ne pas stocker les identifiants de base de données en clair dans les fichiers de configuration. Utiliser des variables d'environnement ou un gestionnaire de secrets pour injecter les valeurs au runtime.",
+        "sources": [
+          "static",
+          "llm"
+        ],
+        "confidence": 0.98,
+        "occurrences": [],
+        "id": "SEC-1ebf3c39"
+      },
+      {
+        "axis": "security",
+        "rule_id": "SEC-CMD-INJECTION",
+        "title": "Injection de commande via arguments non validés",
+        "severity": "critical",
+        "location": {
+          "file": "backend/run-migrations.sh",
+          "line": 4,
+          "end_line": null
+        },
+        "evidence": "exec \"$@\"",
+        "recommendation": "Remplacer l'utilisation de exec \"$@\" par une validation stricte des arguments ou une liste blanche de commandes autorisées. Éviter d'exécuter des arguments utilisateur directement dans une commande shell.",
+        "sources": [
+          "llm"
+        ],
+        "confidence": 0.6,
+        "occurrences": [],
+        "id": "SEC-c31a07a9"
+      },
+      {
+        "axis": "security",
+        "rule_id": "SEC-SECRET",
+        "title": "Secret en clair : valeur affectée à « password_hash »",
+        "severity": "critical",
+        "location": {
+          "file": "backend/tests/integration/test_user_repository.py",
+          "line": 25,
+          "end_line": null
+        },
+        "evidence": "\"password_hash\": \"pbkd****\",",
+        "recommendation": "Retirer le secret du dépôt, le révoquer (il reste dans l'historique git) et le charger depuis une variable d'environnement ou un coffre de secrets (OWASP A02/A07).",
+        "sources": [
+          "static"
+        ],
+        "confidence": 0.7999999999999999,
+        "occurrences": [],
+        "id": "SEC-d04b1f58"
+      },
+      {
+        "axis": "security",
+        "rule_id": "SEC-SECRET",
+        "title": "Secret en clair : valeur affectée à « password_hash »",
+        "severity": "critical",
+        "location": {
+          "file": "backend/tests/unit/test_auth_profile_router.py",
+          "line": 39,
+          "end_line": null
+        },
+        "evidence": "password_hash=\"pbkd****\",",
+        "recommendation": "Retirer le secret du dépôt, le révoquer (il reste dans l'historique git) et le charger depuis une variable d'environnement ou un coffre de secrets (OWASP A02/A07).",
+        "sources": [
+          "static"
+        ],
+        "confidence": 0.7999999999999999,
+        "occurrences": [],
+        "id": "SEC-b18b5aa3"
+      },
+      {
+        "axis": "security",
+        "rule_id": "SEC-SECRET",
+        "title": "Secret en clair : valeur affectée à « new_password »",
+        "severity": "critical",
+        "location": {
+          "file": "backend/tests/unit/test_auth_profile_router.py",
+          "line": 184,
+          "end_line": null
+        },
+        "evidence": "json={\"new_password\": \"Nouv****\"},",
+        "recommendation": "Retirer le secret du dépôt, le révoquer (il reste dans l'historique git) et le charger depuis une variable d'environnement ou un coffre de secrets (OWASP A02/A07).",
+        "sources": [
+          "static"
+        ],
+        "confidence": 0.7999999999999999,
+        "occurrences": [],
+        "id": "SEC-fabd7faa"
+      },
+      {
+        "axis": "security",
+        "rule_id": "SEC-SECRET",
+        "title": "Secret en clair : valeur affectée à « password_hash »",
+        "severity": "critical",
+        "location": {
+          "file": "backend/tests/unit/test_auth_router.py",
+          "line": 46,
+          "end_line": null
+        },
+        "evidence": "password_hash=\"pbkd****\",",
+        "recommendation": "Retirer le secret du dépôt, le révoquer (il reste dans l'historique git) et le charger depuis une variable d'environnement ou un coffre de secrets (OWASP A02/A07).",
+        "sources": [
+          "static"
+        ],
+        "confidence": 0.7999999999999999,
+        "occurrences": [],
+        "id": "SEC-aa7f09c3"
+      },
+      {
+        "axis": "security",
+        "rule_id": "SEC-SECRET",
+        "title": "Secret en clair : valeur affectée à « refresh_token »",
+        "severity": "critical",
+        "location": {
+          "file": "backend/tests/unit/test_auth_schema.py",
+          "line": 69,
+          "end_line": null
+        },
+        "evidence": "RefreshSessionRequest(****_token=\"****\")",
+        "recommendation": "Retirer le secret du dépôt, le révoquer (il reste dans l'historique git) et le charger depuis une variable d'environnement ou un coffre de secrets (OWASP A02/A07).",
+        "sources": [
+          "static"
+        ],
+        "confidence": 0.6,
+        "occurrences": [],
+        "id": "SEC-b3ed99a9"
+      },
+      {
+        "axis": "security",
+        "rule_id": "SEC-SECRET",
+        "title": "Secret en clair : valeur affectée à « password_hash »",
+        "severity": "critical",
+        "location": {
+          "file": "backend/tests/unit/test_auth_service.py",
+          "line": 200,
+          "end_line": null
+        },
+        "evidence": "password_****=\"****\",",
+        "recommendation": "Retirer le secret du dépôt, le révoquer (il reste dans l'historique git) et le charger depuis une variable d'environnement ou un coffre de secrets (OWASP A02/A07).",
+        "sources": [
+          "static"
+        ],
+        "confidence": 0.6,
+        "occurrences": [],
+        "id": "SEC-9fb6e5b1"
+      },
+      {
+        "axis": "security",
+        "rule_id": "SEC-SECRET",
+        "title": "Secret en clair : valeur affectée à « new_password »",
+        "severity": "critical",
+        "location": {
+          "file": "backend/tests/unit/test_auth_service.py",
+          "line": 238,
+          "end_line": null
+        },
+        "evidence": "PasswordChange(new_password=\"Nouv****\"),",
+        "recommendation": "Retirer le secret du dépôt, le révoquer (il reste dans l'historique git) et le charger depuis une variable d'environnement ou un coffre de secrets (OWASP A02/A07).",
+        "sources": [
+          "static"
+        ],
+        "confidence": 0.7999999999999999,
+        "occurrences": [],
+        "id": "SEC-23293956"
+      },
+      {
+        "axis": "security",
+        "rule_id": "SEC-SECRET",
+        "title": "Secret en clair : valeur affectée à « access_token » (8 occurrences)",
+        "severity": "critical",
+        "location": {
+          "file": "backend/tests/unit/test_auth_session_router.py",
+          "line": 39,
+          "end_line": null
+        },
+        "evidence": "****s_token=\"****\", refresh_token=\"rafr****\", expires_in=900",
+        "recommendation": "Retirer le secret du dépôt, le révoquer (il reste dans l'historique git) et le charger depuis une variable d'environnement ou un coffre de secrets (OWASP A02/A07).",
+        "sources": [
+          "static"
+        ],
+        "confidence": 0.7999999999999999,
+        "occurrences": [
+          {
+            "file": "backend/tests/unit/test_auth_session_router.py",
+            "line": 99,
+            "end_line": null
+          },
+          {
+            "file": "backend/tests/unit/test_auth_session_router.py",
+            "line": 117,
+            "end_line": null
+          },
+          {
+            "file": "backend/tests/unit/test_auth_session_router.py",
+            "line": 118,
+            "end_line": null
+          },
+          {
+            "file": "backend/tests/unit/test_auth_session_router.py",
+            "line": 215,
+            "end_line": null
+          },
+          {
+            "file": "backend/tests/unit/test_auth_session_router.py",
+            "line": 237,
+            "end_line": null
+          },
+          {
+            "file": "backend/tests/unit/test_auth_session_router.py",
+            "line": 252,
+            "end_line": null
+          },
+          {
+            "file": "backend/tests/unit/test_auth_session_router.py",
+            "line": 269,
+            "end_line": null
+          }
+        ],
+        "id": "SEC-8dbb2a7b"
+      },
+      {
+        "axis": "security",
+        "rule_id": "SEC-SECRET",
+        "title": "Secret en clair : valeur affectée à « password_hash »",
+        "severity": "critical",
+        "location": {
+          "file": "backend/tests/unit/test_base_repository.py",
+          "line": 53,
+          "end_line": null
+        },
+        "evidence": "password_hash=\"pbkd****\",",
+        "recommendation": "Retirer le secret du dépôt, le révoquer (il reste dans l'historique git) et le charger depuis une variable d'environnement ou un coffre de secrets (OWASP A02/A07).",
+        "sources": [
+          "static"
+        ],
+        "confidence": 0.7999999999999999,
+        "occurrences": [],
+        "id": "SEC-edb21b74"
+      },
+      {
+        "axis": "security",
+        "rule_id": "SEC-SECRET",
+        "title": "Secret en clair : valeur affectée à « password_hash »",
+        "severity": "critical",
+        "location": {
+          "file": "backend/tests/unit/test_user_schema.py",
+          "line": 170,
+          "end_line": null
+        },
+        "evidence": "password_hash = \"pbkd****\"",
+        "recommendation": "Retirer le secret du dépôt, le révoquer (il reste dans l'historique git) et le charger depuis une variable d'environnement ou un coffre de secrets (OWASP A02/A07).",
+        "sources": [
+          "static"
+        ],
+        "confidence": 0.7999999999999999,
+        "occurrences": [],
+        "id": "SEC-5c2ab5c4"
+      },
+      {
+        "axis": "green_it",
+        "rule_id": "GREEN-HEAVY-DEP",
+        "title": "Importation d'une bibliothèque lourde pour quelques fonctions",
+        "severity": "major",
+        "location": {
+          "file": "backend/utils/security.py",
+          "line": 7,
+          "end_line": null
+        },
+        "evidence": "import jwt",
+        "recommendation": "Utiliser une alternative légère comme python-jose ou implémenter manuellement les fonctions JWT nécessaires",
+        "sources": [
+          "llm"
+        ],
+        "confidence": 0.6,
+        "occurrences": [],
+        "id": "GREEN-25379156"
+      },
+      {
+        "axis": "security",
+        "rule_id": "SEC-PERMISSIVE-CONFIG",
+        "title": "Mode de débogage activé dans uvicorn",
+        "severity": "major",
+        "location": {
+          "file": "backend/Dockerfile.dev",
+          "line": 20,
+          "end_line": null
+        },
+        "evidence": "CMD [\"uvicorn\", \"main:app\", \"--host\", \"0.0.0.0\", \"--port\", \"8000\", \"--reload\"]",
+        "recommendation": "Supprimer le flag --reload en production et utiliser un serveur WSGI dédié pour le développement.",
+        "sources": [
+          "llm"
+        ],
+        "confidence": 0.6,
+        "occurrences": [],
+        "id": "SEC-800cc4f6"
+      },
+      {
+        "axis": "security",
+        "rule_id": "SEC-SQL-INJECTION",
+        "title": "Injection SQL dans la création de base de données",
+        "severity": "major",
+        "location": {
+          "file": "backend/tests/integration/conftest.py",
+          "line": 124,
+          "end_line": null
+        },
+        "evidence": "text(f'CREATE DATABASE \"{url.database}\"')",
+        "recommendation": "Utiliser une requête paramétrée ou valider/sanitizer le nom de la base de données avant de l'insérer dans la requête SQL. Éviter l'interpolation de chaînes dans les requêtes SQL.",
+        "sources": [
+          "llm"
+        ],
+        "confidence": 0.6,
+        "occurrences": [],
+        "id": "SEC-25254d55"
+      },
+      {
+        "axis": "green_it",
+        "rule_id": "GREEN-NO-CACHE",
+        "title": "Données fréquemment requêtées sans mise en cache",
+        "severity": "minor",
+        "location": {
+          "file": "backend/repositories/base.py",
+          "line": 19,
+          "end_line": null
+        },
+        "evidence": "return self.db.query(self.model).all()",
+        "recommendation": "Ajouter un mécanisme de cache (ex: Redis) pour éviter de requêter la base de données à chaque appel de get_all().",
+        "sources": [
+          "llm"
+        ],
+        "confidence": 0.6,
+        "occurrences": [],
+        "id": "GREEN-3bcbd818"
+      },
+      {
+        "axis": "green_it",
+        "rule_id": "GREEN-NO-CACHE",
+        "title": "Données récupérées plusieurs fois sans mise en cache",
+        "severity": "minor",
+        "location": {
+          "file": "backend/tests/integration/test_auth_register.py",
+          "line": 113,
+          "end_line": null
+        },
+        "evidence": "assert len(UserRepository(db_session).get_all()) == 2",
+        "recommendation": "Stocker le résultat de UserRepository(db_session).get_all() dans une variable avant les assertions pour éviter de requêter plusieurs fois la base de données.",
+        "sources": [
+          "llm"
+        ],
+        "confidence": 0.6,
+        "occurrences": [],
+        "id": "GREEN-a1e0889b"
+      },
+      {
+        "axis": "green_it",
+        "rule_id": "GREEN-NO-CACHE",
+        "title": "Données récupérées plusieurs fois sans mise en cache",
+        "severity": "minor",
+        "location": {
+          "file": "backend/tests/integration/test_auth_register.py",
+          "line": 133,
+          "end_line": null
+        },
+        "evidence": "assert len(UserRepository(db_session).get_all()) == 1",
+        "recommendation": "Stocker le résultat de UserRepository(db_session).get_all() dans une variable avant les assertions pour éviter de requêter plusieurs fois la base de données.",
+        "sources": [
+          "llm"
+        ],
+        "confidence": 0.6,
+        "occurrences": [],
+        "id": "GREEN-8153a56d"
+      },
+      {
+        "axis": "green_it",
+        "rule_id": "GREEN-NO-CACHE",
+        "title": "Données récupérées plusieurs fois sans mise en cache",
+        "severity": "minor",
+        "location": {
+          "file": "backend/tests/integration/test_auth_register.py",
+          "line": 146,
+          "end_line": null
+        },
+        "evidence": "assert UserRepository(db_session).get_all() == []",
+        "recommendation": "Stocker le résultat de UserRepository(db_session).get_all() dans une variable avant les assertions pour éviter de requêter plusieurs fois la base de données.",
+        "sources": [
+          "llm"
+        ],
+        "confidence": 0.6,
+        "occurrences": [],
+        "id": "GREEN-8704a209"
+      }
+    ],
+    "low_confidence": [
+      {
+        "axis": "security",
+        "rule_id": "SEC-AUTH",
+        "title": "Authentification insuffisante pour le déploiement",
+        "severity": "critical",
+        "location": {
+          "file": ".github/workflows/ci-cd.yml",
+          "line": 129,
+          "end_line": null
+        },
+        "evidence": "curl --fail --show-error --silent \\n\\t\\t--request POST \\n\\t\\t--header \"X-Deploy-Token: ${VPS_DEPLOY_KEY}\" \\n\\t\\t--header \"Content-Type: application/json\" \\n\\t\\t--data \"{\\\"version\\\":\\\"latest\\\"}\" \\n\\t\\t…",
+        "recommendation": "Vérifiez que l'API de déploiement exige une authentification et configurez correctement les en-têtes d'authentification (ex: Bearer token) au lieu de se fier uniquement à un token dans l'en-tête X-Deploy-Token.",
+        "sources": [
+          "llm"
+        ],
+        "confidence": 0.35,
+        "occurrences": [],
+        "id": "SEC-8dac6917"
+      },
+      {
+        "axis": "security",
+        "rule_id": "SEC-SECRET",
+        "title": "Clé secrète codée en dur dans les tests",
+        "severity": "critical",
+        "location": {
+          "file": "backend/tests/conftest.py",
+          "line": 22,
+          "end_line": null
+        },
+        "evidence": "monkeypatch.setattr(\n        settings, \"JWT_SECRET_KEY\", \"cle-de-test-uniquement-\" + \"x\" * 48\n    )",
+        "recommendation": "Utiliser des variables d'environnement ou des secrets managés pour les clés de test, même dans les tests unitaires.",
+        "sources": [
+          "llm"
+        ],
+        "confidence": 0.35,
+        "occurrences": [],
+        "id": "SEC-d222cf5e"
+      },
+      {
+        "axis": "green_it",
+        "rule_id": "GREEN-NO-CACHE",
+        "title": "Mise en cache inappropriée des paramètres",
+        "severity": "minor",
+        "location": {
+          "file": "backend/config/settings.py",
+          "line": 33,
+          "end_line": null
+        },
+        "evidence": "@lru_cache\ndef get_settings() -> Settings:\n    return Settings()",
+        "recommendation": "Supprimez le décorateur @lru_cache car les paramètres de configuration ne changent pas et doivent être recalculés à chaque démarrage pour garantir la cohérence avec l'environnement réel.",
+        "sources": [
+          "llm"
+        ],
+        "confidence": 0.35,
+        "occurrences": [],
+        "id": "GREEN-deba710f"
+      }
+    ],
+    "counts": {
+      "accessibility": {
+        "critical": 0,
+        "major": 0,
+        "minor": 0
+      },
+      "security": {
+        "critical": 16,
+        "major": 2,
+        "minor": 0
+      },
+      "green_it": {
+        "critical": 0,
+        "major": 1,
+        "minor": 4
+      }
+    }
+  }
+}

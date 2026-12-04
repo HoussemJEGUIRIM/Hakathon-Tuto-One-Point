@@ -1,0 +1,411 @@
+{
+  "meta": {
+    "repo_name": "GreenHub-Frontend-Mobile-App",
+    "repo_path": "C:\\Users\\jegui\\Documents\\Epitech\\Hakathon-Tuto-One-Point\\dossier_a_auditer\\GreenHub-Frontend-Mobile-App",
+    "repo_commit": "5a9ae42ec7fb25946da2d75fa890a6b93389baa7",
+    "started_at": "2026-12-03T14:10:10.185702",
+    "finished_at": "2026-12-03T14:11:56.917816",
+    "providers_used": [
+      "gemini",
+      "mammouth",
+      "proxy"
+    ],
+    "model": "gemini-3.6-flash",
+    "llm_calls": 63,
+    "llm_failures": 0,
+    "partial": false,
+    "partial_reason": ""
+  },
+  "coverage": {
+    "files_total": 238,
+    "files_static_scanned": 238,
+    "chunks_analyzed_by_axis": {
+      "security": 39,
+      "green_it": 23,
+      "accessibility": 1
+    },
+    "chunks_skipped_by_axis": {},
+    "skipped_items": [],
+    "skipped_dirs": [],
+    "external_tools": [],
+    "errors": [
+      "provider gemini indisponible : trop de requêtes (HTTP 429)",
+      "provider ollama indisponible : connexion impossible (ConnectError)"
+    ],
+    "llm_enabled": true
+  },
+  "findings": {
+    "reported": [
+      {
+        "axis": "security",
+        "rule_id": "SEC-SECRET",
+        "title": "Secret en clair : valeur affectée à « forgotPassword »",
+        "severity": "critical",
+        "location": {
+          "file": "lib/app/router.dart",
+          "line": 23,
+          "end_line": null
+        },
+        "evidence": "static const String forgotPassword = '/for****';",
+        "recommendation": "Retirer le secret du dépôt, le révoquer (il reste dans l'historique git) et le charger depuis une variable d'environnement ou un coffre de secrets (OWASP A02/A07).",
+        "sources": [
+          "static"
+        ],
+        "confidence": 0.7999999999999999,
+        "occurrences": [],
+        "id": "SEC-c87240ad"
+      },
+      {
+        "axis": "security",
+        "rule_id": "SEC-SECRET",
+        "title": "Secret en clair : valeur affectée à « passwordEdit »",
+        "severity": "critical",
+        "location": {
+          "file": "lib/app/router.dart",
+          "line": 34,
+          "end_line": null
+        },
+        "evidence": "static const String passwordEdit = '/set****';",
+        "recommendation": "Retirer le secret du dépôt, le révoquer (il reste dans l'historique git) et le charger depuis une variable d'environnement ou un coffre de secrets (OWASP A02/A07).",
+        "sources": [
+          "static"
+        ],
+        "confidence": 0.7999999999999999,
+        "occurrences": [],
+        "id": "SEC-8e2d431e"
+      },
+      {
+        "axis": "security",
+        "rule_id": "SEC-SECRET",
+        "title": "Secret en clair : valeur affectée à « _refreshTokenKey »",
+        "severity": "critical",
+        "location": {
+          "file": "lib/features/auth/data/token_storage.dart",
+          "line": 19,
+          "end_line": null
+        },
+        "evidence": "static const String _refreshTokenKey = 'auth****';",
+        "recommendation": "Retirer le secret du dépôt, le révoquer (il reste dans l'historique git) et le charger depuis une variable d'environnement ou un coffre de secrets (OWASP A02/A07).",
+        "sources": [
+          "static"
+        ],
+        "confidence": 0.7999999999999999,
+        "occurrences": [],
+        "id": "SEC-1c494e5f"
+      },
+      {
+        "axis": "security",
+        "rule_id": "SEC-SECRET",
+        "title": "Secret en clair : valeur affectée à « password » (7 occurrences)",
+        "severity": "critical",
+        "location": {
+          "file": "test/features/auth/auth_api_service_test.dart",
+          "line": 20,
+          "end_line": null
+        },
+        "evidence": "password: 'Abcd****',",
+        "recommendation": "Retirer le secret du dépôt, le révoquer (il reste dans l'historique git) et le charger depuis une variable d'environnement ou un coffre de secrets (OWASP A02/A07).",
+        "sources": [
+          "static"
+        ],
+        "confidence": 0.7999999999999999,
+        "occurrences": [
+          {
+            "file": "test/features/auth/auth_api_service_test.dart",
+            "line": 24,
+            "end_line": null
+          },
+          {
+            "file": "test/features/auth/auth_api_service_test.dart",
+            "line": 27,
+            "end_line": null
+          },
+          {
+            "file": "test/features/auth/auth_api_service_test.dart",
+            "line": 28,
+            "end_line": null
+          },
+          {
+            "file": "test/features/auth/auth_api_service_test.dart",
+            "line": 133,
+            "end_line": null
+          },
+          {
+            "file": "test/features/auth/auth_api_service_test.dart",
+            "line": 202,
+            "end_line": null
+          },
+          {
+            "file": "test/features/auth/auth_api_service_test.dart",
+            "line": 235,
+            "end_line": null
+          }
+        ],
+        "id": "SEC-330e23ba"
+      },
+      {
+        "axis": "security",
+        "rule_id": "SEC-SECRET",
+        "title": "Secret en clair : valeur affectée à « password » (4 occurrences)",
+        "severity": "critical",
+        "location": {
+          "file": "test/features/auth/auth_session_test.dart",
+          "line": 49,
+          "end_line": null
+        },
+        "evidence": "await session.login(email: 'ada@example.com', password: 'MotD****');",
+        "recommendation": "Retirer le secret du dépôt, le révoquer (il reste dans l'historique git) et le charger depuis une variable d'environnement ou un coffre de secrets (OWASP A02/A07).",
+        "sources": [
+          "static"
+        ],
+        "confidence": 0.7999999999999999,
+        "occurrences": [
+          {
+            "file": "test/features/auth/auth_session_test.dart",
+            "line": 54,
+            "end_line": null
+          },
+          {
+            "file": "test/features/auth/auth_session_test.dart",
+            "line": 99,
+            "end_line": null
+          },
+          {
+            "file": "test/features/auth/auth_session_test.dart",
+            "line": 117,
+            "end_line": null
+          }
+        ],
+        "id": "SEC-7be031d9"
+      },
+      {
+        "axis": "security",
+        "rule_id": "SEC-SECRET",
+        "title": "Secret en clair : valeur affectée à « password »",
+        "severity": "critical",
+        "location": {
+          "file": "test/features/auth/password_composition_widget_test.dart",
+          "line": 23,
+          "end_line": null
+        },
+        "evidence": "password: 'ABCD****',",
+        "recommendation": "Retirer le secret du dépôt, le révoquer (il reste dans l'historique git) et le charger depuis une variable d'environnement ou un coffre de secrets (OWASP A02/A07).",
+        "sources": [
+          "static"
+        ],
+        "confidence": 0.7999999999999999,
+        "occurrences": [],
+        "id": "SEC-e4ece584"
+      },
+      {
+        "axis": "security",
+        "rule_id": "SEC-SECRET",
+        "title": "Secret en clair : valeur affectée à « password »",
+        "severity": "critical",
+        "location": {
+          "file": "test/features/home/home_screen_test.dart",
+          "line": 88,
+          "end_line": null
+        },
+        "evidence": "await session.login(email: 'ada@example.com', password: 'MotD****');",
+        "recommendation": "Retirer le secret du dépôt, le révoquer (il reste dans l'historique git) et le charger depuis une variable d'environnement ou un coffre de secrets (OWASP A02/A07).",
+        "sources": [
+          "static"
+        ],
+        "confidence": 0.7999999999999999,
+        "occurrences": [],
+        "id": "SEC-28676f7e"
+      },
+      {
+        "axis": "security",
+        "rule_id": "SEC-SECRET",
+        "title": "Secret en clair : valeur affectée à « password »",
+        "severity": "critical",
+        "location": {
+          "file": "test/features/settings/settings_screen_test.dart",
+          "line": 35,
+          "end_line": null
+        },
+        "evidence": "await session.login(email: 'ada@example.com', password: 'MotD****');",
+        "recommendation": "Retirer le secret du dépôt, le révoquer (il reste dans l'historique git) et le charger depuis une variable d'environnement ou un coffre de secrets (OWASP A02/A07).",
+        "sources": [
+          "static"
+        ],
+        "confidence": 0.7999999999999999,
+        "occurrences": [],
+        "id": "SEC-6a7d2a1d"
+      },
+      {
+        "axis": "security",
+        "rule_id": "SEC-SECRET",
+        "title": "Secret en clair : valeur affectée à « password »",
+        "severity": "critical",
+        "location": {
+          "file": "test/features/settings/settings_screen_test.dart",
+          "line": 266,
+          "end_line": null
+        },
+        "evidence": "const String password = 'Nouv****';",
+        "recommendation": "Retirer le secret du dépôt, le révoquer (il reste dans l'historique git) et le charger depuis une variable d'environnement ou un coffre de secrets (OWASP A02/A07).",
+        "sources": [
+          "static"
+        ],
+        "confidence": 0.7999999999999999,
+        "occurrences": [],
+        "id": "SEC-d74d4b2e"
+      },
+      {
+        "axis": "security",
+        "rule_id": "SEC-SECRET",
+        "title": "Secret en clair : valeur affectée à « password »",
+        "severity": "critical",
+        "location": {
+          "file": "test/features/settings/settings_screen_test.dart",
+          "line": 316,
+          "end_line": null
+        },
+        "evidence": "await session.login(email: 'ada@example.com', password: 'MotD****');",
+        "recommendation": "Retirer le secret du dépôt, le révoquer (il reste dans l'historique git) et le charger depuis une variable d'environnement ou un coffre de secrets (OWASP A02/A07).",
+        "sources": [
+          "static"
+        ],
+        "confidence": 0.7999999999999999,
+        "occurrences": [],
+        "id": "SEC-8a6f3cca"
+      },
+      {
+        "axis": "security",
+        "rule_id": "SEC-SECRET",
+        "title": "Secret en clair : valeur affectée à « accessToken »",
+        "severity": "critical",
+        "location": {
+          "file": "test/support/fake_auth.dart",
+          "line": 14,
+          "end_line": null
+        },
+        "evidence": "accessToken: 'acce****',",
+        "recommendation": "Retirer le secret du dépôt, le révoquer (il reste dans l'historique git) et le charger depuis une variable d'environnement ou un coffre de secrets (OWASP A02/A07).",
+        "sources": [
+          "static"
+        ],
+        "confidence": 0.7999999999999999,
+        "occurrences": [],
+        "id": "SEC-7e43c1c8"
+      },
+      {
+        "axis": "security",
+        "rule_id": "SEC-SECRET",
+        "title": "Secret en clair : valeur affectée à « refreshToken »",
+        "severity": "critical",
+        "location": {
+          "file": "test/support/fake_auth.dart",
+          "line": 15,
+          "end_line": null
+        },
+        "evidence": "refreshToken: 'refr****',",
+        "recommendation": "Retirer le secret du dépôt, le révoquer (il reste dans l'historique git) et le charger depuis une variable d'environnement ou un coffre de secrets (OWASP A02/A07).",
+        "sources": [
+          "static"
+        ],
+        "confidence": 0.7999999999999999,
+        "occurrences": [],
+        "id": "SEC-5c27790e"
+      },
+      {
+        "axis": "accessibility",
+        "rule_id": "A11Y-LANG",
+        "title": "Langue de la page non déclarée",
+        "severity": "major",
+        "location": {
+          "file": "web/index.html",
+          "line": 2,
+          "end_line": null
+        },
+        "evidence": "<html>",
+        "recommendation": "Ajoutez l'attribut lang à la balise html, par exemple : <html lang=\"fr\">",
+        "sources": [
+          "llm",
+          "static"
+        ],
+        "confidence": 0.98,
+        "occurrences": [],
+        "id": "A11Y-c5d81faf"
+      },
+      {
+        "axis": "security",
+        "rule_id": "SEC-PERMISSIVE-CONFIG",
+        "title": "Utilisation du trafic non chiffré",
+        "severity": "major",
+        "location": {
+          "file": "android/app/src/debug/AndroidManifest.xml",
+          "line": 7,
+          "end_line": null
+        },
+        "evidence": "<application android:usesCleartextTraffic=\"true\" />",
+        "recommendation": "Définir android:usesCleartextTraffic=\"false\" pour forcer le chiffrement des communications HTTP/HTTPS.",
+        "sources": [
+          "llm"
+        ],
+        "confidence": 0.6,
+        "occurrences": [],
+        "id": "SEC-81df5706"
+      },
+      {
+        "axis": "accessibility",
+        "rule_id": "A11Y-HEADINGS",
+        "title": "Page sans titre h1",
+        "severity": "minor",
+        "location": {
+          "file": "web/index.html",
+          "line": null,
+          "end_line": null
+        },
+        "evidence": "",
+        "recommendation": "Structurer les titres sans sauter de niveau (h1 puis h2 puis h3) avec un seul h1 par page (RGAA 9.1).",
+        "sources": [
+          "static"
+        ],
+        "confidence": 0.8,
+        "occurrences": [],
+        "id": "A11Y-46985663"
+      },
+      {
+        "axis": "green_it",
+        "rule_id": "GREEN-IMG-FORMAT",
+        "title": "Image dans un format peu efficace (PNG)",
+        "severity": "minor",
+        "location": {
+          "file": "macos/Runner/Assets.xcassets/AppIcon.appiconset/app_icon_1024.png",
+          "line": null,
+          "end_line": null
+        },
+        "evidence": "macos/Runner/Assets.xcassets/AppIcon.appiconset/app_icon_1024.png : 100 Ko",
+        "recommendation": "Convertir en WebP ou AVIF, généralement 30 à 50 % plus légers.",
+        "sources": [
+          "static"
+        ],
+        "confidence": 0.7,
+        "occurrences": [],
+        "id": "GREEN-d491f899"
+      }
+    ],
+    "low_confidence": [],
+    "counts": {
+      "accessibility": {
+        "critical": 0,
+        "major": 1,
+        "minor": 1
+      },
+      "security": {
+        "critical": 12,
+        "major": 1,
+        "minor": 0
+      },
+      "green_it": {
+        "critical": 0,
+        "major": 0,
+        "minor": 1
+      }
+    }
+  }
+}

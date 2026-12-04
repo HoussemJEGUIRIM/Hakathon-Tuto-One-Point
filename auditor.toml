@@ -7,51 +7,41 @@ max_llm_calls = 400
 # deadline = "16:30"        # heure locale, optionnel
 report_every_s = 300
 
-# Ordre de bascule : gemini (0) → proxy VPS (5) → Ollama local (10).
-# Seul le meilleur niveau disponible travaille ; un provider sans clé dans .env est ignoré.
+# Deux providers de même priorité (0) travaillent EN PARALLÈLE sur la même file de morceaux :
+# mammouth et proxy VPS, un appel simultané chacun (2 au total). Le plus rapide prend
+# naturellement le plus de morceaux. Si l'un tombe (circuit ouvert), l'autre continue seul.
+# Seul le meilleur niveau de priorité disponible travaille ; un provider sans clé dans .env est ignoré.
 
-# Provider principal : Gemini via l'endpoint compatible OpenAI de Google AI Studio (clé en Bearer).
-# L'URL est publique ; seule la clé est secrète (GEMINI_API_KEY dans .env).
+# Mammouth AI, endpoint compatible OpenAI (clé sk-… en Bearer, MAMMOUTH_API_KEY), payé sur les crédits API
+# de l'abonnement. Limite : 50 requêtes/min par clé.
+# Liste des modèles : GET https://api.mammouth.ai/v1/models ; crédit restant : GET https://api.mammouth.ai/key/info
 [[providers]]
-name = "gemini"
-base_url = "https://generativelanguage.googleapis.com/v1beta/openai"
-api_key_env = "GEMINI_API_KEY"
-model = "gemini-3.6-flash"      # gemini-2.5-flash n'est plus ouvert aux nouveaux comptes
-priority = 0                    # plus petit = préféré
-max_concurrency = 2             # quota par minute de l'offre gratuite : à calibrer avec `auditor bench`
+name = "mammouth"
+base_url = "https://api.mammouth.ai/v1"
+api_key_env = "MAMMOUTH_API_KEY"
+model = "mistral-small"         # alternatives : gpt-6-luna, glm-5.3-flash
+priority = 0
+max_concurrency = 1             # 1 appel à la fois ≈ 30-40 requêtes/min, sous la limite de 50
 request_timeout_s = 120
 health_mode = "models"
 
 [providers.extra_body]
 # Réflexion au plus bas pour qu'elle ne consomme pas les max_tokens de la réponse.
-# gemini-3.6-flash accepte minimal | low | medium | high (pas "none") ; si HTTP 400, essayer "low".
+# Selon le modèle, "minimal" peut être refusé (HTTP 400) : essayer alors "low".
 reasoning_effort = "minimal"
 
-# Secours : proxy LLM sur le VPS, endpoint compatible OpenAI /v1/{path}, clé en Bearer.
+# Proxy LLM sur le VPS, endpoint compatible OpenAI /v1/{path}, clé en Bearer.
 # AUDITOR_PROXY_URL = URL de base jusqu'à /v1 inclus (le client ajoute /chat/completions et /models).
 [[providers]]
 name = "proxy"
 base_url_env = "AUDITOR_PROXY_URL"
 api_key_env = "AUDITOR_PROXY_API_KEY"
 model = "qwen3.5:4b"            # à adapter au modèle servi par le VPS
-priority = 5
+priority = 0
 max_concurrency = 1             # bench : le VPS traite une requête à la fois (4 = même débit, 8× la latence)
 request_timeout_s = 600
 health_mode = "models"          # GET /v1/models puis mini complétion en POST
 
 [providers.extra_body]
 # Coupe la réflexion de qwen3.5 : sinon elle consomme les max_tokens (réponses vides, JSON coupé).
-reasoning_effort = "none"
-
-# Dernier recours : Ollama local, utilisé seulement si le proxy est indisponible.
-[[providers]]
-name = "ollama"
-base_url = "http://127.0.0.1:11434/v1"
-model = "qwen3.5:4b"
-priority = 10
-max_concurrency = 1
-request_timeout_s = 900         # 1re réponse > 5 min possible sans GPU
-health_mode = "models"
-
-[providers.extra_body]
 reasoning_effort = "none"

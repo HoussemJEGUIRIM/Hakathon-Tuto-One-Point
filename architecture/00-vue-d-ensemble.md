@@ -84,6 +84,10 @@ auditor/
   aggregate/             # déduplication, fusion, politique de gravité (étape 05)
   report/                # rendu Markdown / JSON (étape 06)
   pipeline/              # orchestrateur, échéance, checkpoint, progression (étape 07)
+  web/                   # API FastAPI de l'interface : historique, dossiers, envois, jobs (étape 08)
+frontend/                # interface React + Vite + TypeScript (étape 08)
+Dockerfile               # image de déploiement (étape 08)
+docker-compose.yml
 tests/
   fixtures/mini_repo/    # petit dépôt piégé volontairement sur les 3 axes
 reports/                 # sorties d'audit commitées (livrable)
@@ -110,6 +114,9 @@ flowchart TD
     report --> models
     llm --> config
     pipeline --> config
+    web --> pipeline
+    web --> report
+    cli --> web
 ```
 
 Règle : `models` et `config` ne dépendent de rien. Les détecteurs ne dépendent pas de `llm`, ce qui permet de les exécuter dans des processus séparés.
@@ -157,6 +164,7 @@ Chaque étape produit une commande qu'on peut tester seule.
 | 05 | [Agrégation](05-agregation-findings.md) | Déduplication, fusion statique + LLM, gravités | tests unitaires |
 | 06 | [Rapport](06-rapport.md) | `AUDIT.md` + `findings.json`, masquage des secrets | `python -m auditor audit <repo> --no-llm` |
 | 07 | [Orchestration](07-orchestration-pipeline.md) | Pipeline async complet, échéance, reprise, CLI | `python -m auditor audit <repo> --deadline 16:30` |
+| 08 | [Interface web](08-interface-web.md) | Historique, audit d'un dossier local ou envoyé (zip, dossier) en sécurité, suivi en direct, Docker | `python -m auditor serve` / `docker compose up` |
 
 ## Conventions transverses
 

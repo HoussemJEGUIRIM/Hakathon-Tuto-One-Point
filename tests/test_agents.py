@@ -16,6 +16,7 @@ from auditor.agents import (
     extract_json,
     priority_of,
 )
+from auditor.agents.base import JSON_REMINDER
 from auditor.detectors.base import make_finding
 from auditor.explore.models import Chunk, FileKind, SourceFile
 from auditor.llm.circuit import CircuitState
@@ -202,6 +203,17 @@ async def test_analyze_retries_once_on_invalid_json():
     assert client.seen[1][-1]["content"].startswith("Your previous answer was not valid JSON")
 
 
+async def test_analyze_retry_after_empty_answer_has_no_empty_assistant_turn():
+    # Mistral rejects an assistant message without content (HTTP 400 invalid_request_assistant_message).
+    answers = iter(["", answer(rule="SEC-SQL-INJECTION", line=12, evidence="SELECT")])
+    client = FakeLLM(responder=lambda messages: next(answers))
+    result = await SecurityAgent().analyze(client, item())
+    assert result.parse_ok and result.calls == 2 and len(result.findings) == 1
+    retry = client.seen[1]
+    assert [m["role"] for m in retry] == ["system", "user"]
+    assert retry[-1]["content"].endswith(JSON_REMINDER)
+
+
 async def test_analyze_gives_up_after_second_invalid_answer():
     result = await SecurityAgent().analyze(FakeLLM(responder=lambda m: "toujours pas"), item())
     assert not result.parse_ok and result.findings == [] and result.calls == 2
@@ -319,7 +331,7 @@ async def run_workers(pool, scheduler, timeout=5, **kwargs):
 
 async def test_primary_does_the_work_while_fallback_stays_idle():
     primary = FakeLLM("proxy", responder=finding_when(r"db\.query", "SEC-SQL-INJECTION"))
-    fallback = FakeLLM("ollama")
+    fallback = FakeLLM("fallback")
     pool = fake_pool((primary, 0), (fallback, 10))
     workers, findings, done = await run_workers(pool, scheduled(6))
     assert primary.calls == 6 and fallback.calls == 0
@@ -329,17 +341,17 @@ async def test_primary_does_the_work_while_fallback_stays_idle():
 
 async def test_fallback_takes_over_when_primary_fails():
     primary = FakeLLM("proxy", responder=lambda m: LLMUnavailableError("Wi-Fi coupé", provider="proxy"))
-    fallback = FakeLLM("ollama")
+    fallback = FakeLLM("fallback")
     pool = fake_pool((primary, 0), (fallback, 10))
     workers, _, done = await run_workers(pool, scheduled(8))
     assert pool.get("proxy").breaker.state is CircuitState.OPEN
     assert len(done) == len(set(done)) == 8  # every item analysed exactly once
-    assert workers.stats.by_provider["ollama"] == 8 and workers.stats.failures >= 3
+    assert workers.stats.by_provider["fallback"] == 8 and workers.stats.failures >= 3
 
 
 async def test_auth_error_trips_the_provider_immediately():
     primary = FakeLLM("proxy", responder=lambda m: LLMAuthError("clé refusée", provider="proxy"))
-    fallback = FakeLLM("ollama")
+    fallback = FakeLLM("fallback")
     pool = fake_pool((primary, 0), (fallback, 10), max_concurrency=1)
     workers, _, done = await run_workers(pool, scheduled(3))
     assert primary.calls == 1 and len(done) == 3 and workers.stats.failures == 0

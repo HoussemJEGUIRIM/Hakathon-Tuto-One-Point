@@ -18,3 +18,11 @@ reports/**/run.log
 # Journaux détaillés (auditor --log-file)
 logs/
 .claude
+/dossier_a_auditer
+
+# Interface web : dépôts envoyés (supprimés après l'audit) et frontend construit
+.auditor-uploads/
+frontend/node_modules/
+frontend/dist/
+frontend/*.tsbuildinfo
+nginx-reload.sh

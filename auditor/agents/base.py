@@ -20,6 +20,27 @@ logger = logging.getLogger(__name__)
 JSON_REMINDER ="Your previous answer was not valid JSON. Reply with the JSON object only."
 
 
+def reminder_messages(messages: list[dict[str, str]], previous: str) -> list[dict[str, str]]:
+    """Build the follow-up conversation asking again for JSON.
+
+    An empty previous answer is not replayed as an assistant turn: some providers (Mistral) reject an
+    assistant message without content with HTTP 400. The reminder then goes into the last user message,
+    which also avoids two consecutive user messages.
+
+    Args:
+        messages: The first conversation (system, user).
+        previous: The model's answer, which was not valid JSON.
+
+    Returns:
+        The messages of the second call.
+    """
+    if previous.strip():
+        return [*messages, {"role": "assistant", "content": previous},
+                {"role": "user", "content": JSON_REMINDER}]
+    *head, last = messages
+    return [*head, {**last, "content": f"{last['content']}\n\n{JSON_REMINDER}"}]
+
+
 class RuleSpec(BaseModel):
     """A rule of an agent checklist.
 
@@ -162,11 +183,7 @@ class AxisAgent(ABC):
         if findings is None:
             logger.warning("%s %s : réponse non JSON de %s, relance avec un rappel",
                            self.axis.value, item.chunk.id, response.provider)
-            retry = [
-                *messages,
-                {"role": "assistant", "content": response.content},
-                {"role": "user", "content": JSON_REMINDER},
-            ]
+            retry = reminder_messages(messages, response.content)
             response = await client.complete(retry, json_mode=True, max_tokens=self.max_tokens)
             latency += response.latency_s
             findings = self.parser.parse(response.content, item, self.rules, self.axis)

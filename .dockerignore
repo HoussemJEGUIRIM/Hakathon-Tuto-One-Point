@@ -1,0 +1,24 @@
+# Rien de secret ni de volumineux dans le contexte de build.
+.env
+.env.*
+!.env.example
+.git
+.github
+.claude
+.venv
+**/__pycache__
+**/*.py[cod]
+*.egg-info
+.pytest_cache
+.ruff_cache
+.mypy_cache
+logs
+reports
+dossier_a_auditer
+.auditor-uploads
+tests
+frontend/node_modules
+frontend/dist
+frontend/*.tsbuildinfo
+Dockerfile
+docker-compose*.yml
