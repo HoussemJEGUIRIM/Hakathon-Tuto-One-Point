@@ -1,0 +1,55 @@
+# Prisme configuration. Every value can be overridden on the command line.
+
+# LLM backend: "claude" (Claude Code, uses your subscription), "ollama" (local) or "none" (static analysis only)
+backend = "claude"
+# Used automatically if Claude stops answering during an audit (quota, network, login)
+fallback = "ollama"
+retries = 2
+
+[ollama]
+model = "qwen3.5:4b"
+url = "http://127.0.0.1:11434"
+num_ctx = 8192          # prompts are short, 8k is enough and saves memory
+num_predict = 1500
+timeout = 600
+keep_alive = "30m"
+
+[claude]
+model = "opus"          # opus, sonnet or haiku
+effort = "high"         # empty = Claude Code default; otherwise low, medium, high, xhigh, max
+timeout = 300
+json_schema = true
+
+[agents]
+axes = ["accessibility", "security", "green"]
+explorer = true
+explorer_steps = 5
+chunk_lines = 150       # lines per chunk sent to the model
+max_chunks_per_file = 3
+context = true          # attach definitions called from other files (imports, middlewares)
+context_requests = true # the model may ask for up to 3 more definitions (one extra call per chunk)
+max_tasks = 80          # max auditor calls
+budget_minutes = 60     # stop the auditors after this and keep what was found
+verify_with_llm = true
+verify_max = 40
+fix_max = 15
+# Noisy, low-value topics dropped from LLM findings
+exclusions = ["denial of service", "rate limit"]
+
+[tools]
+gitleaks = true
+osv_scanner = true
+osv_offline = true      # use the local vulnerability database (see README); false = query the OSV API
+semgrep = true
+html_validate = true
+eslint = true
+
+[footprint]
+# Assumptions used to estimate the energy of an audit (NVIDIA GPU power is measured with nvidia-smi)
+machine_watts = 35.0        # average power of the rest of the laptop during the audit
+grid_gco2_kwh = 46.1        # ADEME Base Empreinte, France electricity 2025, average consumption mix
+cloud_wh_per_call = 0.24    # remote model: median Gemini prompt (Google, Aug 2025); no figure published for Claude
+cloud_gco2_per_call = 0.03
+
+[inventory]
+ignore = []             # extra directories to skip

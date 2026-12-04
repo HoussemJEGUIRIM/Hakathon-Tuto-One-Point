@@ -1,0 +1,10 @@
+__pycache__/
+*.pyc
+node_modules/
+.cache/
+targets/
+bin/*.exe
+bin/gitleaks
+bin/osv-scanner
+.venv/
+.env.local
