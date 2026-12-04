@@ -8,3 +8,5 @@ bin/gitleaks
 bin/osv-scanner
 .venv/
 .env.local
+runs/
+reports/
