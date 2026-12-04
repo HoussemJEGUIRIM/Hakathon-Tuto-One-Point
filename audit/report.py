@@ -1,0 +1,333 @@
+"""Reporter: REPORT.md (readable on GitHub), findings.json, findings.sarif."""
+from __future__ import annotations
+
+import json
+from collections import Counter
+from datetime import datetime
+from pathlib import Path
+
+from . import coverage, footprint, references
+from .findings import AXIS_LABEL, AXES, Finding, sort_key
+
+GRADE_TXT = {"A": "very good", "B": "good", "C": "needs work", "D": "poor", "E": "critical"}
+QUICK_WIN_RULES = {"a11y.lang", "a11y.title", "a11y.img-alt", "a11y.iframe-title", "a11y.zoom", "a11y.tabindex",
+                   "green.lazy", "green.autoplay", "sec.debug", "sec.cors", "sec.cookie", "sec.tls",
+                   "green.cache", "green.import-all", "a11y.focus-visible", "sec.dependency"}
+
+
+def grade(counts: Counter) -> str:
+    """Grade per axis (the scale is written in the report)."""
+    c, m = counts.get("critical", 0), counts.get("major", 0)
+    if c == 0 and m <= 2:
+        return "A"
+    if c == 0 and m <= 5:
+        return "B"
+    if c <= 1 and m <= 10:
+        return "C"
+    if c <= 3:
+        return "D"
+    return "E"
+
+
+def _md(s: str) -> str:
+    return (s or "").replace("|", "\\|").replace("\n", " ").strip()
+
+
+def _code(s: str) -> str:
+    s = (s or "").replace("`", "'").strip()
+    return f"`{s[:160]}`" if s else ""
+
+
+def link(f: Finding, meta: dict) -> str:
+    loc = f"{f.file}:{f.line}" if f.line else f.file
+    base = meta.get("base_link")
+    if base:
+        return f"[`{loc}`]({base}/{f.file}{'#L' + str(f.line) if f.line else ''})"
+    return f"`{loc}`"
+
+
+def _first_sentences(text: str, n: int = 220) -> str:
+    """Cut at the end of a sentence (or a word) for the priority list."""
+    t = " ".join(str(text).split())
+    if len(t) <= n:
+        return t
+    cut = t[:n]
+    dot = cut.rfind(". ")
+    return cut[:dot + 1] if dot > 60 else cut.rsplit(" ", 1)[0] + "..."
+
+
+def write_all(findings: list[Finding], meta: dict, out_dir: Path) -> dict:
+    out_dir.mkdir(parents=True, exist_ok=True)
+    kept = sorted([f for f in findings if f.status == "kept"], key=sort_key)
+    tbc = sorted([f for f in findings if f.status == "to_confirm"], key=sort_key)
+    rejected = [f for f in findings if f.status == "rejected"]
+    (out_dir / "findings.json").write_text(json.dumps({
+        "meta": meta,
+        "findings": [f.to_dict() for f in kept],
+        "to_confirm": [f.to_dict() for f in tbc],
+        "rejected": [f.to_dict() for f in rejected],
+    }, ensure_ascii=False, indent=2), encoding="utf-8")
+    (out_dir / "findings.sarif").write_text(json.dumps(sarif(kept, meta), ensure_ascii=False, indent=2), encoding="utf-8")
+    (out_dir / "REPORT.md").write_text(markdown(kept, tbc, rejected, meta), encoding="utf-8")
+    return {"kept": len(kept), "to_confirm": len(tbc), "rejected": len(rejected)}
+
+
+def markdown(kept: list[Finding], tbc: list[Finding], rejected: list[Finding], meta: dict) -> str:
+    L: list[str] = []
+    w = L.append
+    by_axis = {a: [f for f in kept if f.axis == a] for a in AXES}
+    w(f"# Audit report: {meta.get('repo', '?')}")
+    w("")
+    w(f"Generated on {meta.get('date', '')} by Prisme (backend: **{meta.get('engine', 'tools only')}**), "
+      f"commit `{meta.get('commit', 'unknown')}`.")
+    if meta.get("switch"):
+        b = meta["switch"]
+        w("")
+        w(f"Note: at {b['time']}, `{b['from']}` stopped answering ({_md(b['reason'])[:100]}). "
+          f"The rest of the audit ran on `{b['to']}`; each finding names the backend that produced it.")
+    w("")
+    w("Each finding gives its source (rule, external tool, or model finding that passed verification) and its "
+      "references (RGAA/WCAG, OWASP/CWE, RWEB/RGESN).")
+    w("")
+    w("## 1. Summary")
+    w("")
+    w("| Axis | Critical | Major | Minor | Total | Grade |")
+    w("|---|---:|---:|---:|---:|:---:|")
+    for a in AXES:
+        c = Counter(f.severity for f in by_axis[a])
+        g = grade(c)
+        w(f"| {AXIS_LABEL[a]} | {c.get('critical', 0)} | {c.get('major', 0)} | {c.get('minor', 0)} | "
+          f"{len(by_axis[a])} | **{g}** ({GRADE_TXT[g]}) |")
+    tot = Counter(f.severity for f in kept)
+    w(f"| **Total** | **{tot.get('critical', 0)}** | **{tot.get('major', 0)}** | **{tot.get('minor', 0)}** | "
+      f"**{len(kept)}** | |")
+    w("")
+    if meta.get("summary"):
+        w(f"**Project overview** (explorer agent): {_md(meta['summary'])}")
+        w("")
+    w("### Top 10")
+    w("")
+
+    # varied top 10: at most 2 findings per rule (the rest stays in the per-axis detail)
+    def kind(f):  # model findings (.llm) are all different, do not group them
+        return f.id if f.rule.endswith(".llm") else f.rule
+    top, per_rule = [], Counter()
+    for f in kept:
+        if per_rule[kind(f)] < 2:
+            top.append(f)
+            per_rule[kind(f)] += 1
+        if len(top) == 10:
+            break
+    for i, f in enumerate(top, 1):
+        others = sum(1 for x in kept if kind(x) == kind(f)) - per_rule[kind(f)]
+        more = f" (+{others} more like this)" if others > 0 and f is [x for x in top if kind(x) == kind(f)][-1] else ""
+        w(f"{i}. **[{f.severity}] {_md(f.title)}** ({AXIS_LABEL[f.axis]}): {link(f, meta)}{more}. "
+          f"{_md(_first_sentences(f.fix))}")
+    w("")
+    quick = [f for f in kept if f.rule in QUICK_WIN_RULES and f.severity != "minor"][:8]
+    if quick:
+        w("### Quick wins (a few minutes each)")
+        w("")
+        for f in quick:
+            w(f"- {link(f, meta)}: {_md(f.title)}. {_md(f.fix)}")
+        w("")
+    green_gain = sum(int(f.detail.split("~")[1].split(" KB")[0]) for f in kept
+                     if f.rule == "green.image-heavy" and "~" in f.detail and " KB" in f.detail.split("~")[1])
+    if green_gain:
+        w(f"**Green IT**: about **{green_gain / 1024:.1f} MB** could be saved by optimising images alone (rough estimate).")
+        w("")
+    pages = meta.get("ecoindex") or []
+    if pages:
+        w("**Estimated EcoIndex per page** (GreenIT.fr / CNUMR method applied to the source code, no browser; "
+          "a lower bound, since JavaScript and external resources are not weighed):")
+        w("")
+        w("| Page | EcoIndex | Grade | DOM elements | Requests | Size | g CO2e / visit | cl water / visit |")
+        w("|---|---:|:---:|---:|---:|---:|---:|---:|")
+        for p in pages[:15]:
+            ext = f" + {p['external']} ext." if p["external"] else ""
+            w(f"| `{p['page']}` | {p['score']} | **{p['grade']}** | {p['dom']} | {p['requests']} | "
+              f"{p['size_kb']:.0f} KB{ext} | {p['ghg_g']} | {p['water_cl']} |")
+        w("")
+    c = meta.get("coverage")
+    if c:
+        llm = c.get("llm") or {}
+        llm_txt = (f", {llm.get('files_read', 0)} of {llm.get('files_eligible', 0)} eligible files also read by the model"
+                   if llm else ", no model")
+        w(f"**Coverage**: {c['read_by_rules']} code files read by the rules{llm_txt}"
+          + ("; checked one by one: " + coverage.elements_txt(c["elements"], 6) if c["elements"] else "")
+          + ". Details and skipped files at the end of the report.")
+        w("")
+    e = meta.get("footprint")
+    if e:
+        w(f"**Footprint of this audit**: {footprint.fmt_wh(e['total_wh'])}, {e['gco2e']:.2f} g CO2e, "
+          f"{e['llm_calls']} model call(s); {e['findings_without_llm']} of {e['findings_total']} findings "
+          "found without the model. Details at the end of the report.")
+        w("")
+
+    for n, a in enumerate(AXES, 2):
+        items = by_axis[a]
+        w(f"## {n}. {AXIS_LABEL[a]} ({len(items)} findings)")
+        w("")
+        if not items:
+            w("No problem found on this axis.")
+            w("")
+            continue
+        rules = Counter(f.rule for f in items)
+        w("| Problem | Count | Worst severity | References |")
+        w("|---|---:|---|---|")
+        for rid, cnt in rules.most_common():
+            fs = [f for f in items if f.rule == rid]
+            worst = min(fs, key=sort_key).severity
+            refs = ", ".join(dict.fromkeys(r for f in fs for r in f.references))[:160]
+            title = fs[0].title if not rid.endswith(".llm") else "Model finding (see details)"
+            w(f"| {_md(title)} | {cnt} | {worst} | {_md(refs)} |")
+        w("")
+        w("<details open><summary><b>Findings</b></summary>")
+        w("")
+        for f in items:
+            w(f"#### [{f.severity}] {_md(f.title)}: {link(f, meta)}")
+            w("")
+            if f.snippet:
+                w(f"- **Code**: {_code(f.snippet)}")
+            if f.detail:
+                w(f"- **Finding**: {_md(f.detail)}")
+            w(f"- **Fix**: {_md(f.fix)}")
+            if f.references:
+                w(f"- **References**: {_md(', '.join(f.references))}")
+            cs = references.cheat_sheet(f.rule, f.references, f.detail)
+            if cs:
+                w(f"- **OWASP cheat sheet**: [{cs[0]}]({cs[1]})")
+            w(f"- **Severity**: {f.severity} | **Source**: {f.source} | **Confidence**: {f.confidence} | `id {f.id}`")
+            if f.patch:
+                w("")
+                w("  Suggested patch:")
+                w("")
+                w("  ```")
+                for line in f.patch.splitlines()[:25]:
+                    w(f"  {line}")
+                w("  ```")
+                if f.patch_explanation:
+                    w("")
+                    w(f"  {_md(_first_sentences(f.patch_explanation, 600))}")
+            w("")
+        w("</details>")
+        w("")
+
+    k = len(AXES) + 2
+    if tbc:
+        w(f"## {k}. To be confirmed by a person ({len(tbc)})")
+        w("")
+        w("Model findings that look plausible but where the reviewer lacked context.")
+        w("")
+        for f in tbc:
+            w(f"- [{f.severity}] {AXIS_LABEL[f.axis]}, {link(f, meta)}: {_md(f.title)}. {_md(f.detail)[:250]}")
+        w("")
+        k += 1
+    if meta.get("coverage"):
+        w(f"## {k}. Coverage: what was read and what was not")
+        w("")
+        for line in coverage.markdown(meta["coverage"]):
+            w(line)
+        w("")
+        k += 1
+    if meta.get("footprint"):
+        w(f"## {k}. Footprint of this audit")
+        w("")
+        for line in footprint.markdown(meta["footprint"]):
+            w(line)
+        w("")
+        k += 1
+    w(f"## {k}. Method, traceability and limits")
+    w("")
+    w("**Pipeline**: explorer (tool-assisted walk through the repo), deterministic tools "
+      "(built-in rules plus gitleaks, osv-scanner, semgrep, html-validate and creedengo when installed), "
+      "model auditors (one chunk x one axis x a short checklist, JSON enforced), verifier (the quoted snippet must "
+      "exist, second opinion from the model, exclusions), fixer (patches for serious findings), reporter.")
+    w("")
+    st = meta.get("tools", {})
+    if st:
+        w("**Tools**: " + "; ".join(f"{k}: {v}" for k, v in st.items()))
+        w("")
+    if meta.get("llm"):
+        s = meta["llm"]
+        w(f"**Model agents**: backend `{s.get('engine')}`, {s.get('calls')} calls, {s.get('cache')} cached answers, "
+          f"{s.get('failures')} failures, {s.get('seconds')} s of compute. Every prompt and answer is logged "
+          f"in `{meta.get('log', 'runs/')}`.")
+        w("")
+    if rejected:
+        reasons = Counter(f.reject_reason.split(":")[0].split(" (")[0] for f in rejected)
+        w(f"**Findings rejected by the verifier**: {len(rejected)} ("
+          + ", ".join(f"{v} x {k}" for k, v in reasons.most_common()) + "). Details in `findings.json`.")
+        w("")
+    w("**Grade scale per axis**: A = no critical and at most 2 major; B = no critical and at most 5 major; "
+      "C = at most 1 critical and 10 major; D = at most 3 critical; E = more.")
+    w("")
+    w("**Severities**: critical = exploitable, or blocks a user; major = real risk or barrier; "
+      "minor = good practice not followed. A severity proposed by the model can differ from the rule's default "
+      "by one level at most.")
+    w("")
+    w("**Limits**: static analysis of the code. Some criteria need a browser test (contrast computed at runtime, "
+      "actual tab order, screen readers), and a large share of WCAG criteria cannot be automated. Size savings "
+      "are rough estimates.")
+    w("")
+    w("**Standards**: RGAA 4.1.2 (DINUM); WCAG 2.2 (W3C); OWASP Top 10:2025 and OWASP Cheat Sheet Series; "
+      "CWE (MITRE); EcoIndex (GreenIT.fr / CNUMR); RWEB, 115 web eco-design best practices (CNUMR / GreenIT.fr, "
+      "CC BY-NC-ND, https://collectif.greenit.fr); RGESN 2024 (Arcep / ARCOM / DINUM); creedengo rules "
+      "(green-code-initiative).")
+    w("")
+    return "\n".join(L)
+
+
+def sarif(kept: list[Finding], meta: dict) -> dict:
+    level = {"critical": "error", "major": "warning", "minor": "note"}
+    rules = {}
+    results = []
+    for f in kept:
+        rules.setdefault(f.rule, {"id": f.rule, "name": f.rule,
+                                   "shortDescription": {"text": references.get(f.rule)["title"]},
+                                   "properties": {"axis": f.axis, "references": f.references}})
+        cs = references.cheat_sheet(f.rule, f.references, f.detail)
+        if cs and "helpUri" not in rules[f.rule]:
+            rules[f.rule]["helpUri"] = cs[1]
+        loc = {"physicalLocation": {"artifactLocation": {"uri": f.file}}}
+        if f.line:
+            loc["physicalLocation"]["region"] = {"startLine": f.line}
+        results.append({"ruleId": f.rule, "level": level[f.severity],
+                        "message": {"text": f"{f.title}. {f.detail} Fix: {f.fix}".strip()},
+                        "locations": [loc], "properties": {"severity": f.severity, "source": f.source, "confidence": f.confidence}})
+    return {"$schema": "https://json.schemastore.org/sarif-2.1.0.json", "version": "2.1.0",
+            "runs": [{"tool": {"driver": {"name": "prisme", "informationUri": meta.get("project_link", ""),
+                                          "rules": list(rules.values())}}, "results": results}]}
+
+
+def now() -> str:
+    return datetime.now().strftime("%Y-%m-%d %H:%M")
+
+
+def write_index(reports_dir: Path) -> Path:
+    """reports/README.md: one table with every audited repo."""
+    rows = []
+    for d in sorted(p for p in reports_dir.iterdir() if (p / "findings.json").exists()):
+        try:
+            data = json.loads((d / "findings.json").read_text(encoding="utf-8"))
+        except (OSError, json.JSONDecodeError):
+            continue
+        meta = data.get("meta", {})
+        kept = data.get("findings", [])
+        cells = []
+        for a in AXES:
+            c = Counter(f["severity"] for f in kept if f["axis"] == a)
+            cells.append(f"{grade(c)} ({sum(c.values())})")
+        crit = sum(1 for f in kept if f["severity"] == "critical")
+        e = meta.get("footprint") or {}
+        energy = f"{footprint.fmt_wh(e['total_wh'])}, {e['gco2e']:.2f} g" if e else ""
+        rows.append(f"| [{d.name}]({d.name}/REPORT.md) | {meta.get('commit', '')} | {meta.get('engine', '')} | "
+                    f"{' | '.join(cells)} | {crit} | {len(data.get('to_confirm', []))} | {energy} | {meta.get('date', '')} |")
+    head = ["# Audit reports", "",
+            "Grade per axis (A = very good to E = critical) and number of findings kept. Full report in each "
+            "REPORT.md; machine-readable output in findings.json and findings.sarif; agent prompts and answers in runs/.", "",
+            "| Repo | Commit | Backend | Accessibility | Security | Green IT | Critical | To confirm | Audit footprint | Date |",
+            "|---|---|---|:---:|:---:|:---:|---:|---:|---|---|"]
+    out = reports_dir / "README.md"
+    out.write_text("\n".join(head + rows) + "\n", encoding="utf-8")
+    return out
