@@ -163,6 +163,8 @@ python -m audit <folder or git URL> [options]
   --axes security,green          axes to audit (default: all 3)
   --max-tasks 40                 maximum number of auditor calls
   --budget 45                    time budget for the auditors, in minutes
+  --deadline 16:30               local time by which the report must be final
+  --report-every 5               rewrite the partial report every N minutes (0 = off)
   --no-explorer / --no-verify / --no-fix
   --name my-repo                 report folder name
 ```
@@ -173,6 +175,12 @@ A git URL is cloned into `targets/` (not versioned). Output:
 - `reports/<repo>/findings.json` and `findings.sarif`: the same findings for machines. The SARIF file can be uploaded to GitHub code scanning.
 - `reports/README.md`: one table with every audited repo.
 - `runs/<repo>/<timestamp>/prompts.jsonl`: every prompt and answer of the agents.
+
+### Deadline, partial reports and resume
+
+- `--deadline 16:30` stops the auditors early enough to keep a few minutes for the verifier, the fixer and the report (`deadline_reserve_minutes`). Model findings that could not get a second opinion in time go to "To be confirmed".
+- While the auditors run, `REPORT.md` is rewritten every 5 minutes with a "Partial report" banner, so there is always something to read.
+- Ctrl+C writes the partial report and exits with code 130. Running the same command again resumes: answers already received come from the cache in `.cache/llm/`, so only the remaining chunks call the model.
 
 All settings (model, chunk size, budgets, exclusions) are in `config.toml`.
 
@@ -211,7 +219,7 @@ config.toml            settings
 ## Known limits
 
 - The built-in rules read HTML, CSS, JS/TS and Python with lenient regular expressions, not full parsers. Other languages are covered by the external tools and the model only.
-- Contrast is only computed when text and background colours are declared in the same CSS rule or `style` attribute.
+- Contrast: the background comes from the same rule, or from the nearest ancestor with a background in the repo's HTML pages (static cascade, simple selectors only). Text over an image, a gradient or a positioned block is skipped rather than guessed.
 - The multi-file context is regex-based (JS/TS and Python). A name defined in several places is not attached, to avoid attaching the wrong one.
 - Green IT size savings are rough estimates.
 - The model can be wrong. Each finding states its source and confidence, and doubtful ones go to "To be confirmed" instead of being asserted.
@@ -223,4 +231,5 @@ config.toml            settings
 - EcoIndex, GreenIT.fr / CNUMR (https://www.ecoindex.fr): formula and quantiles taken unchanged from cnumr/ecoindex_python (CC BY-NC-ND).
 - RWEB, 115 web eco-design best practices, Collectif Conception Numérique Responsable (https://collectif.greenit.fr), CC BY-NC-ND 4.0. Only sheet numbers are cited.
 - RGESN 2024 (ARCEP, ARCOM, DINUM, ADEME).
+- The offline table of vulnerable versions (`audit/data/vulnerable_versions.json`) is adapted from HoussemJEGUIRIM/Hakathon-Tuto-One-Point (MIT).
 - External tools are called as is and not redistributed: gitleaks (MIT), osv-scanner (Apache 2.0), semgrep CE (LGPL 2.1), html-validate (MIT), ESLint (MIT), creedengo (GPL 3.0).

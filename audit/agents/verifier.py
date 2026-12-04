@@ -8,6 +8,8 @@
 """
 from __future__ import annotations
 
+import time
+
 from .. import context, prompts, references
 from ..findings import SEV_RANK, SEVERITIES, Finding
 from ..inventory import Inventory
@@ -66,6 +68,7 @@ def verify(findings: list[Finding], inv: Inventory, llm, cfg: dict) -> list[Find
     max_llm = int(cfg.get("verify_max", 40))
     done = 0
     idx = context.Index(inv) if cfg.get("context", True) else None
+    stop_at = cfg.get("deadline_ts", 0) - 60 if cfg.get("deadline_ts") else None
     for f in findings:
         if not f.source.startswith("llm:"):
             continue
@@ -76,6 +79,11 @@ def verify(findings: list[Finding], inv: Inventory, llm, cfg: dict) -> list[Find
             f.status, f.reject_reason = "rejected", f"topic excluded by configuration ({ex})"
             continue
         clamp_severity(f)
+        if stop_at and time.time() > stop_at:
+            if f.status == "kept":  # no time left for a second opinion: a person decides
+                f.status, f.confidence = "to_confirm", "low"
+                f.detail = (f.detail + " Not reviewed: deadline reached.").strip()
+            continue
         if llm.enabled() and cfg.get("verify_with_llm", True) and done < max_llm:
             fi = inv.get(f.file)
             a, b = max(1, f.line - 6), f.line + 6
@@ -104,8 +112,9 @@ def add_fixes(findings: list[Finding], inv: Inventory, llm, cfg: dict) -> None:
     if not llm.enabled():
         return
     n = 0
+    stop_at = cfg.get("deadline_ts", 0) - 30 if cfg.get("deadline_ts") else None
     for f in findings:
-        if n >= int(cfg.get("fix_max", 15)):
+        if n >= int(cfg.get("fix_max", 15)) or (stop_at and time.time() > stop_at):
             break
         if f.status != "kept" or f.severity == "minor" or not f.line or f.patch or f.rule == "sec.secret":
             continue

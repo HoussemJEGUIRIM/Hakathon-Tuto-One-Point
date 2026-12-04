@@ -11,6 +11,7 @@ import re
 import subprocess
 import sys
 import time
+from dataclasses import replace
 from datetime import datetime
 from pathlib import Path
 
@@ -116,6 +117,9 @@ def main(argv=None) -> int:
     ap.add_argument("--axes", help="comma-separated axes (accessibility,security,green)")
     ap.add_argument("--max-tasks", type=int, help="maximum number of auditor calls")
     ap.add_argument("--budget", type=float, help="time budget for the auditors, in minutes")
+    ap.add_argument("--deadline", help="local time (HH:MM) by which the report must be final; the model "
+                                       "steps stop in time and the report is marked partial")
+    ap.add_argument("--report-every", type=float, help="rewrite the partial report every N minutes (default 5)")
     ap.add_argument("--no-explorer", action="store_true", help="turn off the explorer agent")
     ap.add_argument("--no-verify", action="store_true", help="turn off the model second opinion (anchoring still runs)")
     ap.add_argument("--no-fix", action="store_true", help="turn off the fixer agent")
@@ -140,6 +144,12 @@ def main(argv=None) -> int:
         ag["max_tasks"] = a.max_tasks
     if a.budget is not None:
         ag["budget_minutes"] = a.budget
+    if a.deadline:
+        ag["deadline"] = a.deadline
+    if a.report_every is not None:
+        ag["report_every_minutes"] = a.report_every
+    if ag.get("deadline"):
+        ag["deadline_ts"] = deadline_ts(str(ag["deadline"]))
     if a.no_explorer:
         ag["explorer"] = False
     if a.no_verify:
@@ -203,20 +213,51 @@ def main(argv=None) -> int:
     write(found, meta, out_dir, llm, t0, stage="tools", gpu=gpu, cfg=cfg)
 
     if llm.enabled():
-        log(f"3/6 Explorer agent ({llm.label})")
-        expl = explorer.Explorer(inv, llm, int(ag.get("explorer_steps", 5))).run() if ag.get("explorer", True) \
-            else {"priority_files": explorer.deterministic_priority(inv), "source": "deterministic"}
-        meta["summary"] = expl.get("summary", "")
-        meta["exploration"] = expl
-        log("4/6 Auditor agents")
-        llm_found = auditor.run(inv, llm, expl["priority_files"], axes, found, ag)
-        log(f"   {len(llm_found)} findings proposed by the agents")
-        log("5/6 Verifier and fixer")
-        verifier.verify(llm_found, inv, llm, ag)
-        merged = dedupe(found + [f for f in llm_found if f.status != "rejected"]) + [f for f in llm_found if f.status == "rejected"]
-        verifier.add_fixes(merged, inv, llm, ag)
-        found = merged
-        meta["coverage"] = coverage.compute(inv, auditor.COVERAGE, meta["tools"], axes, zst)
+        llm_found: list = []  # filled as the auditors go, so a partial report can use it
+
+        def partial(reason: str) -> None:
+            """Report with the tool findings plus the model findings so far (anchored, not yet reviewed)."""
+            pending = [replace(f, status="to_confirm", confidence="low",
+                               detail=(f.detail + " Not reviewed yet (partial report).").strip())
+                       for f in llm_found if f.status == "kept" and verifier.anchor(replace(f), inv)]
+            pmeta = dict(meta, partial=reason, coverage=coverage.compute(inv, auditor.COVERAGE, meta["tools"], axes, zst))
+            write(dedupe(found + pending), pmeta, out_dir, llm, t0, stage="partial", gpu=gpu, cfg=cfg)
+
+        try:
+            ts = ag.get("deadline_ts")
+            reserve = float(ag.get("deadline_reserve_minutes", 4)) * 60
+            if ts and time.time() > ts - 2 * reserve:
+                log("3/6 Explorer agent skipped: the deadline is close (deterministic priorities)")
+                ag["explorer"] = False
+            else:
+                log(f"3/6 Explorer agent ({llm.label})")
+            expl = explorer.Explorer(inv, llm, int(ag.get("explorer_steps", 5))).run() if ag.get("explorer", True) \
+                else {"priority_files": explorer.deterministic_priority(inv), "source": "deterministic"}
+            meta["summary"] = expl.get("summary", "")
+            meta["exploration"] = expl
+            log("4/6 Auditor agents")
+            auditor.run(inv, llm, expl["priority_files"], axes, found, ag, sink=llm_found,
+                        on_progress=lambda: partial("audit still running"))
+            log(f"   {len(llm_found)} findings proposed by the agents")
+            log("5/6 Verifier and fixer")
+            verifier.verify(llm_found, inv, llm, ag)
+            merged = dedupe(found + [f for f in llm_found if f.status != "rejected"]) + [f for f in llm_found if f.status == "rejected"]
+            verifier.add_fixes(merged, inv, llm, ag)
+            found = merged
+            meta["coverage"] = coverage.compute(inv, auditor.COVERAGE, meta["tools"], axes, zst)
+            stop = auditor.COVERAGE.get("stopped", "")
+            unreviewed = sum(1 for f in llm_found if f.detail.endswith("Not reviewed: deadline reached."))
+            if stop.startswith("deadline"):
+                meta["partial"] = f"{stop}: {auditor.COVERAGE.get('tasks_done', 0)} of " \
+                                  f"{auditor.COVERAGE.get('tasks_possible', 0)} chunks were read by the model"
+            elif unreviewed:
+                meta["partial"] = f"deadline {ag.get('deadline')}: {unreviewed} model finding(s) had no second opinion"
+        except KeyboardInterrupt:
+            log("   ! Interrupted (Ctrl+C): writing the partial report. Run the same command again to resume: "
+                "answers already received come from the cache.")
+            gpu.stop()
+            partial("interrupted with Ctrl+C")
+            return 130
     else:
         log("3-5/6 Model agents off (backend none or unavailable)")
 
@@ -235,6 +276,18 @@ def main(argv=None) -> int:
     except OSError:
         pass
     return 0
+
+
+def deadline_ts(hhmm: str) -> float:
+    """Timestamp of today's HH:MM (local time)."""
+    m = re.fullmatch(r"(\d{1,2})[:hH](\d{2})", hhmm.strip())
+    if not m:
+        sys.exit(f"--deadline: expected HH:MM, got {hhmm!r}")
+    now = datetime.now()
+    ts = now.replace(hour=int(m.group(1)), minute=int(m.group(2)), second=0, microsecond=0).timestamp()
+    if ts <= now.timestamp():
+        sys.exit(f"--deadline {hhmm} is already past.")
+    return ts
 
 
 def write(found, meta, out_dir, llm, t0, stage, gpu, cfg):

@@ -54,6 +54,23 @@ def link(f: Finding, meta: dict) -> str:
     return f"`{loc}`"
 
 
+def _occurrences(items: list[Finding], limit: int = 3):
+    """(finding, others): more than `limit` findings of the same rule in the same file are shown once, with the
+    other line numbers. Model findings and findings with a patch stay separate. findings.json keeps them all."""
+    groups: dict[tuple, list[Finding]] = {}
+    for f in items:
+        if not f.source.startswith("llm") and not f.patch:
+            groups.setdefault((f.rule, f.file, f.severity), []).append(f)
+    shown: set[str] = set()
+    for f in items:
+        g = groups.get((f.rule, f.file, f.severity))
+        if not g or len(g) <= limit:
+            yield f, []
+        elif f.id not in shown:
+            shown.update(x.id for x in g)
+            yield f, sorted(g[1:], key=lambda x: x.line or 0)
+
+
 def _first_sentences(text: str, n: int = 220) -> str:
     """Cut at the end of a sentence (or a word) for the priority list."""
     t = " ".join(str(text).split())
@@ -93,6 +110,12 @@ def markdown(kept: list[Finding], tbc: list[Finding], rejected: list[Finding], m
         w("")
         w(f"Note: at {b['time']}, `{b['from']}` stopped answering ({_md(b['reason'])[:100]}). "
           f"The rest of the audit ran on `{b['to']}`; each finding names the backend that produced it.")
+    step = meta.get("step")
+    if meta.get("partial") or step in ("tools", "partial"):
+        why = meta.get("partial") or "tool findings only, the model agents are still running"
+        w("")
+        w(f"> **Partial report** ({_md(why)}). Model findings that were not reviewed yet are listed under "
+          "\"To be confirmed\". Files the model did not read are listed under Coverage.")
     w("")
     w("Each finding gives its source (rule, external tool, or model finding that passed verification) and its "
       "references (RGAA/WCAG, OWASP/CWE, RWEB/RGESN).")
@@ -193,7 +216,35 @@ def markdown(kept: list[Finding], tbc: list[Finding], rejected: list[Finding], m
         w("")
         w("<details open><summary><b>Findings</b></summary>")
         w("")
-        for f in items:
+        for f, more in _occurrences(items):
+            if more:
+                group = [f] + more
+                same = len({x.title for x in group}) == 1
+                title = f.title if same else references.get(f.rule)["title"]
+                w(f"#### [{f.severity}] {_md(title)}: `{f.file}` ({len(group)} occurrences)")
+                w("")
+                same_detail = len({x.detail for x in group}) == 1
+                if same_detail and f.detail:
+                    w(f"{_md(f.detail)}")
+                    w("")
+                for x in group:
+                    if same_detail:  # the detail says nothing per line: show the code instead
+                        w(f"- {link(x, meta)}: {_code(x.snippet[:160]) if x.snippet else ''}")
+                        continue
+                    w(f"- {link(x, meta)}: {_md(_first_sentences(x.detail or x.title or x.snippet, 200))}")
+                w("")
+                fixes = list(dict.fromkeys(x.fix for x in group if x.fix))
+                w(f"- **Fix**: {_md(fixes[0] if len(fixes) == 1 else references.get(f.rule)['fix'] or fixes[0])}")
+                refs = list(dict.fromkeys(r for x in group for r in x.references))
+                if refs:
+                    w(f"- **References**: {_md(', '.join(refs))}")
+                cs = references.cheat_sheet(f.rule, refs, f.detail)
+                if cs:
+                    w(f"- **OWASP cheat sheet**: [{cs[0]}]({cs[1]})")
+                w(f"- **Severity**: {f.severity} | **Source**: {f.source} | **Confidence**: {f.confidence} "
+                  f"| ids {', '.join(f'`{x.id}`' for x in group)}")
+                w("")
+                continue
             w(f"#### [{f.severity}] {_md(f.title)}: {link(f, meta)}")
             w("")
             if f.snippet:

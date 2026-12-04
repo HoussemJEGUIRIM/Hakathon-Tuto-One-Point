@@ -8,7 +8,7 @@ from pathlib import Path
 from ..findings import Finding
 from ..inventory import Inventory
 from ..util import entropy
-from . import mk, server
+from . import known_vulns, mk, server
 from .markup import scan_tags
 
 CODE_KINDS = ("script", "jsx", "python", "backend", "markup", "config")
@@ -244,5 +244,6 @@ def run(inv: Inventory) -> list[Finding]:
             out.extend(f for f in _sinks(fi) if f.rule in ("sec.cors", "sec.debug", "sec.tls", "sec.cookie", "sec.permissions"))
     out.extend(_dependencies(inv))
     out.extend(_sri(inv))
+    out.extend(known_vulns.run(inv))
     out.extend(server.run(inv, "security"))
     return out

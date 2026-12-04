@@ -52,7 +52,10 @@ def _short(text: str, n: int = 90) -> str:
 COVERAGE: dict = {}
 
 
-def run(inv: Inventory, llm, priority: list[str], axes: list[str], tool_findings: list[Finding], cfg: dict) -> list[Finding]:
+def run(inv: Inventory, llm, priority: list[str], axes: list[str], tool_findings: list[Finding], cfg: dict,
+        sink: list | None = None, on_progress=None) -> list[Finding]:
+    """Model auditors over the planned chunks. Findings go into sink (if given) as they arrive, so a partial
+    report can be written at any time; on_progress is called every report_every_minutes."""
     COVERAGE.clear()
     if not llm.enabled():
         return []
@@ -71,8 +74,13 @@ def run(inv: Inventory, llm, priority: list[str], axes: list[str], tool_findings
     ask_ctx = use_ctx and bool(cfg.get("context_requests", True))
     idx = context.Index(inv) if use_ctx else None
     n_ctx = n_asked = 0
-    out: list[Finding] = []
-    log(f"   {len(tasks)} possible tasks, cap {max_tasks}, budget {budget / 60:.0f} min")
+    out: list[Finding] = sink if sink is not None else []
+    deadline = cfg.get("deadline_ts")
+    stop_at = deadline - float(cfg.get("deadline_reserve_minutes", 4)) * 60 if deadline else None
+    every = float(cfg.get("report_every_minutes", 5)) * 60
+    last_report = time.time()
+    log(f"   {len(tasks)} possible tasks, cap {max_tasks}, budget {budget / 60:.0f} min"
+        + (f", deadline {cfg.get('deadline')}" if deadline else ""))
     done: list[tuple[str, str, int, int]] = []
     stop_reason = "call cap (max_tasks)" if len(tasks) > max_tasks else ""
     for i, (fi, axis, a, b) in enumerate(tasks[:max_tasks], 1):
@@ -80,6 +88,17 @@ def run(inv: Inventory, llm, priority: list[str], axes: list[str], tool_findings
             log("   ! time budget reached, stopping the auditors (remaining files keep the tool findings)")
             stop_reason = "time budget"
             break
+        if stop_at and time.time() > stop_at:
+            log(f"   ! deadline {cfg.get('deadline')} close, stopping the auditors (time kept for review and report)")
+            stop_reason = f"deadline {cfg.get('deadline')} reached"
+            break
+        if on_progress and every > 0 and time.time() - last_report > every:
+            last_report = time.time()
+            _coverage(inv, tasks, done, chunk, cfg, stop_reason or "running", n_ctx, n_asked)
+            try:
+                on_progress()
+            except OSError as e:
+                log(f"   ! partial report not written: {e}")
         done.append((fi.path, axis, a, b))
         lines = fi.lines()
         already = [f"line {x.line}: {x.title}" for x in by_file.get(fi.path, []) if x.axis == axis and x.line and a <= x.line <= b]
@@ -118,7 +137,12 @@ def run(inv: Inventory, llm, priority: list[str], axes: list[str], tool_findings
                 references=list(ref["refs"]) or list(prompts.CATEGORY_REFS.get(c.get("category"), [])),
                 source=f"llm:{llm.model or llm.name}", confidence="medium", detail=c.get("problem", ""),
             ))
-    # coverage: tasks done / possible, files read fully or partly, files not read
+    _coverage(inv, tasks, done, chunk, cfg, stop_reason, n_ctx, n_asked)
+    return out
+
+
+def _coverage(inv, tasks, done, chunk, cfg, stop_reason, n_ctx, n_asked) -> None:
+    """Coverage: tasks done / possible, files read fully or partly, files not read."""
     eligible = {}
     for f, axis, a, b in tasks:
         eligible.setdefault(f.path, len(f.lines()))
@@ -136,5 +160,4 @@ def run(inv: Inventory, llm, priority: list[str], axes: list[str], tool_findings
         "chunk_size": chunk,
         "chunks_with_context": n_ctx, "context_requested": n_asked,
     })
-    return out
 
