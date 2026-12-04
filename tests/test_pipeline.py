@@ -84,7 +84,7 @@ async def test_llm_findings_merge_with_static(mini_repo, tmp_path):
     primary = FakeLLM(
         "proxy", responder=finding_when(r"SELECT \* FROM products", "SEC-SQL-INJECTION", "critical")
     )
-    pool = fake_pool((primary, 0), (FakeLLM("ollama"), 10))
+    pool = fake_pool((primary, 0), (FakeLLM("fallback"), 10))
     outcome = await AuditPipeline(options(tmp_path), pool=pool).run(mini_repo)
     sql = next(
         f
@@ -99,9 +99,9 @@ async def test_llm_findings_merge_with_static(mini_repo, tmp_path):
 
 async def test_fallback_provider_finishes_the_audit(mini_repo, tmp_path):
     down = FakeLLM("proxy", responder=lambda m: LLMUnavailableError("Wi-Fi coupé", provider="proxy"))
-    pool = fake_pool((down, 0), (FakeLLM("ollama"), 10))
+    pool = fake_pool((down, 0), (FakeLLM("fallback"), 10))
     outcome = await AuditPipeline(options(tmp_path), pool=pool).run(mini_repo)
-    assert outcome.report.meta.providers_used == ["ollama"]
+    assert outcome.report.meta.providers_used == ["fallback"]
     assert not outcome.partial and outcome.report.coverage.chunks_skipped_by_axis == {}
 
 

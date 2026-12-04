@@ -10,8 +10,7 @@ services:
     build: .
     image: auditor:latest
     restart: unless-stopped
-    # Clés LLM et AUDITOR_WEB_TOKEN. Ollama sur l'hôte : remplacer 127.0.0.1 par host.docker.internal
-    # dans auditor.toml (127.0.0.1 désigne le conteneur lui-même).
+    # Clés LLM et AUDITOR_WEB_TOKEN.
     env_file:
       - path: .env
         required: false

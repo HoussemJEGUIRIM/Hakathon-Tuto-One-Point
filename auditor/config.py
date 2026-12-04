@@ -25,7 +25,7 @@ class ConfigError(Exception):
 class HealthMode(StrEnum):
     """How a provider's health is checked."""
 
-    MODELS = "models"  # GET /models then a 1-token completion (Ollama)
+    MODELS = "models"  # GET /models then a 1-token completion
     CHAT = "chat"      # 1-token completion over POST only (proxy that relays POST only)
 
 

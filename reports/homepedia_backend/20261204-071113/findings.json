@@ -1,0 +1,483 @@
+{
+  "meta": {
+    "repo_name": "homepedia_backend",
+    "repo_path": "/data/uploads/d0339fe8d8084066bd155622962297e7/src/homepedia_backend",
+    "repo_commit": null,
+    "started_at": "2026-12-04T07:11:13.850511",
+    "finished_at": "2026-12-04T07:16:00.073114",
+    "providers_used": [
+      "mammouth",
+      "proxy"
+    ],
+    "model": "mistral-small",
+    "llm_calls": 112,
+    "llm_failures": 0,
+    "partial": false,
+    "partial_reason": ""
+  },
+  "coverage": {
+    "files_total": 44,
+    "files_static_scanned": 44,
+    "chunks_analyzed_by_axis": {
+      "security": 52,
+      "green_it": 50
+    },
+    "chunks_skipped_by_axis": {},
+    "skipped_items": [],
+    "skipped_dirs": [],
+    "external_tools": [],
+    "errors": [],
+    "llm_enabled": true
+  },
+  "findings": {
+    "reported": [
+      {
+        "axis": "security",
+        "rule_id": "SEC-SECRET",
+        "title": "Clé secrète ou mot de passe en dur dans le code",
+        "severity": "critical",
+        "location": {
+          "file": "tests/conftest.py",
+          "line": 30,
+          "end_line": null
+        },
+        "evidence": "\"Max\": (\"password-max\", \"hp_max_\" + \"m\" * 32),",
+        "recommendation": "Utiliser des variables d'environnement ou un gestionnaire de secrets pour les identifiants de test",
+        "sources": [
+          "llm"
+        ],
+        "confidence": 0.6,
+        "occurrences": [
+          {
+            "file": "tests/conftest.py",
+            "line": 31,
+            "end_line": null
+          },
+          {
+            "file": "tests/conftest.py",
+            "line": 32,
+            "end_line": null
+          },
+          {
+            "file": "tests/conftest.py",
+            "line": 33,
+            "end_line": null
+          }
+        ],
+        "id": "SEC-3b2c6488"
+      },
+      {
+        "axis": "security",
+        "rule_id": "SEC-SECRET",
+        "title": "Mot de passe ou clé API codé en dur dans les tests",
+        "severity": "critical",
+        "location": {
+          "file": "tests/conftest.py",
+          "line": 120,
+          "end_line": null
+        },
+        "evidence": "s3_access_key=Secr****\"test-access\"),",
+        "recommendation": "Utiliser des variables d'environnement ou un gestionnaire de secrets pour les identifiants de test. Ne pas commettre de secrets réels dans le dépôt. Remplacer par des valeurs factices ou des mocks dans le code de test.",
+        "sources": [
+          "llm"
+        ],
+        "confidence": 0.6,
+        "occurrences": [
+          {
+            "file": "tests/conftest.py",
+            "line": 122,
+            "end_line": null
+          },
+          {
+            "file": "tests/conftest.py",
+            "line": 123,
+            "end_line": null
+          }
+        ],
+        "id": "SEC-a0e3c282"
+      },
+      {
+        "axis": "security",
+        "rule_id": "SEC-SECRET",
+        "title": "Secret en clair : valeur affectée à « s3_access_key » (4 occurrences)",
+        "severity": "critical",
+        "location": {
+          "file": "tests/test_settings.py",
+          "line": 12,
+          "end_line": null
+        },
+        "evidence": "\"s3_****_key\": \"****\",",
+        "recommendation": "Retirer le secret du dépôt, le révoquer (il reste dans l'historique git) et le charger depuis une variable d'environnement ou un coffre de secrets (OWASP A02/A07).",
+        "sources": [
+          "static"
+        ],
+        "confidence": 0.9,
+        "occurrences": [
+          {
+            "file": "tests/test_settings.py",
+            "line": 41,
+            "end_line": null
+          },
+          {
+            "file": "tests/test_settings.py",
+            "line": 42,
+            "end_line": null
+          },
+          {
+            "file": "tests/test_settings.py",
+            "line": 43,
+            "end_line": null
+          }
+        ],
+        "id": "SEC-857c9125"
+      },
+      {
+        "axis": "green_it",
+        "rule_id": "GREEN-HEAVY-DEP",
+        "title": "Importation d'une bibliothèque lourde pour une fonctionnalité spécifique",
+        "severity": "major",
+        "location": {
+          "file": "src/loaders/tables.py",
+          "line": 20,
+          "end_line": null
+        },
+        "evidence": "import openpyxl",
+        "recommendation": "Charger dynamiquement openpyxl uniquement lorsqu'un fichier Excel est détecté, ou envisager une alternative plus légère pour la lecture des fichiers XLSX.",
+        "sources": [
+          "llm"
+        ],
+        "confidence": 0.6,
+        "occurrences": [],
+        "id": "GREEN-17bf793d"
+      },
+      {
+        "axis": "green_it",
+        "rule_id": "GREEN-NO-CACHE",
+        "title": "Calculations répétées sans cache",
+        "severity": "major",
+        "location": {
+          "file": "src/transforms/tables_stats.py",
+          "line": 75,
+          "end_line": null
+        },
+        "evidence": "if not _is_identifier(column, present) and _is_numeric(parsed):",
+        "recommendation": "Utiliser des variables globales ou un cache pour les résultats de `_is_identifier` et `_is_numeric` afin d'éviter le recalcul à chaque itération.",
+        "sources": [
+          "llm"
+        ],
+        "confidence": 0.6,
+        "occurrences": [],
+        "id": "GREEN-2026da04"
+      },
+      {
+        "axis": "green_it",
+        "rule_id": "GREEN-HEAVY-DEP",
+        "title": "Import d'une bibliothèque lourde pour une fonctionnalité simple",
+        "severity": "major",
+        "location": {
+          "file": "streamlit_app.py",
+          "line": 11,
+          "end_line": null
+        },
+        "evidence": "import plotly.graph_objects as go",
+        "recommendation": "Remplacer Plotly par une bibliothèque plus légère comme Matplotlib ou utiliser uniquement les composants nécessaires de Plotly si le projet utilise déjà Plotly pour d'autres fonctionnalités. Si Plotly est indispensable, envisager de charger dynamiquement les composants utilisés.",
+        "sources": [
+          "llm"
+        ],
+        "confidence": 0.6,
+        "occurrences": [],
+        "id": "GREEN-e82514fa"
+      },
+      {
+        "axis": "security",
+        "rule_id": "SEC-INPUT-VALIDATION",
+        "title": "Accès direct à une clé non validée dans un dictionnaire",
+        "severity": "major",
+        "location": {
+          "file": "src/formats/base.py",
+          "line": 41,
+          "end_line": null
+        },
+        "evidence": "published = payload[\"published_at\"]",
+        "recommendation": "Valider l'existence de la clé avant accès et vérifier le type des valeurs avant conversion. Utiliser un schéma de validation comme Pydantic ou un dictionnaire de validation explicite.",
+        "sources": [
+          "llm"
+        ],
+        "confidence": 0.6,
+        "occurrences": [
+          {
+            "file": "src/formats/base.py",
+            "line": 43,
+            "end_line": null
+          },
+          {
+            "file": "src/formats/base.py",
+            "line": 44,
+            "end_line": null
+          },
+          {
+            "file": "src/formats/base.py",
+            "line": 45,
+            "end_line": null
+          }
+        ],
+        "id": "SEC-d16b9aa8"
+      },
+      {
+        "axis": "security",
+        "rule_id": "SEC-INPUT-VALIDATION",
+        "title": "Conversion directe d'un dictionnaire utilisateur sans validation",
+        "severity": "major",
+        "location": {
+          "file": "src/formats/base.py",
+          "line": 48,
+          "end_line": null
+        },
+        "evidence": "for key, value in dict(payload[\"metadata\"]).items()  # type: ignore[call-overload]",
+        "recommendation": "Valider chaque clé et valeur du dictionnaire metadata avant conversion. Limiter la taille et la profondeur du dictionnaire pour éviter les attaques par déni de service.",
+        "sources": [
+          "llm"
+        ],
+        "confidence": 0.6,
+        "occurrences": [],
+        "id": "SEC-fb826439"
+      },
+      {
+        "axis": "security",
+        "rule_id": "SEC-INPUT-VALIDATION",
+        "title": "Absence de validation des données JSON en entrée",
+        "severity": "major",
+        "location": {
+          "file": "src/formats/stats.py",
+          "line": 69,
+          "end_line": null
+        },
+        "evidence": "payload: dict[str, Any] = json.loads(data)",
+        "recommendation": "Ajouter une validation stricte du schéma JSON avant de l'utiliser, par exemple avec une bibliothèque comme Pydantic ou jsonschema pour vérifier la structure et les types attendus.",
+        "sources": [
+          "llm"
+        ],
+        "confidence": 0.6,
+        "occurrences": [],
+        "id": "SEC-e25eaa09"
+      },
+      {
+        "axis": "security",
+        "rule_id": "SEC-INPUT-VALIDATION",
+        "title": "Accès non sécurisé aux données JSON",
+        "severity": "major",
+        "location": {
+          "file": "src/formats/stats.py",
+          "line": 72,
+          "end_line": null
+        },
+        "evidence": "tables=tuple(_table(table) for table in payload[\"tables\"]),",
+        "recommendation": "Vérifier l'existence et le type des clés avant de les utiliser, par exemple avec payload.get(\"tables\") et une validation appropriée.",
+        "sources": [
+          "llm"
+        ],
+        "confidence": 0.6,
+        "occurrences": [
+          {
+            "file": "src/formats/stats.py",
+            "line": 73,
+            "end_line": null
+          }
+        ],
+        "id": "SEC-1e43dd0b"
+      },
+      {
+        "axis": "security",
+        "rule_id": "SEC-INPUT-VALIDATION",
+        "title": "Absence de validation des entrées utilisateur dans le filtre de déposant (5 occurrences)",
+        "severity": "major",
+        "location": {
+          "file": "streamlit_app.py",
+          "line": 191,
+          "end_line": null
+        },
+        "evidence": "uploader_filter = st.text_input(\"Filtrer par déposant\", max_chars=255,)",
+        "recommendation": "Valider les entrées utilisateur côté serveur avant utilisation. Par exemple, utiliser une expression régulière pour autoriser uniquement les caractères alphanumériques et les espaces, ou implémenter une liste blanche de caractères autorisés.",
+        "sources": [
+          "llm"
+        ],
+        "confidence": 0.6,
+        "occurrences": [
+          {
+            "file": "streamlit_app.py",
+            "line": 195,
+            "end_line": null
+          },
+          {
+            "file": "streamlit_app.py",
+            "line": 217,
+            "end_line": null
+          },
+          {
+            "file": "streamlit_app.py",
+            "line": 221,
+            "end_line": null
+          },
+          {
+            "file": "streamlit_app.py",
+            "line": 223,
+            "end_line": null
+          }
+        ],
+        "id": "SEC-61008d8e"
+      },
+      {
+        "axis": "green_it",
+        "rule_id": "GREEN-NO-CACHE",
+        "title": "Fonction appelée trop souvent",
+        "severity": "minor",
+        "location": {
+          "file": "src/transforms/tables_stats.py",
+          "line": 98,
+          "end_line": null
+        },
+        "evidence": "def _is_numeric(parsed: np.ndarray) -> bool:",
+        "recommendation": "Optimiser la logique de détection numérique pour éviter d'appeler cette fonction à chaque colonne.",
+        "sources": [
+          "llm"
+        ],
+        "confidence": 0.6,
+        "occurrences": [],
+        "id": "GREEN-8082e5de"
+      },
+      {
+        "axis": "green_it",
+        "rule_id": "GREEN-NO-CACHE",
+        "title": "Données non persistantes entre sessions",
+        "severity": "minor",
+        "location": {
+          "file": "streamlit_app.py",
+          "line": 513,
+          "end_line": null
+        },
+        "evidence": "stats = cast(StatsFormat | None, st.session_state.get(\"stats\"))",
+        "recommendation": "Assurez-vous que le calcul est effectué une seule fois par session utilisateur et stocké dans st.session_state pour éviter de recalculer les statistiques à chaque rafraîchissement.",
+        "sources": [
+          "llm"
+        ],
+        "confidence": 0.6,
+        "occurrences": [],
+        "id": "GREEN-7dbf4b39"
+      },
+      {
+        "axis": "security",
+        "rule_id": "SEC-INSECURE-HTTP",
+        "title": "Communication non chiffrée (http://)",
+        "severity": "minor",
+        "location": {
+          "file": "tests/conftest.py",
+          "line": 121,
+          "end_line": null
+        },
+        "evidence": "s3_endpoint_url=\"http://s3.test\",",
+        "recommendation": "Utiliser https:// pour toute ressource ou API distante (OWASP A02).",
+        "sources": [
+          "static"
+        ],
+        "confidence": 0.6,
+        "occurrences": [],
+        "id": "SEC-88634fba"
+      },
+      {
+        "axis": "security",
+        "rule_id": "SEC-INSECURE-HTTP",
+        "title": "Communication non chiffrée (http://)",
+        "severity": "minor",
+        "location": {
+          "file": "tests/conftest.py",
+          "line": 184,
+          "end_line": null
+        },
+        "evidence": "base_url=\"http://test\",",
+        "recommendation": "Utiliser https:// pour toute ressource ou API distante (OWASP A02).",
+        "sources": [
+          "static"
+        ],
+        "confidence": 0.6,
+        "occurrences": [],
+        "id": "SEC-337a568c"
+      },
+      {
+        "axis": "security",
+        "rule_id": "SEC-INSECURE-HTTP",
+        "title": "Communication non chiffrée (http://)",
+        "severity": "minor",
+        "location": {
+          "file": "tests/test_settings.py",
+          "line": 11,
+          "end_line": null
+        },
+        "evidence": "\"s3_endpoint_url\": \"http://s3.test\",",
+        "recommendation": "Utiliser https:// pour toute ressource ou API distante (OWASP A02).",
+        "sources": [
+          "static"
+        ],
+        "confidence": 0.6,
+        "occurrences": [],
+        "id": "SEC-2a6aab6e"
+      }
+    ],
+    "low_confidence": [
+      {
+        "axis": "security",
+        "rule_id": "SEC-SECRET",
+        "title": "Mot de passe ou clé API codé en dur dans les tests",
+        "severity": "critical",
+        "location": {
+          "file": "tests/conftest.py",
+          "line": 139,
+          "end_line": null
+        },
+        "evidence": "values = {\n        f\"user_{name.lower()}\": Secr****f\"{name},{password},{key}\")",
+        "recommendation": "Utiliser des variables d'environnement ou un gestionnaire de secrets pour les identifiants de test. Ne pas commettre de secrets réels dans le dépôt. Remplacer par des valeurs factices ou des mocks dans le code de test.",
+        "sources": [
+          "llm"
+        ],
+        "confidence": 0.35,
+        "occurrences": [],
+        "id": "SEC-ab92750c"
+      },
+      {
+        "axis": "green_it",
+        "rule_id": "GREEN-NO-CACHE",
+        "title": "Calcul répété sans cache",
+        "severity": "minor",
+        "location": {
+          "file": "streamlit_app.py",
+          "line": 489,
+          "end_line": null
+        },
+        "evidence": "computed = StatsFormat.from_bytes(compute_stats(str(object_id), max_rows))",
+        "recommendation": "Utilisez st.session_state pour stocker le résultat de compute_stats et ne le recalculer que si l'identifiant change ou les paramètres varient significativement.",
+        "sources": [
+          "llm"
+        ],
+        "confidence": 0.35,
+        "occurrences": [],
+        "id": "GREEN-6f6ce5c4"
+      }
+    ],
+    "counts": {
+      "accessibility": {
+        "critical": 0,
+        "major": 0,
+        "minor": 0
+      },
+      "security": {
+        "critical": 3,
+        "major": 5,
+        "minor": 3
+      },
+      "green_it": {
+        "critical": 0,
+        "major": 3,
+        "minor": 2
+      }
+    }
+  }
+}

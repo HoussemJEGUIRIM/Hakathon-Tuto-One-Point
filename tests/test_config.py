@@ -26,8 +26,8 @@ model = "qwen3.5:4b"
 max_concurrency = 4
 
 [[providers]]
-name = "ollama"
-base_url = "http://127.0.0.1:11434/v1"
+name = "fallback"
+base_url = "https://fallback.test/v1"
 model = "qwen3.5:4b"
 priority = 10
 health_mode = "models"
@@ -49,41 +49,40 @@ def test_load_valid(tmp_path):
     assert settings.axes == [Axis.SECURITY, Axis.GREEN_IT]
     assert settings.max_llm_calls == 50
     assert settings.deadline == time(16, 30)
-    proxy, ollama = settings.providers
+    proxy, fallback = settings.providers
     assert proxy.base_url is None and proxy.base_url_env == "AUDITOR_PROXY_URL"
     assert proxy.health_mode is HealthMode.CHAT
-    assert ollama.priority == 10 and ollama.health_mode is HealthMode.MODELS
-    assert ollama.extra_body == {"reasoning_effort": "none"}
+    assert fallback.priority == 10 and fallback.health_mode is HealthMode.MODELS
+    assert fallback.extra_body == {"reasoning_effort": "none"}
     assert proxy.extra_body == {}
 
 
 def test_repository_config_is_valid():
     settings = Settings.load(REPO_ROOT / "auditor.toml")
     names = [p.name for p in settings.providers]
-    assert names == ["gemini", "mammouth", "proxy", "ollama"]
+    assert names == ["mammouth", "proxy"]
     assert all(p.api_key is None for p in settings.providers)
-    gemini, mammouth, proxy, ollama = settings.providers
-    # gemini, mammouth and the proxy work in parallel, one call each; Ollama is the last resort.
-    assert gemini.priority == mammouth.priority == proxy.priority < ollama.priority
-    assert gemini.max_concurrency == mammouth.max_concurrency == proxy.max_concurrency == 1
-    assert gemini.api_key_env == "GEMINI_API_KEY" and gemini.base_url.startswith("https://generativelanguage")
+    mammouth, proxy = settings.providers
+    # mammouth and the proxy work in parallel, one call each.
+    assert mammouth.priority == proxy.priority
+    assert mammouth.max_concurrency == proxy.max_concurrency == 1
     assert mammouth.api_key_env == "MAMMOUTH_API_KEY" and mammouth.base_url == "https://api.mammouth.ai/v1"
-    assert gemini.model == "gemini-3.6-flash" and mammouth.model  # mammouth : modèle au choix
-    assert gemini.extra_body == {"reasoning_effort": "minimal"}
+    assert mammouth.model  # mammouth : modèle au choix
+    assert mammouth.extra_body == {"reasoning_effort": "minimal"}
     assert proxy.extra_body == {"reasoning_effort": "none"}
     assert proxy.base_url is None  # the proxy URL stays out of the file
 
 
-async def test_repository_config_runs_three_providers_in_parallel():
+async def test_repository_config_runs_two_providers_in_parallel():
     from auditor.llm.pool import ProviderPool
 
     settings = Settings.load(REPO_ROOT / "auditor.toml")
-    env = {"GEMINI_API_KEY": FAKE_KEY, "MAMMOUTH_API_KEY": FAKE_KEY,
+    env = {"MAMMOUTH_API_KEY": FAKE_KEY,
            "AUDITOR_PROXY_URL": "https://llm.test/llm/v1", "AUDITOR_PROXY_API_KEY": FAKE_KEY}
     async with ProviderPool.from_settings(settings, env) as pool:
-        assert [s.name for s in pool.active()] == ["gemini", "mammouth", "proxy"]  # Ollama en réserve
-        pool.get("gemini").breaker.trip()
-        assert [s.name for s in pool.active()] == ["mammouth", "proxy"]  # les deux autres continuent
+        assert [s.name for s in pool.active()] == ["mammouth", "proxy"]
+        pool.get("mammouth").breaker.trip()
+        assert [s.name for s in pool.active()] == ["proxy"]  # l'autre continue
 
 
 async def test_repository_config_without_cloud_keys_falls_back_to_proxy():
@@ -92,10 +91,10 @@ async def test_repository_config_without_cloud_keys_falls_back_to_proxy():
     settings = Settings.load(REPO_ROOT / "auditor.toml")
     env = {"AUDITOR_PROXY_URL": "https://llm.test/llm/v1", "AUDITOR_PROXY_API_KEY": FAKE_KEY}
     async with ProviderPool.from_settings(settings, env) as pool:
-        assert [s.name for s in pool.slots] == ["proxy", "ollama"]
+        assert [s.name for s in pool.slots] == ["proxy"]
         assert [s.name for s in pool.active()] == ["proxy"]
-        assert len(pool.config_errors) == 2
-        assert "GEMINI_API_KEY" in pool.config_errors[0] and "MAMMOUTH_API_KEY" in pool.config_errors[1]
+        assert len(pool.config_errors) == 1
+        assert "MAMMOUTH_API_KEY" in pool.config_errors[0]
 
 
 def test_missing_file():
@@ -116,7 +115,7 @@ def test_api_key_in_toml_is_rejected(tmp_path):
 
 
 def test_duplicate_provider_names(tmp_path):
-    text = VALID_TOML.replace('name = "ollama"', 'name = "proxy"')
+    text = VALID_TOML.replace('name = "fallback"', 'name = "proxy"')
     with pytest.raises(ConfigError, match="double"):
         Settings.load(write(tmp_path, text))
 

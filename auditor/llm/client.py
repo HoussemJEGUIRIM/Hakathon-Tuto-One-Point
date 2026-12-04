@@ -1,4 +1,4 @@
-"""Async client for an OpenAI-compatible API (the VPS proxy or a local Ollama)."""
+"""Async client for an OpenAI-compatible API (Mammouth AI or the VPS proxy)."""
 
 from __future__ import annotations
 

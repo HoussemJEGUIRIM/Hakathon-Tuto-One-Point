@@ -21,8 +21,8 @@ api_key_env = "AUDITOR_PROXY_API_KEY"
 model = "qwen3.5:4b"
 
 [[providers]]
-name = "ollama"
-base_url = "http://127.0.0.1:11434/v1"
+name = "fallback"
+base_url = "https://fallback.test/v1"
 model = "qwen3.5:4b"
 priority = 10
 health_mode = "models"
@@ -59,37 +59,37 @@ def slot(name, priority, ok=True):
 
 
 async def test_slots_sorted_by_priority():
-    pool = ProviderPool([slot("ollama", 10), slot("proxy", 0)])
-    assert [s.name for s in pool.slots] == ["proxy", "ollama"]
+    pool = ProviderPool([slot("fallback", 10), slot("proxy", 0)])
+    assert [s.name for s in pool.slots] == ["proxy", "fallback"]
 
 
 async def test_primary_active_when_healthy():
-    pool = ProviderPool([slot("proxy", 0), slot("ollama", 10)])
+    pool = ProviderPool([slot("proxy", 0), slot("fallback", 10)])
     statuses = await pool.startup_check()
     assert all(s.ok for s in statuses)
-    assert [s.name for s in pool.active()] == ["proxy"]  # Ollama reste en réserve
+    assert [s.name for s in pool.active()] == ["proxy"]  # fallback reste en réserve
 
 
 async def test_fallback_active_only_when_primary_down():
-    pool = ProviderPool([slot("proxy", 0, ok=False), slot("ollama", 10)])
+    pool = ProviderPool([slot("proxy", 0, ok=False), slot("fallback", 10)])
     await pool.startup_check()
     assert pool.get("proxy").breaker.state is CircuitState.OPEN
-    assert [s.name for s in pool.active()] == ["ollama"]
+    assert [s.name for s in pool.active()] == ["fallback"]
 
 
 async def test_no_provider_available():
-    pool = ProviderPool([slot("proxy", 0, ok=False), slot("ollama", 10, ok=False)])
+    pool = ProviderPool([slot("proxy", 0, ok=False), slot("fallback", 10, ok=False)])
     await pool.startup_check()
     assert pool.active() == []
 
 
 async def test_same_priority_providers_are_active_together():
-    pool = ProviderPool([slot("vps-a", 0), slot("vps-b", 0), slot("ollama", 10)])
+    pool = ProviderPool([slot("vps-a", 0), slot("vps-b", 0), slot("fallback", 10)])
     assert {s.name for s in pool.active()} == {"vps-a", "vps-b"}
 
 
 async def test_aclose_closes_every_client():
-    slots = [slot("proxy", 0), slot("ollama", 10)]
+    slots = [slot("proxy", 0), slot("fallback", 10)]
     async with ProviderPool(slots):
         pass
     assert all(s.client.closed for s in slots)
@@ -100,7 +100,7 @@ async def test_from_settings_skips_unconfigured_provider(tmp_path):
     path.write_text(TOML, encoding="utf-8")
     settings = Settings.load(path)
     async with ProviderPool.from_settings(settings, {}) as pool:
-        assert [s.name for s in pool.slots] == ["ollama"]
+        assert [s.name for s in pool.slots] == ["fallback"]
         assert len(pool.config_errors) == 1 and "AUDITOR_PROXY_URL" in pool.config_errors[0]
 
 
@@ -117,10 +117,10 @@ async def test_from_settings_resolves_env(tmp_path):
 
 
 def routed_transport(proxy_status=200):
-    """Return a transport simulating both the proxy and Ollama, routed by host."""
+    """Return a transport simulating both the proxy and fallback, routed by host."""
 
     def handler(request: httpx.Request):
-        """Answer as the POST-only proxy or as Ollama depending on the host."""
+        """Answer as the POST-only proxy or as fallback depending on the host."""
         if request.url.host == "vps.test":
             if request.method != "POST":
                 return httpx.Response(405)
@@ -153,7 +153,7 @@ async def test_ping_all_ok(ping_files, monkeypatch):
     code = await ping_command(str(config), str(env), 5, transport=routed_transport(), out=out)
     text = out.getvalue()
     assert code == 0
-    assert "proxy" in text and "ollama" in text
+    assert "proxy" in text and "fallback" in text
     assert "Provider actif : proxy" in text
     assert FAKE_KEY not in text
 
@@ -167,7 +167,7 @@ async def test_ping_falls_back_when_key_refused(ping_files, monkeypatch):
     text = out.getvalue()
     assert code == 0
     assert "KO" in text and "clé API refusée" in text
-    assert "Provider actif : ollama" in text
+    assert "Provider actif : fallback" in text
     assert FAKE_KEY not in text
 
 

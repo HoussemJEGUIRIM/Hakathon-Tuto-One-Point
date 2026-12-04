@@ -17,10 +17,7 @@ L'architecture détaillée, avec les diagrammes de classes et de séquences, est
 
 - Python **3.11+**
 - git (pour cloner les dépôts à auditer et pour `--git-commit`)
-- Au moins un accès LLM. Ils sont essayés dans cet ordre :
-  1. **Gemini** (principal) : une clé API [Google AI Studio](https://aistudio.google.com/apikey) ;
-  2. **le proxy VPS** (secours) : son URL et sa clé API ;
-  3. **Ollama en local** (dernier recours) : `ollama pull qwen3.5:4b`.
+- Au moins un accès LLM, utilisés en parallèle : **Mammouth AI** (une clé API) et/ou **le proxy VPS** (son URL et sa clé API).
 - Optionnel : [gitleaks](https://github.com/gitleaks/gitleaks), utilisé automatiquement s'il est dans le `PATH`.
 
 ### Installation
@@ -38,7 +35,6 @@ pip install -e ".[dev,web]"      # web : interface locale (FastAPI), facultative
 1. **Secrets** : copier `.env.example` vers `.env`, puis renseigner :
 
    ```dotenv
-   GEMINI_API_KEY=<clé AI Studio, AIza…>        # API Gemini de Google
    MAMMOUTH_API_KEY=<clé API Mammouth, sk-…>    # API Mammouth AI
    AUDITOR_PROXY_URL=https://<domaine>/llm/v1   # URL de base jusqu'à /v1 inclus
    AUDITOR_PROXY_API_KEY=<clé>                  # envoyée en "Authorization: Bearer"
@@ -55,27 +51,26 @@ pip install -e ".[dev,web]"      # web : interface locale (FastAPI), facultative
    | `[run] max_llm_calls` | Budget d'appels LLM (voir le calibrage ci-dessous) |
    | `[run] deadline` | Heure de fin de l'analyse LLM, ex. `"16:15"` |
    | `[run] report_every_s` | Intervalle entre deux rapports partiels |
-   | `[[providers]] priority` | Le plus petit est préféré. Seul le meilleur niveau disponible travaille, et tous les providers de ce niveau travaillent en parallèle : gemini, mammouth et proxy (0) ensemble, ollama (10) en dernier recours. |
-   | `[[providers]] model` | Modèle demandé, par exemple `gemini-3.6-flash` |
+   | `[[providers]] priority` | Le plus petit est préféré. Seul le meilleur niveau disponible travaille, et tous les providers de ce niveau travaillent en parallèle : mammouth et proxy (0) ensemble. Un provider de priorité plus élevée (ex. 10) ne sert qu'en secours. |
+   | `[[providers]] model` | Modèle demandé, par exemple `mistral-small` |
    | `[[providers]] extra_body` | Champs ajoutés à chaque requête, par exemple `reasoning_effort` |
    | `[[providers]] max_concurrency` | Nombre d'appels simultanés vers ce provider |
    | `[[providers]] health_mode` | `models` (GET `/models` puis mini complétion) ou `chat` (POST seulement) |
 
-### Trois providers en parallèle
+### Deux providers en parallèle
 
-`gemini`, `mammouth` et `proxy` ont la même priorité et `max_concurrency = 1` : trois appels LLM tournent en même temps, un par API, et se partagent la même file de morceaux. Le provider le plus rapide en traite le plus. Si l'un tombe (quota, panne, clé refusée), son circuit s'ouvre et les deux autres continuent. Ollama ne travaille que si les trois sont indisponibles.
+`mammouth` et `proxy` ont la même priorité et `max_concurrency = 1` : deux appels LLM tournent en même temps, un par API, et se partagent la même file de morceaux. Le provider le plus rapide en traite le plus. Si l'un tombe (quota, panne, clé refusée), son circuit s'ouvre et l'autre continue.
 
-- **gemini** : API de Google (`…/v1beta/openai`), clé AI Studio. L'offre gratuite est limitée à environ 5 requêtes par minute sur ce modèle : au-delà, HTTP 429, réessayé puis provider écarté 60 s.
 - **mammouth** : voir ci-dessous. Limite de 50 requêtes par minute et par clé.
 - **proxy** : modèle local du VPS, plus lent (10 à 25 s par morceau) et moins précis.
 
 ### Mammouth : crédits et confidentialité
 
 - **Endpoint** : Mammouth AI est appelé via son endpoint compatible OpenAI (`https://api.mammouth.ai/v1`), avec le même client que les autres providers. La clé se crée dans les paramètres API du compte Mammouth.
-- **Modèle** : `gemini-3.6-flash` (environ 1 s par appel). `GET /v1/models` donne la liste complète ; `gpt-6-luna` et `glm-5.3-flash` sont d'autres options bon marché.
-- **Réflexion du modèle** : `reasoning_effort = "minimal"` la réduit au minimum, pour qu'elle ne consomme pas les tokens de la réponse. Ce modèle n'accepte pas `"none"`. Pour qwen sur le proxy, c'est `"none"` qui la coupe.
+- **Modèle** : `mistral-small`. `GET /v1/models` donne la liste complète ; `gpt-6-luna` et `glm-5.3-flash` sont d'autres options bon marché.
+- **Réflexion du modèle** : `reasoning_effort = "minimal"` la réduit au minimum, pour qu'elle ne consomme pas les tokens de la réponse. Si un modèle refuse cette valeur (HTTP 400), essayer `"low"`. Pour qwen sur le proxy, c'est `"none"` qui la coupe.
 - **Crédits** : les appels sont payés sur les crédits API de l'abonnement, avec une limite de dépense sur 3 heures. Quand elle est atteinte, les erreurs 429 sont réessayées, puis mammouth est mis de côté et les autres providers continuent. Le crédit restant se consulte avec `GET https://api.mammouth.ai/key/info`.
-- **Confidentialité** : les morceaux de code sont envoyés à Mammouth, qui les transmet au fournisseur du modèle (Google pour Gemini). **Les secrets sont masqués avant tout envoi au LLM**, quel que soit le provider. L'analyse statique les détecte et les signale de son côté.
+- **Confidentialité** : les morceaux de code sont envoyés à Mammouth, qui les transmet au fournisseur du modèle (Mistral pour `mistral-small`). **Les secrets sont masqués avant tout envoi au LLM**, quel que soit le provider. L'analyse statique les détecte et les signale de son côté.
 
 ### Vérification
 
@@ -138,7 +133,7 @@ python -m auditor audit C:\audits\<repo> --deadline 16:15 --resume   # après un
 ```
 
 Pendant l'analyse, la progression s'affiche dans le terminal et dans `reports/<repo>/run.log`.
-Si un provider ne répond plus (panne, quota épuisé, clé refusée), les autres providers du même niveau continuent seuls (gemini, mammouth, proxy), puis Ollama prend le relais si les trois sont tombés. Si aucun provider ne répond, l'audit continue en analyse statique seule.
+Si un provider ne répond plus (panne, quota épuisé, clé refusée), l'autre provider du même niveau continue seul (mammouth ou proxy). Si aucun provider ne répond, l'audit continue en analyse statique seule.
 
 ### Logs
 
@@ -206,7 +201,6 @@ docker compose logs auditor        # URL avec le jeton (sauf si AUDITOR_WEB_TOKE
   - `./auditor.toml` pour la configuration.
 - **Secrets** : les clés LLM sont lues dans `.env`, qui n'est jamais copié dans l'image.
 - **Sur un serveur** : garder le port sur `127.0.0.1`, publier via un reverse proxy HTTPS (Caddy, Nginx…), et décommenter `--allowed-host=…` dans `docker-compose.yml`.
-- **Ollama sur la machine hôte** : dans `auditor.toml`, remplacer `127.0.0.1` par `host.docker.internal`.
 
 ---
 

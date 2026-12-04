@@ -7,27 +7,10 @@ max_llm_calls = 400
 # deadline = "16:30"        # heure locale, optionnel
 report_every_s = 300
 
-# Trois providers de même priorité (0) travaillent EN PARALLÈLE sur la même file de morceaux :
-# gemini (Google), mammouth et proxy VPS, un appel simultané chacun (3 au total). Le plus rapide prend
-# naturellement le plus de morceaux. Si l'un tombe (circuit ouvert), les deux autres continuent seuls.
-# Ollama local (10) ne travaille que si les trois sont indisponibles.
+# Deux providers de même priorité (0) travaillent EN PARALLÈLE sur la même file de morceaux :
+# mammouth et proxy VPS, un appel simultané chacun (2 au total). Le plus rapide prend
+# naturellement le plus de morceaux. Si l'un tombe (circuit ouvert), l'autre continue seul.
 # Seul le meilleur niveau de priorité disponible travaille ; un provider sans clé dans .env est ignoré.
-
-# Gemini via l'endpoint compatible OpenAI de Google AI Studio (clé AIza… en Bearer, GEMINI_API_KEY).
-# Offre gratuite : ~5 requêtes/min sur ce modèle, au-delà HTTP 429 (réessayé, puis provider écarté 60 s).
-[[providers]]
-name = "gemini"
-base_url = "https://generativelanguage.googleapis.com/v1beta/openai"
-api_key_env = "GEMINI_API_KEY"
-model = "Gemini-4-Live"
-priority = 0
-max_concurrency = 1
-request_timeout_s = 120
-health_mode = "models"
-
-[providers.extra_body]
-# gemini-3.6-flash accepte minimal | low | medium | high (pas "none").
-reasoning_effort = "minimal"
 
 # Mammouth AI, endpoint compatible OpenAI (clé sk-… en Bearer, MAMMOUTH_API_KEY), payé sur les crédits API
 # de l'abonnement. Limite : 50 requêtes/min par clé.
@@ -36,7 +19,7 @@ reasoning_effort = "minimal"
 name = "mammouth"
 base_url = "https://api.mammouth.ai/v1"
 api_key_env = "MAMMOUTH_API_KEY"
-model = "mistral-small"         # alternatives : gemini-3.6-flash (~1 s par appel), gpt-6-luna, glm-5.3-flash
+model = "mistral-small"         # alternatives : gpt-6-luna, glm-5.3-flash
 priority = 0
 max_concurrency = 1             # 1 appel à la fois ≈ 30-40 requêtes/min, sous la limite de 50
 request_timeout_s = 120
@@ -44,7 +27,7 @@ health_mode = "models"
 
 [providers.extra_body]
 # Réflexion au plus bas pour qu'elle ne consomme pas les max_tokens de la réponse.
-# gemini-3.6-flash accepte minimal | low | medium | high (pas "none") ; si HTTP 400, essayer "low".
+# Selon le modèle, "minimal" peut être refusé (HTTP 400) : essayer alors "low".
 reasoning_effort = "minimal"
 
 # Proxy LLM sur le VPS, endpoint compatible OpenAI /v1/{path}, clé en Bearer.
@@ -61,17 +44,4 @@ health_mode = "models"          # GET /v1/models puis mini complétion en POST
 
 [providers.extra_body]
 # Coupe la réflexion de qwen3.5 : sinon elle consomme les max_tokens (réponses vides, JSON coupé).
-reasoning_effort = "none"
-
-# Dernier recours : Ollama local, utilisé seulement si gemini, mammouth et le proxy sont tous indisponibles.
-[[providers]]
-name = "ollama"
-base_url = "http://127.0.0.1:11434/v1"
-model = "qwen3.5:4b"
-priority = 10
-max_concurrency = 1
-request_timeout_s = 900         # 1re réponse > 5 min possible sans GPU
-health_mode = "models"
-
-[providers.extra_body]
 reasoning_effort = "none"

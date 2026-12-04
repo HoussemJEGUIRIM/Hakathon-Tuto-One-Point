@@ -33,7 +33,7 @@ class SecretMaskingFormatter(logging.Formatter):
 
 
 def _task_name() -> str:
-    """Return the current asyncio task name (e.g. ``llm-gemini-0``), or ``-`` outside a task."""
+    """Return the current asyncio task name (e.g. ``llm-mammouth-0``), or ``-`` outside a task."""
     try:
         task = asyncio.current_task()
     except RuntimeError:

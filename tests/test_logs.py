@@ -75,15 +75,15 @@ def test_circuit_breaker_transitions_are_logged():
     console = io.StringIO()
     setup_logging("info", None, stream=console)
     now = [0.0]
-    breaker = CircuitBreaker(failure_threshold=1, cooldown_s=10, clock=lambda: now[0], name="gemini")
+    breaker = CircuitBreaker(failure_threshold=1, cooldown_s=10, clock=lambda: now[0], name="mammouth")
     breaker.record_failure()
     now[0] = 11
     assert breaker.allow()
     breaker.record_success()
     text = console.getvalue()
-    assert "[gemini] circuit ouvert" in text
-    assert "[gemini] circuit semi-ouvert" in text
-    assert "[gemini] circuit refermé" in text
+    assert "[mammouth] circuit ouvert" in text
+    assert "[mammouth] circuit semi-ouvert" in text
+    assert "[mammouth] circuit refermé" in text
 
 
 async def test_client_logs_requests_and_retries(make_client):

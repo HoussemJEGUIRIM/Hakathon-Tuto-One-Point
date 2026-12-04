@@ -331,7 +331,7 @@ async def run_workers(pool, scheduler, timeout=5, **kwargs):
 
 async def test_primary_does_the_work_while_fallback_stays_idle():
     primary = FakeLLM("proxy", responder=finding_when(r"db\.query", "SEC-SQL-INJECTION"))
-    fallback = FakeLLM("ollama")
+    fallback = FakeLLM("fallback")
     pool = fake_pool((primary, 0), (fallback, 10))
     workers, findings, done = await run_workers(pool, scheduled(6))
     assert primary.calls == 6 and fallback.calls == 0
@@ -341,17 +341,17 @@ async def test_primary_does_the_work_while_fallback_stays_idle():
 
 async def test_fallback_takes_over_when_primary_fails():
     primary = FakeLLM("proxy", responder=lambda m: LLMUnavailableError("Wi-Fi coupé", provider="proxy"))
-    fallback = FakeLLM("ollama")
+    fallback = FakeLLM("fallback")
     pool = fake_pool((primary, 0), (fallback, 10))
     workers, _, done = await run_workers(pool, scheduled(8))
     assert pool.get("proxy").breaker.state is CircuitState.OPEN
     assert len(done) == len(set(done)) == 8  # every item analysed exactly once
-    assert workers.stats.by_provider["ollama"] == 8 and workers.stats.failures >= 3
+    assert workers.stats.by_provider["fallback"] == 8 and workers.stats.failures >= 3
 
 
 async def test_auth_error_trips_the_provider_immediately():
     primary = FakeLLM("proxy", responder=lambda m: LLMAuthError("clé refusée", provider="proxy"))
-    fallback = FakeLLM("ollama")
+    fallback = FakeLLM("fallback")
     pool = fake_pool((primary, 0), (fallback, 10), max_concurrency=1)
     workers, _, done = await run_workers(pool, scheduled(3))
     assert primary.calls == 1 and len(done) == 3 and workers.stats.failures == 0
