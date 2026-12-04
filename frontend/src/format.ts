@@ -1,8 +1,10 @@
 import type { Counts, Severity } from "./api/types";
 import { AXES } from "./api/types";
 
-const dateFormat = new Intl.DateTimeFormat("fr-FR", { dateStyle: "medium", timeStyle: "short" });
-const timeFormat = new Intl.DateTimeFormat("fr-FR", { timeStyle: "short" });
+// Heures toujours affichées à l'heure de Paris, quel que soit le fuseau du navigateur.
+const TIME_ZONE = "Europe/Paris";
+const dateFormat = new Intl.DateTimeFormat("fr-FR", { dateStyle: "medium", timeStyle: "short", timeZone: TIME_ZONE });
+const timeFormat = new Intl.DateTimeFormat("fr-FR", { timeStyle: "short", timeZone: TIME_ZONE });
 
 export function formatDate(iso: string | null | undefined): string {
   if (!iso) return "—";

@@ -86,7 +86,7 @@ class Job:
         """Return what the client may see (no server path)."""
 
         def iso(value: datetime | None) -> str | None:
-            return value.isoformat(timespec="seconds") if value else None
+            return value.astimezone().isoformat(timespec="seconds") if value else None
 
         data: dict[str, Any] = {
             "id": self.id,
@@ -232,6 +232,12 @@ class JobManager:
         elif job.task is not None:
             job.task.cancel()
         return True
+
+    def writes_to(self, report_dir: Path) -> bool:
+        """Whether a queued or running job writes its report in ``report_dir``."""
+        target = report_dir.resolve()
+        return any(job.state in (JobState.QUEUED, JobState.RUNNING) and job.out_dir.resolve() == target
+                   for job in self._jobs.values())
 
     # ------------------------------------------------------------------ internals
 

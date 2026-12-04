@@ -24,6 +24,9 @@ export function setUnauthorizedHandler(handler: () => void): void {
   onUnauthorized = handler;
 }
 
+/** Préfixe de publication (« / » ou « /sous-chemin/ »), fixé au build par VITE_BASE. */
+const BASE = import.meta.env.BASE_URL.replace(/\/$/, "");
+
 function authHeaders(): Record<string, string> {
   const token = getToken();
   return token ? { Authorization: `Bearer ${token}` } : {};
@@ -46,7 +49,7 @@ async function errorFrom(response: Response): Promise<ApiError> {
 }
 
 async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
-  const response = await fetch(path, {
+  const response = await fetch(BASE + path, {
     ...init,
     headers: { ...authHeaders(), ...(init.headers ?? {}) },
     credentials: "omit",
@@ -65,7 +68,7 @@ function json(body: unknown): RequestInit {
 function upload(form: FormData, onProgress?: (ratio: number) => void): Promise<UploadInfo> {
   return new Promise((resolve, reject) => {
     const xhr = new XMLHttpRequest();
-    xhr.open("POST", "/api/uploads");
+    xhr.open("POST", `${BASE}/api/uploads`);
     const token = getToken();
     if (token) xhr.setRequestHeader("Authorization", `Bearer ${token}`);
     xhr.responseType = "json";
@@ -98,6 +101,7 @@ export const api = {
   health: () => request<Health>("/api/health"),
   history: () => request<RunSummary[]>("/api/history"),
   run: (id: string) => request<AuditReport>(`/api/history/${encodeURIComponent(id)}`),
+  deleteRun: (id: string) => request<void>(`/api/history/${encodeURIComponent(id)}`, { method: "DELETE" }),
   browse: (path = "") => request<FolderListing>(`/api/fs?path=${encodeURIComponent(path)}`),
   createAudit: (body: AuditCreate) => request<Job>("/api/audits", json(body)),
   jobs: () => request<Job[]>("/api/audits"),
@@ -122,7 +126,7 @@ export const api = {
 
   /** Télécharge AUDIT.md (le jeton passe en en-tête, donc pas de simple lien). */
   async downloadMarkdown(id: string, repoName: string): Promise<void> {
-    const response = await fetch(`/api/history/${encodeURIComponent(id)}/audit.md`, {
+    const response = await fetch(`${BASE}/api/history/${encodeURIComponent(id)}/audit.md`, {
       headers: authHeaders(),
       credentials: "omit",
     });

@@ -1,0 +1,30 @@
+# Override pour la publication sous https://jeguirim-houssem.com/hakathon_one_point/
+#
+#   docker compose -f docker-compose.yml -f deploy/docker-compose.hakathon.yml up -d --build
+#   sudo ./deploy/nginx-reload.sh
+#
+# Le jeton d'accès (AUDITOR_WEB_TOKEN, 32 caractères min.) est dans .env.
+
+services:
+  auditor:
+    build:
+      context: .   # relatif au docker-compose.yml de base (racine du dépôt)
+      args:
+        VITE_BASE: /hakathon_one_point/
+    image: auditor:hakathon_one_point
+    container_name: hakathon-one-point
+    # Accès en écriture à ./reports (groupe de l'utilisateur hôte, gid 1000, droits 775).
+    group_add:
+      - "1000"
+    # Docker installé en snap : no-new-privileges fait échouer exec (« operation not permitted »).
+    # Le reste du durcissement (cap_drop ALL, read_only, utilisateur non-root) est conservé.
+    security_opt: !reset []
+    command:
+      - serve
+      - --host=0.0.0.0
+      - --port=8765
+      - --allow-root=/data/repos
+      - --uploads-dir=/data/uploads
+      - --reports-dir=/app/reports
+      - --static-dir=/app/frontend/dist
+      - --allowed-host=jeguirim-houssem.com

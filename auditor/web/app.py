@@ -172,6 +172,20 @@ def create_app(settings: WebSettings | None = None, *,
             raise HTTPException(404, "analyse introuvable")
         return data
 
+    @app.delete("/api/history/{run_id}", status_code=204)
+    async def delete_history(run_id: str) -> None:
+        identifier = _checked(run_id, _RUN_ID)
+        report_dir = await asyncio.to_thread(history.report_dir, identifier)
+        if report_dir is None:
+            raise HTTPException(404, "analyse introuvable")
+        if jobs.writes_to(report_dir):
+            raise HTTPException(409, "analyse en cours : annulez-la avant de la supprimer")
+        try:
+            await asyncio.to_thread(history.delete, identifier)
+        except OSError as error:
+            logger.warning("suppression du rapport %s impossible : %s", identifier, error)
+            raise HTTPException(500, "suppression impossible (droits sur le dossier des rapports ?)") from error
+
     @app.get("/api/history/{run_id}/audit.md")
     async def get_markdown(run_id: str) -> PlainTextResponse:
         text = await asyncio.to_thread(history.markdown, _checked(run_id, _RUN_ID))

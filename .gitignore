@@ -25,3 +25,4 @@ logs/
 frontend/node_modules/
 frontend/dist/
 frontend/*.tsbuildinfo
+nginx-reload.sh

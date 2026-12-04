@@ -8,7 +8,9 @@ WORKDIR /build
 COPY frontend/package.json frontend/package-lock.json ./
 RUN npm ci --no-audit --no-fund
 COPY frontend/ ./
-RUN npm run build
+# Sous-chemin de publication derrière un reverse proxy (ex. /hakathon_one_point/) ; « / » par défaut.
+ARG VITE_BASE=/
+RUN VITE_BASE="$VITE_BASE" npm run build
 
 # ---------------------------------------------------------------- 2. dépendances Python
 FROM python:3.13-slim AS python-deps
@@ -26,7 +28,8 @@ LABEL org.opencontainers.image.title="auditor" \
 
 ENV PATH="/opt/venv/bin:$PATH" \
     PYTHONDONTWRITEBYTECODE=1 \
-    PYTHONUNBUFFERED=1
+    PYTHONUNBUFFERED=1 \
+    TZ=Europe/Paris
 
 # Utilisateur sans privilèges ; aucun outil superflu (ni git, ni compilateur, ni shell de build).
 RUN groupadd --system --gid 10001 auditor \

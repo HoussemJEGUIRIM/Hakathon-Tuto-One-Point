@@ -66,7 +66,7 @@ class ProgressSnapshot:
         data = {name: getattr(self, name) for name in self.__dataclass_fields__}
         data["by_provider"] = dict(self.by_provider)
         for key in ("eta", "deadline"):
-            data[key] = data[key].isoformat() if data[key] else None
+            data[key] = data[key].astimezone().isoformat(timespec="seconds") if data[key] else None
         return data
 
 

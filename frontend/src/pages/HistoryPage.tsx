@@ -15,6 +15,26 @@ export function HistoryPage() {
   const jobs = useAsync(() => api.jobs(), []);
   const [query, setQuery] = useState("");
   const [sort, setSort] = useState<SortKey>("date");
+  const [deleting, setDeleting] = useState<string | null>(null);
+  const [deleteError, setDeleteError] = useState<unknown>(null);
+  const [notice, setNotice] = useState("");
+
+  async function remove(run: RunSummary) {
+    const label = `${run.repo_name} du ${formatDate(run.started_at)}`;
+    if (!window.confirm(`Supprimer définitivement l'analyse ${label} ?\nLe rapport (AUDIT.md, findings.json) sera effacé.`)) return;
+    setDeleting(run.id);
+    setDeleteError(null);
+    setNotice("");
+    try {
+      await api.deleteRun(run.id);
+      setNotice(`Analyse ${label} supprimée.`);
+      history.reload();
+    } catch (error) {
+      setDeleteError(error);
+    } finally {
+      setDeleting(null);
+    }
+  }
 
   const runs = useMemo(() => {
     const needle = query.trim().toLowerCase();
@@ -73,6 +93,10 @@ export function HistoryPage() {
       </div>
 
       <ErrorMessage error={history.error} />
+      <ErrorMessage error={deleteError} />
+      <p className="visually-hidden" role="status" aria-live="polite">
+        {notice}
+      </p>
       {history.loading && !history.data && <p aria-live="polite">Chargement…</p>}
       {history.data && runs.length === 0 && (
         <p className="empty">
@@ -95,6 +119,9 @@ export function HistoryPage() {
                 <th scope="col">Constats</th>
                 <th scope="col">Statut</th>
                 <th scope="col">LLM</th>
+                <th scope="col">
+                  <span className="visually-hidden">Actions</span>
+                </th>
               </tr>
             </thead>
             <tbody>
@@ -124,6 +151,17 @@ export function HistoryPage() {
                   </td>
                   <td className="small">
                     {run.llm_calls > 0 ? `${run.llm_calls} appels · ${run.providers_used.join(", ") || "—"}` : "statique seul"}
+                  </td>
+                  <td>
+                    <button
+                      type="button"
+                      className="button button--danger button--small"
+                      onClick={() => remove(run)}
+                      disabled={deleting !== null}
+                      aria-label={`Supprimer l'analyse ${run.repo_name} du ${formatDate(run.started_at)}`}
+                    >
+                      {deleting === run.id ? "Suppression…" : "Supprimer"}
+                    </button>
                   </td>
                 </tr>
               ))}

@@ -10,6 +10,7 @@ import hashlib
 import json
 import logging
 import os
+import shutil
 import threading
 from dataclasses import asdict, dataclass, field
 from datetime import datetime
@@ -20,6 +21,8 @@ logger = logging.getLogger(__name__)
 
 FINDINGS_FILE = "findings.json"
 MARKDOWN_FILE = "AUDIT.md"
+# Everything an audit writes in its report directory (deleted with the run).
+REPORT_FILES = (FINDINGS_FILE, MARKDOWN_FILE, "run.log", ".checkpoint")
 MAX_REPORT_BYTES = 50 * 1024 * 1024
 
 
@@ -66,6 +69,16 @@ class RunSummary:
     def to_dict(self) -> dict[str, Any]:
         """Return a JSON-friendly dict."""
         return asdict(self)
+
+
+def _with_offset(value: Any) -> Any:
+    """Add the server's UTC offset to a naive ISO timestamp, so that browsers read it unambiguously."""
+    if not isinstance(value, str):
+        return value
+    try:
+        return datetime.fromisoformat(value).astimezone().isoformat(timespec="seconds")
+    except ValueError:
+        return value
 
 
 def run_id(relative_dir: str) -> str:
@@ -127,7 +140,35 @@ class HistoryIndex:
     def load(self, identifier: str) -> dict[str, Any] | None:
         """Return the full ``findings.json`` of a run, or ``None`` if unknown."""
         report_dir = self.report_dir(identifier)
-        return _read_json(report_dir / FINDINGS_FILE) if report_dir else None
+        data = _read_json(report_dir / FINDINGS_FILE) if report_dir else None
+        meta = data.get("meta") if isinstance(data, dict) else None
+        if isinstance(meta, dict):
+            for key in ("started_at", "finished_at"):
+                meta[key] = _with_offset(meta.get(key))
+        return data
+
+    def delete(self, identifier: str) -> bool:
+        """Delete the report files of a known run; ``False`` if the run is unknown.
+
+        Only the files the auditor writes are removed, so that a report nested in a sub-folder (another
+        run of the same repository) is kept. The folder itself goes when nothing else is left in it.
+        """
+        report_dir = self.report_dir(identifier)
+        if report_dir is None:
+            return False
+        for name in REPORT_FILES:
+            path = report_dir / name
+            if path.is_dir() and not path.is_symlink():
+                shutil.rmtree(path)
+            elif path.exists() or path.is_symlink():
+                path.unlink()
+        if report_dir != self.reports_dir and not any(report_dir.iterdir()):
+            report_dir.rmdir()
+        with self._lock:
+            self._cache.pop(identifier, None)
+            self._dirs.pop(identifier, None)
+        logger.info("rapport supprimé : %s", report_dir.relative_to(self.reports_dir).as_posix())
+        return True
 
     def markdown(self, identifier: str) -> str | None:
         """Return ``AUDIT.md`` of a run, or ``None`` if unknown or missing."""
@@ -164,8 +205,8 @@ class HistoryIndex:
                 id=identifier,
                 repo_name=str(meta.get("repo_name") or report_dir.name),
                 report_dir=relative,
-                started_at=started.isoformat(timespec="seconds"),
-                finished_at=finished.isoformat(timespec="seconds"),
+                started_at=started.astimezone().isoformat(timespec="seconds"),
+                finished_at=finished.astimezone().isoformat(timespec="seconds"),
                 duration_s=round((finished - started).total_seconds(), 1),
                 partial=bool(meta.get("partial")),
                 partial_reason=str(meta.get("partial_reason") or ""),

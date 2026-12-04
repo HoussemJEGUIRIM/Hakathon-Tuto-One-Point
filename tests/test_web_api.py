@@ -150,6 +150,52 @@ def test_history_detail_markdown_and_unknown_ids(client):
         assert client.get(f"/api/history/{bad}", headers=AUTH).status_code == 404
 
 
+def test_delete_run_removes_its_report_only(client, env):
+    reports = env["reports"]
+    nested = reports / "demo" / "20261204-101010"
+    nested.mkdir()
+    (nested / "findings.json").write_text(json.dumps(report(started="2026-12-04T10:10:10")), encoding="utf-8")
+    (reports / "demo" / "notes.txt").write_text("à garder", encoding="utf-8")
+    identifier = run_id("demo")
+
+    assert client.delete(f"/api/history/{identifier}", headers=AUTH).status_code == 204
+    assert not (reports / "demo" / "findings.json").exists() and not (reports / "demo" / "AUDIT.md").exists()
+    assert not (reports / "demo" / ".checkpoint").exists()
+    assert (reports / "demo" / "notes.txt").exists() and (nested / "findings.json").exists()
+    runs = client.get("/api/history", headers=AUTH).json()
+    assert [r["report_dir"] for r in runs] == ["demo/20261204-101010"]
+    assert client.get(f"/api/history/{identifier}", headers=AUTH).status_code == 404
+    assert client.delete(f"/api/history/{identifier}", headers=AUTH).status_code == 404
+
+
+def test_delete_run_removes_an_emptied_folder(client, env):
+    assert client.delete(f"/api/history/{run_id('demo')}", headers=AUTH).status_code == 204
+    assert not (env["reports"] / "demo").exists() and env["reports"].is_dir()
+
+
+def test_delete_run_is_guarded(client, env):
+    for bad in ("..%2F..%2Fetc", "demo", run_id("demo/.checkpoint"), run_id("broken")):
+        assert client.delete(f"/api/history/{bad}", headers=AUTH).status_code == 404
+    assert client.delete(f"/api/history/{run_id('demo')}").status_code == 401
+    response = client.delete(f"/api/history/{run_id('demo')}", headers={**AUTH, "Origin": "https://evil.example"})
+    assert response.status_code == 403
+    assert (env["reports"] / "demo" / "findings.json").exists()
+
+
+def test_delete_run_refused_while_an_audit_writes_there(env):
+    from auditor.web.jobs import AuditRequest
+
+    app = create_app(env["settings"])
+    with TestClient(app, base_url="http://127.0.0.1:8765") as test_client:
+        job = app.state.jobs.submit(AuditRequest(repo_path=env["root"], repo_name="x", source="local", use_llm=False))
+        job.out_dir = env["reports"] / "demo"
+        if job.state.value in ("queued", "running"):
+            response = test_client.delete(f"/api/history/{run_id('demo')}", headers=AUTH)
+            assert response.status_code == 409
+            assert (env["reports"] / "demo" / "findings.json").exists()
+        app.state.jobs.cancel(job.id)
+
+
 # --------------------------------------------------------------------------- local folders
 
 
