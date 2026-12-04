@@ -187,7 +187,9 @@ def test_delete_run_refused_while_an_audit_writes_there(env):
 
     app = create_app(env["settings"])
     with TestClient(app, base_url="http://127.0.0.1:8765") as test_client:
-        job = app.state.jobs.submit(AuditRequest(repo_path=env["root"], repo_name="x", source="local", use_llm=False))
+        job = app.state.jobs.submit(
+            AuditRequest(repo_path=env["root"], repo_name="x", source="local", use_llm=False)
+        )
         job.out_dir = env["reports"] / "demo"
         if job.state.value in ("queued", "running"):
             response = test_client.delete(f"/api/history/{run_id('demo')}", headers=AUTH)

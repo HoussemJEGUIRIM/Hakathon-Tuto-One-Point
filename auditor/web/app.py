@@ -184,7 +184,9 @@ def create_app(settings: WebSettings | None = None, *,
             await asyncio.to_thread(history.delete, identifier)
         except OSError as error:
             logger.warning("suppression du rapport %s impossible : %s", identifier, error)
-            raise HTTPException(500, "suppression impossible (droits sur le dossier des rapports ?)") from error
+            raise HTTPException(
+                500, "suppression impossible (droits sur le dossier des rapports ?)"
+            ) from error
 
     @app.get("/api/history/{run_id}/audit.md")
     async def get_markdown(run_id: str) -> PlainTextResponse:

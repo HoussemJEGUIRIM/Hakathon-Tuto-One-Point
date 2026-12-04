@@ -104,7 +104,8 @@ class UploadInfo:
     def public(self) -> dict[str, object]:
         """Return what the client may see (no server path)."""
         return {"upload_id": self.id, "name": self.name, "files": self.files, "bytes": self.bytes,
-                "skipped": self.skipped, "created_at": self.created_at.astimezone().isoformat(timespec="seconds")}
+                "skipped": self.skipped,
+                "created_at": self.created_at.astimezone().isoformat(timespec="seconds")}
 
 
 class _Budget:
