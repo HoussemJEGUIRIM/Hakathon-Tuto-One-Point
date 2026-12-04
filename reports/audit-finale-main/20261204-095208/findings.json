@@ -1,0 +1,1157 @@
+{
+  "meta": {
+    "repo_name": "audit-finale-main",
+    "repo_path": "/data/uploads/3214aed4ce7d4c94b81ee8dcb5372dee/src/audit-finale-main",
+    "repo_commit": null,
+    "started_at": "2026-12-04T09:56:13.553635",
+    "finished_at": "2026-12-04T09:58:07.657367",
+    "providers_used": [
+      "mammouth",
+      "proxy"
+    ],
+    "model": "mistral-small",
+    "llm_calls": 29,
+    "llm_failures": 0,
+    "partial": false,
+    "partial_reason": ""
+  },
+  "coverage": {
+    "files_total": 20,
+    "files_static_scanned": 20,
+    "chunks_analyzed_by_axis": {
+      "security": 10,
+      "green_it": 10,
+      "accessibility": 5
+    },
+    "chunks_skipped_by_axis": {},
+    "skipped_items": [],
+    "skipped_dirs": [],
+    "external_tools": [],
+    "errors": [],
+    "llm_enabled": true
+  },
+  "findings": {
+    "reported": [
+      {
+        "axis": "accessibility",
+        "rule_id": "A11Y-LINK-TEXT",
+        "title": "Lien sans texte accessible (icône uniquement)",
+        "severity": "critical",
+        "location": {
+          "file": "views/partials/entete.ejs",
+          "line": 16,
+          "end_line": null
+        },
+        "evidence": "<a href=\"/\"><i class=\"fa-solid fa-car\"></i></a>",
+        "recommendation": "Ajouter un attribut aria-label ou un texte caché visuellement : <a href=\"/\" aria-label=\"Accueil\"><i class=\"fa-solid fa-car\"></i><span class=\"sr-only\">Accueil</span></a> avec CSS .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }",
+        "sources": [
+          "llm"
+        ],
+        "confidence": 0.6,
+        "occurrences": [
+          {
+            "file": "views/partials/entete.ejs",
+            "line": 17,
+            "end_line": null
+          }
+        ],
+        "id": "A11Y-96879993"
+      },
+      {
+        "axis": "accessibility",
+        "rule_id": "A11Y-KEYBOARD",
+        "title": "Élément cliquable non accessible au clavier",
+        "severity": "critical",
+        "location": {
+          "file": "views/trajet.ejs",
+          "line": 14,
+          "end_line": null
+        },
+        "evidence": "<a href=\"#\" class=\"bouton\" onclick=\"reserver(<%= trajet.id %>); return false;\">Réserver</a>",
+        "recommendation": "Remplacer l'attribut onclick par un gestionnaire d'événements JavaScript standard ou utiliser un élément button natif. Exemple : <button type=\"button\" onclick=\"reserver(<%= trajet.id %>)\">Réserver</button> ou ajouter un écouteur d'événement keydown/keyup.",
+        "sources": [
+          "llm"
+        ],
+        "confidence": 0.6,
+        "occurrences": [],
+        "id": "A11Y-97b29f8c"
+      },
+      {
+        "axis": "green_it",
+        "rule_id": "GREEN-REQUEST-IN-LOOP",
+        "title": "Interrogation périodique du serveur (polling)",
+        "severity": "critical",
+        "location": {
+          "file": "public/js/carte.js",
+          "line": 7,
+          "end_line": null
+        },
+        "evidence": "setInterval(function () {",
+        "recommendation": "Remplacer le polling par un système d'événements côté serveur (WebSocket, Server-Sent Events) ou augmenter significativement l'intervalle de rafraîchissement (par exemple 30 secondes au lieu de 2 secondes).",
+        "sources": [
+          "llm",
+          "static"
+        ],
+        "confidence": 0.8,
+        "occurrences": [],
+        "id": "GREEN-08e8c979"
+      },
+      {
+        "axis": "security",
+        "rule_id": "SEC-ENV-COMMITTED",
+        "title": "Fichier d'environnement versionné (.env)",
+        "severity": "critical",
+        "location": {
+          "file": ".env",
+          "line": null,
+          "end_line": null
+        },
+        "evidence": ".env présent dans le dépôt",
+        "recommendation": "Retirer le fichier du dépôt et de l'historique, l'ajouter au .gitignore, révoquer les secrets qu'il contient et fournir un .env.example sans valeurs.",
+        "sources": [
+          "static"
+        ],
+        "confidence": 0.95,
+        "occurrences": [],
+        "id": "SEC-1fb1ce62"
+      },
+      {
+        "axis": "security",
+        "rule_id": "SEC-SECRET",
+        "title": "Secret en clair : valeur de « SESSION_SECRET »",
+        "severity": "critical",
+        "location": {
+          "file": ".env",
+          "line": 2,
+          "end_line": null
+        },
+        "evidence": "SESSION_SECRET=covo****",
+        "recommendation": "Ne pas commiter les fichiers .env dans le dépôt. Utiliser des variables d'environnement ou un gestionnaire de secrets (comme HashiCorp Vault, AWS Secrets Manager). Pour le secret de session, le générer aléatoirement et le stocker dans un coffre-fort de secrets, puis l'injecter au runtime via des variables d'environnement sécurisées.",
+        "sources": [
+          "llm",
+          "static"
+        ],
+        "confidence": 0.98,
+        "occurrences": [
+          {
+            "file": ".env",
+            "line": 3,
+            "end_line": null
+          }
+        ],
+        "id": "SEC-d5a533d0"
+      },
+      {
+        "axis": "security",
+        "rule_id": "SEC-SQL-INJECTION",
+        "title": "Injection SQL dans la création de table",
+        "severity": "critical",
+        "location": {
+          "file": "db.js",
+          "line": 6,
+          "end_line": null
+        },
+        "evidence": "db.run(`CREATE TABLE IF NOT EXISTS reservations (id INTEGER PRIMARY KEY, trajet_id INTEGER, passager_id INTEGER)`);",
+        "recommendation": "Utilisez des variables pour les noms de colonnes ou évitez l'interpolation directe dans les requêtes SQL. Préférez une construction sécurisée ou un script d'initialisation séparé.",
+        "sources": [
+          "llm"
+        ],
+        "confidence": 0.6,
+        "occurrences": [
+          {
+            "file": "db.js",
+            "line": 8,
+            "end_line": null
+          },
+          {
+            "file": "db.js",
+            "line": 10,
+            "end_line": null
+          },
+          {
+            "file": "db.js",
+            "line": 11,
+            "end_line": null
+          }
+        ],
+        "id": "SEC-e57ae25e"
+      },
+      {
+        "axis": "security",
+        "rule_id": "SEC-AUTH",
+        "title": "Route sensible sans vérification d'authentification",
+        "severity": "critical",
+        "location": {
+          "file": "routes/compte.js",
+          "line": 11,
+          "end_line": null
+        },
+        "evidence": "router.post(\"/connexion\", function (req, res, next) {",
+        "recommendation": "S'assurer que la route /connexion est accessible sans authentification (ce qui semble être le cas ici) ou ajouter une vérification explicite.",
+        "sources": [
+          "llm"
+        ],
+        "confidence": 0.6,
+        "occurrences": [],
+        "id": "SEC-b17ac8c2"
+      },
+      {
+        "axis": "security",
+        "rule_id": "SEC-AUTH",
+        "title": "Route sensible sans vérification d'authentification",
+        "severity": "critical",
+        "location": {
+          "file": "routes/compte.js",
+          "line": 21,
+          "end_line": null
+        },
+        "evidence": "router.post(\"/mot-de-passe-oublie\", function (req, res) {",
+        "recommendation": "Ajouter une vérification d'authentification ou s'assurer que cette route est accessible sans authentification (ce qui semble être le cas ici).",
+        "sources": [
+          "llm"
+        ],
+        "confidence": 0.6,
+        "occurrences": [],
+        "id": "SEC-afb0b8df"
+      },
+      {
+        "axis": "security",
+        "rule_id": "SEC-SQL-INJECTION",
+        "title": "Requête SQL construite par concaténation",
+        "severity": "critical",
+        "location": {
+          "file": "routes/trajets.js",
+          "line": 17,
+          "end_line": null
+        },
+        "evidence": "const sql = \"SELECT t.*, m.prenom, m.telephone, m.email, m.avatar FROM trajets t JOIN membres m ON m.id = t.conducteur_id \" +",
+        "recommendation": "Utiliser des requêtes paramétrées avec des placeholders (?) et passer les valeurs en tableau séparé.",
+        "sources": [
+          "llm",
+          "static"
+        ],
+        "confidence": 0.98,
+        "occurrences": [
+          {
+            "file": "routes/trajets.js",
+            "line": 18,
+            "end_line": null
+          }
+        ],
+        "id": "SEC-a5cfae07"
+      },
+      {
+        "axis": "security",
+        "rule_id": "SEC-XSS",
+        "title": "Injection de HTML non échappé (XSS)",
+        "severity": "critical",
+        "location": {
+          "file": "routes/trajets.js",
+          "line": 23,
+          "end_line": null
+        },
+        "evidence": "liste = lignes.filter(function (trajet) { return eval(req.query.filtre); });",
+        "recommendation": "Ne jamais utiliser eval() sur des données non fiables. Utiliser des fonctions de filtrage sûres ou une bibliothèque de validation.",
+        "sources": [
+          "llm",
+          "static"
+        ],
+        "confidence": 0.85,
+        "occurrences": [],
+        "id": "SEC-032a81d3"
+      },
+      {
+        "axis": "security",
+        "rule_id": "SEC-SECRET",
+        "title": "Clé secrète de session en dur dans le code",
+        "severity": "critical",
+        "location": {
+          "file": "server.js",
+          "line": 14,
+          "end_line": null
+        },
+        "evidence": "secret: process.env.SESSION_SECRET || \"covoit-beaulieu-2024\",",
+        "recommendation": "Utiliser uniquement la variable d'environnement SESSION_SECRET et supprimer le fallback en dur. Configurer SESSION_SECRET dans les variables d'environnement du serveur.",
+        "sources": [
+          "llm"
+        ],
+        "confidence": 0.6,
+        "occurrences": [],
+        "id": "SEC-aa3a68e3"
+      },
+      {
+        "axis": "security",
+        "rule_id": "SEC-XSS",
+        "title": "Scripting intersite (XSS) via commentaire non échappé",
+        "severity": "critical",
+        "location": {
+          "file": "views/trajet.ejs",
+          "line": 22,
+          "end_line": null
+        },
+        "evidence": "<p><%- c.texte %></p>",
+        "recommendation": "Remplacer `<%- c.texte %>` par `<%= c.texte %>` pour échapper automatiquement le contenu ou utiliser un filtre de nettoyage comme DOMPurify si le contenu doit contenir du HTML légitime.",
+        "sources": [
+          "llm"
+        ],
+        "confidence": 0.6,
+        "occurrences": [],
+        "id": "SEC-44894bff"
+      },
+      {
+        "axis": "accessibility",
+        "rule_id": "A11Y-CONTRAST",
+        "title": "Contraste de texte insuffisant (2.1:1)",
+        "severity": "major",
+        "location": {
+          "file": "public/css/style.css",
+          "line": 69,
+          "end_line": null
+        },
+        "evidence": ".bouton { color: #fff; … }",
+        "recommendation": "Assurer un contraste d'au moins 4,5:1 entre le texte et son fond (3:1 pour le texte large) (RGAA 3.2, WCAG 1.4.3).",
+        "sources": [
+          "static"
+        ],
+        "confidence": 0.85,
+        "occurrences": [],
+        "id": "A11Y-c97fe3c9"
+      },
+      {
+        "axis": "accessibility",
+        "rule_id": "A11Y-FOCUS",
+        "title": "Indicateur de focus supprimé",
+        "severity": "major",
+        "location": {
+          "file": "public/css/style.css",
+          "line": 76,
+          "end_line": null
+        },
+        "evidence": "outline: 0;",
+        "recommendation": "Ne pas supprimer outline sans le remplacer par un style :focus-visible bien visible (RGAA 10.7, WCAG 2.4.7).",
+        "sources": [
+          "static"
+        ],
+        "confidence": 0.75,
+        "occurrences": [],
+        "id": "A11Y-8ac87468"
+      },
+      {
+        "axis": "accessibility",
+        "rule_id": "A11Y-FORM-LABEL",
+        "title": "Champ de formulaire sans étiquette",
+        "severity": "major",
+        "location": {
+          "file": "views/index.ejs",
+          "line": 9,
+          "end_line": null
+        },
+        "evidence": "<input type=\"text\" name=\"ville\" value=\"<%= ville %>\" placeholder=\"Ville de départ\">",
+        "recommendation": "Associer une étiquette au champ : <label for=\"id\">, champ imbriqué dans <label>, ou aria-label / aria-labelledby. Un placeholder ne remplace pas une étiquette (RGAA 11.1).",
+        "sources": [
+          "static"
+        ],
+        "confidence": 0.9,
+        "occurrences": [],
+        "id": "A11Y-fe8c592d"
+      },
+      {
+        "axis": "accessibility",
+        "rule_id": "A11Y-FORM-LABEL",
+        "title": "Champ de formulaire sans étiquette",
+        "severity": "major",
+        "location": {
+          "file": "views/index.ejs",
+          "line": 10,
+          "end_line": null
+        },
+        "evidence": "<select name=\"filtre\">",
+        "recommendation": "Associer une étiquette au champ : <label for=\"id\">, champ imbriqué dans <label>, ou aria-label / aria-labelledby. Un placeholder ne remplace pas une étiquette (RGAA 11.1).",
+        "sources": [
+          "static"
+        ],
+        "confidence": 0.9,
+        "occurrences": [],
+        "id": "A11Y-da9bfdb6"
+      },
+      {
+        "axis": "accessibility",
+        "rule_id": "A11Y-IMG-ALT",
+        "title": "Image sans texte alternatif",
+        "severity": "major",
+        "location": {
+          "file": "views/index.ejs",
+          "line": 25,
+          "end_line": null
+        },
+        "evidence": "<img src=\"/public/img/avatars/<%= t.avatar %>\" class=\"avatar\">",
+        "recommendation": "Ajouter un attribut alt descriptif ou alt=\\\"\\\" si l'image est décorative : <img src=\"/public/img/avatars/<%= t.avatar %>\" alt=\\\"Photo de profil de <%= t.prenom %>\\\" class=\\\"avatar\\\">",
+        "sources": [
+          "llm",
+          "static"
+        ],
+        "confidence": 0.98,
+        "occurrences": [],
+        "id": "A11Y-88235cea"
+      },
+      {
+        "axis": "accessibility",
+        "rule_id": "A11Y-LANG",
+        "title": "Langue de la page non déclarée",
+        "severity": "major",
+        "location": {
+          "file": "views/partials/entete.ejs",
+          "line": 2,
+          "end_line": null
+        },
+        "evidence": "<html>",
+        "recommendation": "Ajouter l'attribut lang avec la langue principale du document : <html lang=\"fr\">",
+        "sources": [
+          "llm",
+          "static"
+        ],
+        "confidence": 0.98,
+        "occurrences": [],
+        "id": "A11Y-bda76d5b"
+      },
+      {
+        "axis": "green_it",
+        "rule_id": "GREEN-HEAVY-ASSET",
+        "title": "Image lourde (1079 Ko)",
+        "severity": "major",
+        "location": {
+          "file": "public/img/avatars/membre-1.png",
+          "line": null,
+          "end_line": null
+        },
+        "evidence": "public/img/avatars/membre-1.png : 1079 Ko",
+        "recommendation": "Redimensionner l'image à sa taille d'affichage et la compresser (viser moins de 200 Ko), proposer srcset pour les écrans.",
+        "sources": [
+          "static"
+        ],
+        "confidence": 0.9,
+        "occurrences": [],
+        "id": "GREEN-3c0c209d"
+      },
+      {
+        "axis": "green_it",
+        "rule_id": "GREEN-HEAVY-ASSET",
+        "title": "Image lourde (1248 Ko)",
+        "severity": "major",
+        "location": {
+          "file": "public/img/avatars/membre-2.png",
+          "line": null,
+          "end_line": null
+        },
+        "evidence": "public/img/avatars/membre-2.png : 1248 Ko",
+        "recommendation": "Redimensionner l'image à sa taille d'affichage et la compresser (viser moins de 200 Ko), proposer srcset pour les écrans.",
+        "sources": [
+          "static"
+        ],
+        "confidence": 0.9,
+        "occurrences": [],
+        "id": "GREEN-9cd24507"
+      },
+      {
+        "axis": "green_it",
+        "rule_id": "GREEN-HEAVY-ASSET",
+        "title": "Image lourde (3328 Ko)",
+        "severity": "major",
+        "location": {
+          "file": "public/img/campus.png",
+          "line": null,
+          "end_line": null
+        },
+        "evidence": "public/img/campus.png : 3328 Ko",
+        "recommendation": "Redimensionner l'image à sa taille d'affichage et la compresser (viser moins de 200 Ko), proposer srcset pour les écrans.",
+        "sources": [
+          "static"
+        ],
+        "confidence": 0.9,
+        "occurrences": [],
+        "id": "GREEN-0eef5f75"
+      },
+      {
+        "axis": "green_it",
+        "rule_id": "GREEN-DOM-IN-LOOP",
+        "title": "Mise à jour du DOM élément par élément dans une boucle",
+        "severity": "major",
+        "location": {
+          "file": "public/js/carte.js",
+          "line": 12,
+          "end_line": null
+        },
+        "evidence": "points.forEach(function (p, i) { p.className = i < d.places ? \"place libre\" : \"place prise\"; });",
+        "recommendation": "Regrouper les modifications du DOM en une seule opération en utilisant un DocumentFragment ou en appliquant les changements après avoir collecté toutes les modifications.",
+        "sources": [
+          "llm"
+        ],
+        "confidence": 0.6,
+        "occurrences": [],
+        "id": "GREEN-7ee82150"
+      },
+      {
+        "axis": "green_it",
+        "rule_id": "GREEN-REQUEST-IN-LOOP",
+        "title": "Appel réseau dans une boucle",
+        "severity": "major",
+        "location": {
+          "file": "routes/trajets.js",
+          "line": 26,
+          "end_line": null
+        },
+        "evidence": "trajet.position = await coordonnees(trajet.depart);",
+        "recommendation": "Préchargez les coordonnées en parallèle avec Promise.all() ou cachez-les au niveau de la base de données pour éviter N requêtes API par page.",
+        "sources": [
+          "llm"
+        ],
+        "confidence": 0.6,
+        "occurrences": [],
+        "id": "GREEN-63ce7e27"
+      },
+      {
+        "axis": "green_it",
+        "rule_id": "GREEN-IMG-LAZY",
+        "title": "Image chargée sans lazy loading",
+        "severity": "major",
+        "location": {
+          "file": "views/index.ejs",
+          "line": 4,
+          "end_line": null
+        },
+        "evidence": "<img src=\"/public/img/campus.png\" alt=\"Parking du campus de Beaulieu au petit matin\">",
+        "recommendation": "Ajouter l'attribut loading=\"lazy\" à l'élément img pour charger l'image uniquement lorsque nécessaire.",
+        "sources": [
+          "static",
+          "llm"
+        ],
+        "confidence": 0.75,
+        "occurrences": [],
+        "id": "GREEN-ec3556a8"
+      },
+      {
+        "axis": "green_it",
+        "rule_id": "GREEN-IMG-LAZY",
+        "title": "Image chargée sans lazy loading",
+        "severity": "major",
+        "location": {
+          "file": "views/index.ejs",
+          "line": 25,
+          "end_line": null
+        },
+        "evidence": "<img src=\"/public/img/avatars/<%= t.avatar %>\" class=\"avatar\">",
+        "recommendation": "Ajouter l'attribut loading=\"lazy\" à l'élément img pour charger l'image uniquement lorsque nécessaire.",
+        "sources": [
+          "static",
+          "llm"
+        ],
+        "confidence": 0.75,
+        "occurrences": [],
+        "id": "GREEN-9a5ffdb7"
+      },
+      {
+        "axis": "green_it",
+        "rule_id": "GREEN-HEAVY-DEP",
+        "title": "Importation d'une bibliothèque lourde (Leaflet)",
+        "severity": "major",
+        "location": {
+          "file": "views/partials/entete.ejs",
+          "line": 7,
+          "end_line": null
+        },
+        "evidence": "<link rel=\"stylesheet\" href=\"https://unpkg.com/leaflet@1.9.4/dist/leaflet.css\">",
+        "recommendation": "Utiliser une solution plus légère pour la carte ou charger Leaflet uniquement si nécessaire. Considérer des alternatives comme des cartes statiques ou des tuiles vectorielles simplifiées.",
+        "sources": [
+          "llm"
+        ],
+        "confidence": 0.6,
+        "occurrences": [],
+        "id": "GREEN-150e5903"
+      },
+      {
+        "axis": "green_it",
+        "rule_id": "GREEN-THIRD-PARTY",
+        "title": "Ressource chargée depuis un domaine tiers (unpkg.com)",
+        "severity": "major",
+        "location": {
+          "file": "views/partials/entete.ejs",
+          "line": 7,
+          "end_line": null
+        },
+        "evidence": "<link rel=\"stylesheet\" href=\"https://unpkg.com/leaflet@1.9.4/dist/leaflet.css\">",
+        "recommendation": "Héberger Font Awesome en local ou supprimer les icônes inutilisées. Utiliser des icônes système ou des alternatives plus légères.",
+        "sources": [
+          "llm",
+          "static"
+        ],
+        "confidence": 0.98,
+        "occurrences": [
+          {
+            "file": "views/partials/entete.ejs",
+            "line": 8,
+            "end_line": null
+          },
+          {
+            "file": "views/partials/entete.ejs",
+            "line": 10,
+            "end_line": null
+          }
+        ],
+        "id": "GREEN-bbd0cd42"
+      },
+      {
+        "axis": "green_it",
+        "rule_id": "GREEN-HEAVY-DEP",
+        "title": "Importation d'une bibliothèque lourde (Leaflet)",
+        "severity": "major",
+        "location": {
+          "file": "views/partials/entete.ejs",
+          "line": 10,
+          "end_line": null
+        },
+        "evidence": "<script src=\"https://unpkg.com/leaflet@1.9.4/dist/leaflet.js\"></script>",
+        "recommendation": "Utiliser une solution plus légère pour la carte ou charger Leaflet uniquement si nécessaire. Considérer des alternatives comme des cartes statiques ou des tuiles vectorielles simplifiées.",
+        "sources": [
+          "llm"
+        ],
+        "confidence": 0.6,
+        "occurrences": [],
+        "id": "GREEN-e4e715a5"
+      },
+      {
+        "axis": "green_it",
+        "rule_id": "GREEN-NO-CACHE",
+        "title": "same data fetched or computed repeatedly without caching",
+        "severity": "major",
+        "location": {
+          "file": "views/trajet.ejs",
+          "line": 19,
+          "end_line": null
+        },
+        "evidence": "<% commentaires.forEach(function (c) { %>",
+        "recommendation": "",
+        "sources": [
+          "llm"
+        ],
+        "confidence": 0.6,
+        "occurrences": [],
+        "id": "GREEN-9198fade"
+      },
+      {
+        "axis": "security",
+        "rule_id": "SEC-VULN-DEP",
+        "title": "Dépendance vulnérable : express 4.17.1 (CVE-2024-29041)",
+        "severity": "major",
+        "location": {
+          "file": "package.json",
+          "line": 13,
+          "end_line": null
+        },
+        "evidence": "express 4.17.1 — redirection ouverte",
+        "recommendation": "Mettre à jour express en version 4.19.2 ou supérieure.",
+        "sources": [
+          "static"
+        ],
+        "confidence": 0.85,
+        "occurrences": [],
+        "id": "SEC-5591d1c9"
+      },
+      {
+        "axis": "security",
+        "rule_id": "SEC-VULN-DEP",
+        "title": "Dépendance vulnérable : moment 2.29.3 (CVE-2022-31129)",
+        "severity": "major",
+        "location": {
+          "file": "package.json",
+          "line": 15,
+          "end_line": null
+        },
+        "evidence": "moment 2.29.3 — déni de service (ReDoS) au parsing de dates",
+        "recommendation": "Mettre à jour moment en version 2.29.4 ou supérieure.",
+        "sources": [
+          "static"
+        ],
+        "confidence": 0.85,
+        "occurrences": [],
+        "id": "SEC-c79d5211"
+      },
+      {
+        "axis": "security",
+        "rule_id": "SEC-INPUT-VALIDATION",
+        "title": "Utilisation de données non validées dans une requête API",
+        "severity": "major",
+        "location": {
+          "file": "public/js/carte.js",
+          "line": 8,
+          "end_line": null
+        },
+        "evidence": "fetch(\"/api/places/\" + zonePlaces.dataset.trajet)",
+        "recommendation": "Valider et sanitizer la valeur de zonePlaces.dataset.trajet avant de l'utiliser dans l'URL de l'API. Utiliser encodeURIComponent() si nécessaire.",
+        "sources": [
+          "llm"
+        ],
+        "confidence": 0.6,
+        "occurrences": [],
+        "id": "SEC-7f3c3840"
+      },
+      {
+        "axis": "security",
+        "rule_id": "SEC-INPUT-VALIDATION",
+        "title": "Utilisation de données non validées dans une requête API",
+        "severity": "major",
+        "location": {
+          "file": "public/js/carte.js",
+          "line": 18,
+          "end_line": null
+        },
+        "evidence": "fetch(\"/api/reserver/\" + id, { method: \"POST\" }).then(function () { location.reload(); });",
+        "recommendation": "Valider et sanitizer le paramètre id avant de l'utiliser dans l'URL de l'API. Utiliser encodeURIComponent() si nécessaire.",
+        "sources": [
+          "llm"
+        ],
+        "confidence": 0.6,
+        "occurrences": [],
+        "id": "SEC-83e46517"
+      },
+      {
+        "axis": "security",
+        "rule_id": "SEC-INPUT-VALIDATION",
+        "title": "Absence de validation des entrées utilisateur",
+        "severity": "major",
+        "location": {
+          "file": "routes/compte.js",
+          "line": 12,
+          "end_line": null
+        },
+        "evidence": "db.get(\"SELECT * FROM membres WHERE email = ? AND mot_de_passe = ?\", [req.body.email, hacher(req.body.mdp)],",
+        "recommendation": "Valider les données d'entrée (email, mot de passe) avant utilisation dans la requête SQL, par exemple avec une expression régulière ou une bibliothèque de validation.",
+        "sources": [
+          "llm"
+        ],
+        "confidence": 0.6,
+        "occurrences": [],
+        "id": "SEC-7f15d380"
+      },
+      {
+        "axis": "security",
+        "rule_id": "SEC-INPUT-VALIDATION",
+        "title": "Absence de validation des entrées utilisateur",
+        "severity": "major",
+        "location": {
+          "file": "routes/compte.js",
+          "line": 23,
+          "end_line": null
+        },
+        "evidence": "db.run(\"UPDATE membres SET jeton_reinit = ? WHERE email = ?\", [jeton, req.body.email]);",
+        "recommendation": "Valider le format de l'email reçu dans req.body.email avant de l'utiliser dans la requête SQL.",
+        "sources": [
+          "llm"
+        ],
+        "confidence": 0.6,
+        "occurrences": [],
+        "id": "SEC-fc4c5135"
+      },
+      {
+        "axis": "security",
+        "rule_id": "SEC-INPUT-VALIDATION",
+        "title": "Absence de validation des données d'entrée",
+        "severity": "major",
+        "location": {
+          "file": "routes/trajets.js",
+          "line": 16,
+          "end_line": null
+        },
+        "evidence": "const ville = req.query.ville || \"\";",
+        "recommendation": "Valider et sanitizer les paramètres de requête avant utilisation (ex: vérifier le format de la ville).",
+        "sources": [
+          "llm"
+        ],
+        "confidence": 0.6,
+        "occurrences": [],
+        "id": "SEC-7c8aa913"
+      },
+      {
+        "axis": "security",
+        "rule_id": "SEC-XSS",
+        "title": "Affichage non sécurisé de données utilisateur",
+        "severity": "major",
+        "location": {
+          "file": "routes/trajets.js",
+          "line": 29,
+          "end_line": null
+        },
+        "evidence": "res.render(\"index\", { trajets: liste, ville });",
+        "recommendation": "Encoder les données avant rendu (ex: utiliser des templates avec échappement automatique ou des fonctions comme escapeHTML()).",
+        "sources": [
+          "llm"
+        ],
+        "confidence": 0.6,
+        "occurrences": [],
+        "id": "SEC-72c68130"
+      },
+      {
+        "axis": "security",
+        "rule_id": "SEC-PERMISSIVE-CONFIG",
+        "title": "Configuration permissive des cookies de session",
+        "severity": "major",
+        "location": {
+          "file": "server.js",
+          "line": 17,
+          "end_line": null
+        },
+        "evidence": "cookie: { secure: false, httpOnly: false },",
+        "recommendation": "Configurer les cookies avec secure: true (pour HTTPS uniquement) et httpOnly: true (pour empêcher l'accès JavaScript). Exemple: cookie: { secure: true, httpOnly: true }",
+        "sources": [
+          "llm"
+        ],
+        "confidence": 0.6,
+        "occurrences": [],
+        "id": "SEC-40a88d0f"
+      },
+      {
+        "axis": "accessibility",
+        "rule_id": "A11Y-HEADINGS",
+        "title": "Saut de niveau de titre : h1 suivi de h3",
+        "severity": "minor",
+        "location": {
+          "file": "views/index.ejs",
+          "line": 27,
+          "end_line": null
+        },
+        "evidence": "<h3>",
+        "recommendation": "Structurer les titres sans sauter de niveau (h1 puis h2 puis h3) avec un seul h1 par page (RGAA 9.1).",
+        "sources": [
+          "static"
+        ],
+        "confidence": 0.85,
+        "occurrences": [],
+        "id": "A11Y-a19f141c"
+      },
+      {
+        "axis": "accessibility",
+        "rule_id": "A11Y-HEADINGS",
+        "title": "Page sans titre h1",
+        "severity": "minor",
+        "location": {
+          "file": "views/partials/entete.ejs",
+          "line": null,
+          "end_line": null
+        },
+        "evidence": "",
+        "recommendation": "Structurer les titres sans sauter de niveau (h1 puis h2 puis h3) avec un seul h1 par page (RGAA 9.1).",
+        "sources": [
+          "static"
+        ],
+        "confidence": 0.8,
+        "occurrences": [],
+        "id": "A11Y-e8a340ed"
+      },
+      {
+        "axis": "green_it",
+        "rule_id": "GREEN-HEAVY-DEP",
+        "title": "Dépendance lourde : moment",
+        "severity": "minor",
+        "location": {
+          "file": "package.json",
+          "line": 15,
+          "end_line": null
+        },
+        "evidence": "moment 2.29.3",
+        "recommendation": "Remplacer par une alternative plus légère : dayjs, date-fns ou l'API Intl native (moment pèse environ 300 Ko avec ses locales).",
+        "sources": [
+          "static"
+        ],
+        "confidence": 0.7,
+        "occurrences": [],
+        "id": "GREEN-ef563eaf"
+      },
+      {
+        "axis": "green_it",
+        "rule_id": "GREEN-THIRD-PARTY",
+        "title": "Police tierce non locale chargée",
+        "severity": "minor",
+        "location": {
+          "file": "public/css/style.css",
+          "line": 3,
+          "end_line": null
+        },
+        "evidence": "font-family: \"Helvetica Neue\", Arial, sans-serif;",
+        "recommendation": "Remplacer \"Helvetica Neue\" par une police système locale (ex: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto) ou une police open source comme Inter pour réduire les dépendances externes.",
+        "sources": [
+          "llm"
+        ],
+        "confidence": 0.6,
+        "occurrences": [],
+        "id": "GREEN-3ccc9a58"
+      },
+      {
+        "axis": "green_it",
+        "rule_id": "GREEN-IMG-FORMAT",
+        "title": "Image dans un format peu efficace (PNG)",
+        "severity": "minor",
+        "location": {
+          "file": "public/img/avatars/membre-1.png",
+          "line": null,
+          "end_line": null
+        },
+        "evidence": "public/img/avatars/membre-1.png : 1079 Ko",
+        "recommendation": "Convertir en WebP ou AVIF, généralement 30 à 50 % plus légers.",
+        "sources": [
+          "static"
+        ],
+        "confidence": 0.7,
+        "occurrences": [],
+        "id": "GREEN-ce367190"
+      },
+      {
+        "axis": "green_it",
+        "rule_id": "GREEN-IMG-FORMAT",
+        "title": "Image dans un format peu efficace (PNG)",
+        "severity": "minor",
+        "location": {
+          "file": "public/img/avatars/membre-2.png",
+          "line": null,
+          "end_line": null
+        },
+        "evidence": "public/img/avatars/membre-2.png : 1248 Ko",
+        "recommendation": "Convertir en WebP ou AVIF, généralement 30 à 50 % plus légers.",
+        "sources": [
+          "static"
+        ],
+        "confidence": 0.7,
+        "occurrences": [],
+        "id": "GREEN-853a283c"
+      },
+      {
+        "axis": "green_it",
+        "rule_id": "GREEN-HEAVY-ASSET",
+        "title": "Image lourde (840 Ko)",
+        "severity": "minor",
+        "location": {
+          "file": "public/img/avatars/membre-3.png",
+          "line": null,
+          "end_line": null
+        },
+        "evidence": "public/img/avatars/membre-3.png : 840 Ko",
+        "recommendation": "Redimensionner l'image à sa taille d'affichage et la compresser (viser moins de 200 Ko), proposer srcset pour les écrans.",
+        "sources": [
+          "static"
+        ],
+        "confidence": 0.9,
+        "occurrences": [],
+        "id": "GREEN-3b66ca51"
+      },
+      {
+        "axis": "green_it",
+        "rule_id": "GREEN-IMG-FORMAT",
+        "title": "Image dans un format peu efficace (PNG)",
+        "severity": "minor",
+        "location": {
+          "file": "public/img/avatars/membre-3.png",
+          "line": null,
+          "end_line": null
+        },
+        "evidence": "public/img/avatars/membre-3.png : 840 Ko",
+        "recommendation": "Convertir en WebP ou AVIF, généralement 30 à 50 % plus légers.",
+        "sources": [
+          "static"
+        ],
+        "confidence": 0.7,
+        "occurrences": [],
+        "id": "GREEN-5df93631"
+      },
+      {
+        "axis": "green_it",
+        "rule_id": "GREEN-IMG-FORMAT",
+        "title": "Image dans un format peu efficace (PNG)",
+        "severity": "minor",
+        "location": {
+          "file": "public/img/campus.png",
+          "line": null,
+          "end_line": null
+        },
+        "evidence": "public/img/campus.png : 3328 Ko",
+        "recommendation": "Convertir en WebP ou AVIF, généralement 30 à 50 % plus légers.",
+        "sources": [
+          "static"
+        ],
+        "confidence": 0.7,
+        "occurrences": [],
+        "id": "GREEN-4586663a"
+      },
+      {
+        "axis": "green_it",
+        "rule_id": "GREEN-HEAVY-DEP",
+        "title": "Dépendance lourde inutile",
+        "severity": "minor",
+        "location": {
+          "file": "routes/trajets.js",
+          "line": 3,
+          "end_line": null
+        },
+        "evidence": "const moment = require(\"moment\");",
+        "recommendation": "Remplacez moment.js par une solution plus légère comme date-fns ou util.date, ou utilisez le format natif de la date si possible.",
+        "sources": [
+          "llm"
+        ],
+        "confidence": 0.6,
+        "occurrences": [],
+        "id": "GREEN-2288e88e"
+      },
+      {
+        "axis": "green_it",
+        "rule_id": "GREEN-NO-CACHE",
+        "title": "Filtrage inefficace et dangereux",
+        "severity": "minor",
+        "location": {
+          "file": "routes/trajets.js",
+          "line": 23,
+          "end_line": null
+        },
+        "evidence": "liste = lignes.filter(function (trajet) { return eval(req.query.filtre); });",
+        "recommendation": "Utilisez une expression de filtre sécurisée (ex: req.query.filtre.split(' AND ').map(...)) au lieu d'eval() pour éviter les injections et améliorer la performance.",
+        "sources": [
+          "llm"
+        ],
+        "confidence": 0.6,
+        "occurrences": [],
+        "id": "GREEN-aa16fb7c"
+      },
+      {
+        "axis": "green_it",
+        "rule_id": "GREEN-DOM-IN-LOOP",
+        "title": "Calcul répété dans une boucle",
+        "severity": "minor",
+        "location": {
+          "file": "routes/trajets.js",
+          "line": 27,
+          "end_line": null
+        },
+        "evidence": "trajet.dateLisible = moment(trajet.date).format(\"dddd D MMMM [à] HH[h]mm\");",
+        "recommendation": "Générez la date lisible en parallèle avec les coordonnées ou cachez-la pour éviter de recalculer chaque objet du tableau.",
+        "sources": [
+          "llm"
+        ],
+        "confidence": 0.6,
+        "occurrences": [],
+        "id": "GREEN-1929d02b"
+      },
+      {
+        "axis": "green_it",
+        "rule_id": "GREEN-THIRD-PARTY",
+        "title": "Ressource chargée depuis un domaine tiers (cdnjs.cloudflare.com)",
+        "severity": "minor",
+        "location": {
+          "file": "views/partials/entete.ejs",
+          "line": 8,
+          "end_line": null
+        },
+        "evidence": "<link rel=\"stylesheet\" href=\"https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.css\">",
+        "recommendation": "Limiter les ressources tierces : héberger les polices localement (WOFF2, sous-ensemble), supprimer les trackers non indispensables (CNUMR n°4, RGESN 6.x).",
+        "sources": [
+          "static"
+        ],
+        "confidence": 0.85,
+        "occurrences": [],
+        "id": "GREEN-7eb9abcb"
+      },
+      {
+        "axis": "green_it",
+        "rule_id": "GREEN-IMG-LAZY",
+        "title": "Image chargée sans lazy loading",
+        "severity": "minor",
+        "location": {
+          "file": "views/partials/entete.ejs",
+          "line": 14,
+          "end_line": null
+        },
+        "evidence": "<img src=\"/public/img/logo.svg\" alt=\"Covoit'Campus, accueil\" width=\"150\" height=\"36\">",
+        "recommendation": "Ajouter l'attribut loading=\"lazy\" à l'élément img pour charger l'image uniquement lorsque nécessaire.",
+        "sources": [
+          "static",
+          "llm"
+        ],
+        "confidence": 0.75,
+        "occurrences": [],
+        "id": "GREEN-f31dbe1d"
+      },
+      {
+        "axis": "green_it",
+        "rule_id": "GREEN-IMG-LAZY",
+        "title": "Image chargée sans lazy loading",
+        "severity": "minor",
+        "location": {
+          "file": "views/trajet.ejs",
+          "line": 4,
+          "end_line": null
+        },
+        "evidence": "<img src=\"/public/img/avatars/<%= trajet.avatar %>\" alt=\"\" class=\"avatar-grand\">",
+        "recommendation": "Ajouter loading=\"lazy\" aux images hors du premier écran et préciser width/height pour éviter les recalculs de mise en page (CNUMR, bonne pratique n°34).",
+        "sources": [
+          "static",
+          "llm"
+        ],
+        "confidence": 0.75,
+        "occurrences": [],
+        "id": "GREEN-e97d5e04"
+      },
+      {
+        "axis": "security",
+        "rule_id": "SEC-UNPINNED-DEP",
+        "title": "Aucun lockfile versionné à côté du manifeste",
+        "severity": "minor",
+        "location": {
+          "file": "package.json",
+          "line": null,
+          "end_line": null
+        },
+        "evidence": "package.json sans lockfile (npm)",
+        "recommendation": "Générer et commiter le lockfile (package-lock.json, poetry.lock, composer.lock...) pour figer les versions réellement installées.",
+        "sources": [
+          "static"
+        ],
+        "confidence": 0.8,
+        "occurrences": [],
+        "id": "SEC-873b24d0"
+      }
+    ],
+    "low_confidence": [
+      {
+        "axis": "security",
+        "rule_id": "SEC-INPUT-VALIDATION",
+        "title": "Absence de validation des entrées utilisateur",
+        "severity": "major",
+        "location": {
+          "file": "routes/compte.js",
+          "line": 29,
+          "end_line": null
+        },
+        "evidence": "db.run(\"UPDATE membres SET prenom = ?, telephone = ? WHERE id = ?\",\n    [req.body.prenom, req.body.telephone, req.params.id], function (err) {",
+        "recommendation": "Valider les champs prenom, telephone et id avant de les utiliser dans la requête SQL.",
+        "sources": [
+          "llm"
+        ],
+        "confidence": 0.35,
+        "occurrences": [],
+        "id": "SEC-503c144a"
+      }
+    ],
+    "counts": {
+      "accessibility": {
+        "critical": 2,
+        "major": 6,
+        "minor": 2
+      },
+      "security": {
+        "critical": 9,
+        "major": 9,
+        "minor": 1
+      },
+      "green_it": {
+        "critical": 1,
+        "major": 11,
+        "minor": 13
+      }
+    }
+  }
+}

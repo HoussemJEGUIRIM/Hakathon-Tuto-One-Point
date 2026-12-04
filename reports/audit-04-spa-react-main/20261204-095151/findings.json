@@ -1,0 +1,1032 @@
+{
+  "meta": {
+    "repo_name": "audit-04-spa-react-main",
+    "repo_path": "/data/uploads/e9425ab60a804bc28dcccfb0177d779c/src/audit-04-spa-react-main",
+    "repo_commit": null,
+    "started_at": "2026-12-04T09:51:51.383578",
+    "finished_at": "2026-12-04T09:54:34.913875",
+    "providers_used": [
+      "mammouth",
+      "proxy"
+    ],
+    "model": "mistral-small",
+    "llm_calls": 47,
+    "llm_failures": 0,
+    "partial": false,
+    "partial_reason": ""
+  },
+  "coverage": {
+    "files_total": 24,
+    "files_static_scanned": 24,
+    "chunks_analyzed_by_axis": {
+      "accessibility": 12,
+      "security": 15,
+      "green_it": 14
+    },
+    "chunks_skipped_by_axis": {},
+    "skipped_items": [],
+    "skipped_dirs": [
+      "dist"
+    ],
+    "external_tools": [],
+    "errors": [],
+    "llm_enabled": true
+  },
+  "findings": {
+    "reported": [
+      {
+        "axis": "accessibility",
+        "rule_id": "A11Y-LANG",
+        "title": "Langue de la page non déclarée",
+        "severity": "critical",
+        "location": {
+          "file": "index.html",
+          "line": 2,
+          "end_line": null
+        },
+        "evidence": "<html>",
+        "recommendation": "Ajouter l'attribut lang avec la valeur appropriée, par exemple : <html lang=\"fr\"> pour un contenu en français.",
+        "sources": [
+          "llm",
+          "static"
+        ],
+        "confidence": 0.98,
+        "occurrences": [],
+        "id": "A11Y-837e0234"
+      },
+      {
+        "axis": "accessibility",
+        "rule_id": "A11Y-IMG-ALT",
+        "title": "Image sans texte alternatif",
+        "severity": "critical",
+        "location": {
+          "file": "src/App.jsx",
+          "line": 26,
+          "end_line": null
+        },
+        "evidence": "<img src=\"/img/logo.svg\" className=\"logo\" />",
+        "recommendation": "Ajouter un attribut alt à l'image, par exemple alt=\"Logo de la Maison des associations\"",
+        "sources": [
+          "static",
+          "llm"
+        ],
+        "confidence": 0.75,
+        "occurrences": [],
+        "id": "A11Y-b735b450"
+      },
+      {
+        "axis": "accessibility",
+        "rule_id": "A11Y-KEYBOARD",
+        "title": "Élément cliquable inaccessible au clavier",
+        "severity": "critical",
+        "location": {
+          "file": "src/App.jsx",
+          "line": 28,
+          "end_line": null
+        },
+        "evidence": "<div className={vue === \"agenda\" ? \"onglet actif\" : \"onglet\"} onClick={() =>",
+        "recommendation": "Remplacer la div par un élément natif comme <button> ou ajouter des gestionnaires d'événements clavier (onKeyDown) et s'assurer que l'élément est focusable avec tabindex=\"0\"",
+        "sources": [
+          "static",
+          "llm"
+        ],
+        "confidence": 0.98,
+        "occurrences": [
+          {
+            "file": "src/App.jsx",
+            "line": 29,
+            "end_line": null
+          },
+          {
+            "file": "src/App.jsx",
+            "line": 31,
+            "end_line": null
+          }
+        ],
+        "id": "A11Y-f89d7458"
+      },
+      {
+        "axis": "accessibility",
+        "rule_id": "A11Y-IMG-ALT",
+        "title": "Image sans texte alternatif",
+        "severity": "critical",
+        "location": {
+          "file": "src/components/Bandeau.jsx",
+          "line": 20,
+          "end_line": null
+        },
+        "evidence": "<img key={image.src} src={image.src} className={i === courant ? \"visible\" : \"cachee\"} />",
+        "recommendation": "Ajouter un attribut alt décrivant le contenu de l'image, par exemple : alt={image.texte} ou alt=\"Bannière pour {image.texte}\"",
+        "sources": [
+          "static",
+          "llm"
+        ],
+        "confidence": 0.75,
+        "occurrences": [],
+        "id": "A11Y-0b01687f"
+      },
+      {
+        "axis": "accessibility",
+        "rule_id": "A11Y-IMG-ALT",
+        "title": "Image sans texte alternatif",
+        "severity": "critical",
+        "location": {
+          "file": "src/components/ListeEvenements.jsx",
+          "line": 29,
+          "end_line": null
+        },
+        "evidence": "<img src={evenement.affiche} className=\"affiche\" />",
+        "recommendation": "Ajouter un attribut alt descriptif ou alt=\"\" si l'image est purement décorative. Exemple : <img src={evenement.affiche} className=\"affiche\" alt={evenement.titre} />",
+        "sources": [
+          "static",
+          "llm"
+        ],
+        "confidence": 0.75,
+        "occurrences": [],
+        "id": "A11Y-8fe50dbf"
+      },
+      {
+        "axis": "green_it",
+        "rule_id": "GREEN-HEAVY-DEP",
+        "title": "Importation d'une bibliothèque lourde (jQuery) pour une fonctionnalité simple",
+        "severity": "critical",
+        "location": {
+          "file": "src/App.jsx",
+          "line": 2,
+          "end_line": null
+        },
+        "evidence": "import $ from \"jquery\";",
+        "recommendation": "Remplacer jQuery par des fonctions natives de React ou des bibliothèques légères comme Axios pour les requêtes HTTP, et utiliser les fonctions de manipulation du DOM de React.",
+        "sources": [
+          "llm"
+        ],
+        "confidence": 0.6,
+        "occurrences": [
+          {
+            "file": "src/App.jsx",
+            "line": 3,
+            "end_line": null
+          }
+        ],
+        "id": "GREEN-292b0cc6"
+      },
+      {
+        "axis": "security",
+        "rule_id": "SEC-XSS",
+        "title": "Injection de HTML non échappé (XSS)",
+        "severity": "critical",
+        "location": {
+          "file": "src/components/ListeEvenements.jsx",
+          "line": 34,
+          "end_line": null
+        },
+        "evidence": "<div className=\"description\" dangerouslySetInnerHTML={{ __html: evenement.description }} />",
+        "recommendation": "Utiliser une bibliothèque de nettoyage comme DOMPurify pour sanitizer le contenu avant de l'afficher : <div className=\"description\" dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(evenement.description) }} />",
+        "sources": [
+          "llm",
+          "static"
+        ],
+        "confidence": 0.85,
+        "occurrences": [],
+        "id": "SEC-482aa155"
+      },
+      {
+        "axis": "security",
+        "rule_id": "SEC-SECRET",
+        "title": "Secret en clair : jeton JWT",
+        "severity": "critical",
+        "location": {
+          "file": "src/config.js",
+          "line": 4,
+          "end_line": null
+        },
+        "evidence": "export const ADMIN_TOKEN = \"eyJh****\";",
+        "recommendation": "Utiliser des variables d'environnement ou un gestionnaire de secrets pour stocker les tokens sensibles au lieu de les hardcoder dans le code source.",
+        "sources": [
+          "llm",
+          "static"
+        ],
+        "confidence": 0.98,
+        "occurrences": [],
+        "id": "SEC-882abbb4"
+      },
+      {
+        "axis": "accessibility",
+        "rule_id": "A11Y-FORM-LABEL",
+        "title": "Champ de formulaire sans étiquette",
+        "severity": "major",
+        "location": {
+          "file": "src/components/Connexion.jsx",
+          "line": 37,
+          "end_line": null
+        },
+        "evidence": "<input\n        type=\"email\"\n        placeholder=\"E-mail\"\n        value={email}\n        onChange={(e) =>",
+        "recommendation": "Ajouter un attribut 'id' à l'input et un élément 'label' associé avec un attribut 'for' correspondant, ou utiliser 'aria-label'/'aria-labelledby' pour décrire le champ.",
+        "sources": [
+          "llm",
+          "static"
+        ],
+        "confidence": 0.75,
+        "occurrences": [],
+        "id": "A11Y-a13d8a06"
+      },
+      {
+        "axis": "accessibility",
+        "rule_id": "A11Y-FORM-LABEL",
+        "title": "Champ de formulaire sans étiquette",
+        "severity": "major",
+        "location": {
+          "file": "src/components/Connexion.jsx",
+          "line": 44,
+          "end_line": null
+        },
+        "evidence": "<input\n        type=\"password\"\n        placeholder=\"Mot de passe\"\n        value={motDePasse}\n        onChange={(e) =>",
+        "recommendation": "Ajouter un attribut 'id' à l'input et un élément 'label' associé avec un attribut 'for' correspondant, ou utiliser 'aria-label'/'aria-labelledby' pour décrire le champ.",
+        "sources": [
+          "llm",
+          "static"
+        ],
+        "confidence": 0.75,
+        "occurrences": [],
+        "id": "A11Y-d8e78b33"
+      },
+      {
+        "axis": "accessibility",
+        "rule_id": "A11Y-KEYBOARD",
+        "title": "Élément cliquable inaccessible au clavier",
+        "severity": "major",
+        "location": {
+          "file": "src/components/FiltreCategorie.jsx",
+          "line": 19,
+          "end_line": null
+        },
+        "evidence": "<div className=\"filtre-option\" onClick={() =>",
+        "recommendation": "Remplacer le div par un bouton ou ajouter role=\"button\" et tabindex=\"0\".",
+        "sources": [
+          "llm",
+          "static"
+        ],
+        "confidence": 0.98,
+        "occurrences": [
+          {
+            "file": "src/components/FiltreCategorie.jsx",
+            "line": 21,
+            "end_line": null
+          }
+        ],
+        "id": "A11Y-9ec38518"
+      },
+      {
+        "axis": "accessibility",
+        "rule_id": "A11Y-FOCUS",
+        "title": "Indicateur de focus supprimé",
+        "severity": "major",
+        "location": {
+          "file": "src/styles/app.css",
+          "line": 15,
+          "end_line": null
+        },
+        "evidence": "outline: none !important;",
+        "recommendation": "Ne pas supprimer outline sans le remplacer par un style :focus-visible bien visible (RGAA 10.7, WCAG 2.4.7).",
+        "sources": [
+          "static"
+        ],
+        "confidence": 0.75,
+        "occurrences": [],
+        "id": "A11Y-da51a70f"
+      },
+      {
+        "axis": "accessibility",
+        "rule_id": "A11Y-CONTRAST",
+        "title": "Contraste de texte insuffisant (1.9:1)",
+        "severity": "major",
+        "location": {
+          "file": "src/styles/app.css",
+          "line": 130,
+          "end_line": null
+        },
+        "evidence": ".pied { color: #b0b8c1; … }",
+        "recommendation": "Assurer un contraste d'au moins 4,5:1 entre le texte et son fond (3:1 pour le texte large) (RGAA 3.2, WCAG 1.4.3).",
+        "sources": [
+          "static"
+        ],
+        "confidence": 0.85,
+        "occurrences": [],
+        "id": "A11Y-ef8428d9"
+      },
+      {
+        "axis": "green_it",
+        "rule_id": "GREEN-THIRD-PARTY",
+        "title": "Police chargée depuis un service tiers (fonts.googleapis.com)",
+        "severity": "major",
+        "location": {
+          "file": "index.html",
+          "line": 7,
+          "end_line": null
+        },
+        "evidence": "<link rel=\"stylesheet\" href=\"https://fonts.googleapis.com/css2?family=Poppins:wght@100;200;300;400;500;600;700;800;900&family=Merriweather:wght@300;400;700;900&family=Caveat&display=swap\" />",
+        "recommendation": "Préférer des polices système ou héberger les polices en local pour réduire les requêtes externes et l'empreinte carbone.",
+        "sources": [
+          "llm",
+          "static"
+        ],
+        "confidence": 0.98,
+        "occurrences": [
+          {
+            "file": "index.html",
+            "line": 8,
+            "end_line": null
+          },
+          {
+            "file": "index.html",
+            "line": 9,
+            "end_line": null
+          },
+          {
+            "file": "index.html",
+            "line": 10,
+            "end_line": null
+          }
+        ],
+        "id": "GREEN-f51da77c"
+      },
+      {
+        "axis": "green_it",
+        "rule_id": "GREEN-HEAVY-ASSET",
+        "title": "Image lourde (3191 Ko)",
+        "severity": "major",
+        "location": {
+          "file": "public/img/bandeau-1.png",
+          "line": null,
+          "end_line": null
+        },
+        "evidence": "public/img/bandeau-1.png : 3191 Ko",
+        "recommendation": "Redimensionner l'image à sa taille d'affichage et la compresser (viser moins de 200 Ko), proposer srcset pour les écrans.",
+        "sources": [
+          "static"
+        ],
+        "confidence": 0.9,
+        "occurrences": [],
+        "id": "GREEN-68169879"
+      },
+      {
+        "axis": "green_it",
+        "rule_id": "GREEN-HEAVY-ASSET",
+        "title": "Image lourde (3929 Ko)",
+        "severity": "major",
+        "location": {
+          "file": "public/img/bandeau-2.png",
+          "line": null,
+          "end_line": null
+        },
+        "evidence": "public/img/bandeau-2.png : 3929 Ko",
+        "recommendation": "Redimensionner l'image à sa taille d'affichage et la compresser (viser moins de 200 Ko), proposer srcset pour les écrans.",
+        "sources": [
+          "static"
+        ],
+        "confidence": 0.9,
+        "occurrences": [],
+        "id": "GREEN-cbf9c10c"
+      },
+      {
+        "axis": "green_it",
+        "rule_id": "GREEN-HEAVY-ASSET",
+        "title": "Image lourde (3897 Ko)",
+        "severity": "major",
+        "location": {
+          "file": "public/img/bandeau-3.png",
+          "line": null,
+          "end_line": null
+        },
+        "evidence": "public/img/bandeau-3.png : 3897 Ko",
+        "recommendation": "Redimensionner l'image à sa taille d'affichage et la compresser (viser moins de 200 Ko), proposer srcset pour les écrans.",
+        "sources": [
+          "static"
+        ],
+        "confidence": 0.9,
+        "occurrences": [],
+        "id": "GREEN-2e78a648"
+      },
+      {
+        "axis": "green_it",
+        "rule_id": "GREEN-HEAVY-DEP",
+        "title": "Utilisation d'une bibliothèque d'icônes lourde",
+        "severity": "major",
+        "location": {
+          "file": "src/components/BoutonIcone.jsx",
+          "line": 4,
+          "end_line": null
+        },
+        "evidence": "<i className={\"fa \" + icone}></i>",
+        "recommendation": "Utiliser des icônes SVG ou des icônes système natives pour éviter de charger Font Awesome. Ou utiliser une version allégée de Font Awesome avec uniquement les icônes nécessaires.",
+        "sources": [
+          "llm"
+        ],
+        "confidence": 0.6,
+        "occurrences": [],
+        "id": "GREEN-6bd57a3a"
+      },
+      {
+        "axis": "green_it",
+        "rule_id": "GREEN-THIRD-PARTY",
+        "title": "Chargement d'une bibliothèque tierce lourde",
+        "severity": "major",
+        "location": {
+          "file": "src/components/BoutonIcone.jsx",
+          "line": 4,
+          "end_line": null
+        },
+        "evidence": "<i className={\"fa \" + icone}></i>",
+        "recommendation": "Privilégier des icônes natives ou des fichiers SVG locaux pour éviter le chargement de Font Awesome.",
+        "sources": [
+          "llm"
+        ],
+        "confidence": 0.6,
+        "occurrences": [],
+        "id": "GREEN-b9f3e9ae"
+      },
+      {
+        "axis": "green_it",
+        "rule_id": "GREEN-HEAVY-DEP",
+        "title": "Importation d'une bibliothèque lourde (lodash) pour quelques fonctions",
+        "severity": "major",
+        "location": {
+          "file": "src/components/ListeEvenements.jsx",
+          "line": 2,
+          "end_line": null
+        },
+        "evidence": "import _ from \"lodash\";",
+        "recommendation": "Remplacer lodash par des fonctions natives ou des alternatives légères comme date-fns pour le tri et le filtrage.",
+        "sources": [
+          "llm"
+        ],
+        "confidence": 0.6,
+        "occurrences": [
+          {
+            "file": "src/components/ListeEvenements.jsx",
+            "line": 3,
+            "end_line": null
+          }
+        ],
+        "id": "GREEN-a96547ec"
+      },
+      {
+        "axis": "green_it",
+        "rule_id": "GREEN-THIRD-PARTY",
+        "title": "Police tierce externe chargée",
+        "severity": "major",
+        "location": {
+          "file": "src/styles/app.css",
+          "line": 7,
+          "end_line": null
+        },
+        "evidence": "font-family: \"Poppins\", sans-serif;",
+        "recommendation": "Privilégier des polices système ou héberger les polices en local pour réduire les requêtes réseau.",
+        "sources": [
+          "llm"
+        ],
+        "confidence": 0.6,
+        "occurrences": [],
+        "id": "GREEN-26211353"
+      },
+      {
+        "axis": "green_it",
+        "rule_id": "GREEN-THIRD-PARTY",
+        "title": "Police tierce externe chargée",
+        "severity": "major",
+        "location": {
+          "file": "src/styles/app.css",
+          "line": 11,
+          "end_line": null
+        },
+        "evidence": "font-family: \"Merriweather\", serif;",
+        "recommendation": "Privilégier des polices système ou héberger les polices en local pour réduire les requêtes réseau.",
+        "sources": [
+          "llm"
+        ],
+        "confidence": 0.6,
+        "occurrences": [],
+        "id": "GREEN-be378047"
+      },
+      {
+        "axis": "green_it",
+        "rule_id": "GREEN-THIRD-PARTY",
+        "title": "Police tierce externe chargée",
+        "severity": "major",
+        "location": {
+          "file": "src/styles/app.css",
+          "line": 69,
+          "end_line": null
+        },
+        "evidence": "font-family: \"Caveat\", cursive;",
+        "recommendation": "Privilégier des polices système ou héberger les polices en local pour réduire les requêtes réseau.",
+        "sources": [
+          "llm"
+        ],
+        "confidence": 0.6,
+        "occurrences": [],
+        "id": "GREEN-fb455584"
+      },
+      {
+        "axis": "security",
+        "rule_id": "SEC-CMD-INJECTION",
+        "title": "Injection de commande via noms de fichiers",
+        "severity": "major",
+        "location": {
+          "file": ".github/workflows/deploy.yml",
+          "line": 27,
+          "end_line": null
+        },
+        "evidence": "for f in $(find dist -type f); do",
+        "recommendation": "Utiliser une liste de fichiers pré-validée ou échapper les caractères spéciaux dans les noms de fichiers avant de les passer à la commande shell. Par exemple : `find dist -type f -print0 | while IFS= read -r -d '' f; do ... done`",
+        "sources": [
+          "llm"
+        ],
+        "confidence": 0.6,
+        "occurrences": [
+          {
+            "file": ".github/workflows/deploy.yml",
+            "line": 28,
+            "end_line": null
+          }
+        ],
+        "id": "SEC-1f1f79d9"
+      },
+      {
+        "axis": "security",
+        "rule_id": "SEC-PERMISSIVE-CONFIG",
+        "title": "Image tag non spécifique",
+        "severity": "major",
+        "location": {
+          "file": "Dockerfile",
+          "line": 1,
+          "end_line": null
+        },
+        "evidence": "FROM node:latest",
+        "recommendation": "Utilisez une version spécifique de l'image (ex: FROM node:20) pour garantir la reproductibilité et la sécurité.",
+        "sources": [
+          "llm"
+        ],
+        "confidence": 0.6,
+        "occurrences": [],
+        "id": "SEC-d0d9703f"
+      },
+      {
+        "axis": "security",
+        "rule_id": "SEC-VULN-DEP",
+        "title": "Dépendance vulnérable : axios 0.21.1 (CVE-2021-3749)",
+        "severity": "major",
+        "location": {
+          "file": "package.json",
+          "line": 13,
+          "end_line": null
+        },
+        "evidence": "axios 0.21.1 — déni de service (ReDoS)",
+        "recommendation": "Mettre à jour axios en version 0.21.2 ou supérieure.",
+        "sources": [
+          "static"
+        ],
+        "confidence": 0.85,
+        "occurrences": [],
+        "id": "SEC-5591d1c9"
+      },
+      {
+        "axis": "security",
+        "rule_id": "SEC-VULN-DEP",
+        "title": "Dépendance vulnérable : lodash 4.17.20 (CVE-2021-23337)",
+        "severity": "major",
+        "location": {
+          "file": "package.json",
+          "line": 17,
+          "end_line": null
+        },
+        "evidence": "lodash 4.17.20 — injection de commande via template()",
+        "recommendation": "Mettre à jour lodash en version 4.17.21 ou supérieure.",
+        "sources": [
+          "static"
+        ],
+        "confidence": 0.85,
+        "occurrences": [],
+        "id": "SEC-e55edd87"
+      },
+      {
+        "axis": "security",
+        "rule_id": "SEC-VULN-DEP",
+        "title": "Dépendance vulnérable : moment 2.29.1 (CVE-2022-31129)",
+        "severity": "major",
+        "location": {
+          "file": "package.json",
+          "line": 18,
+          "end_line": null
+        },
+        "evidence": "moment 2.29.1 — déni de service (ReDoS) au parsing de dates",
+        "recommendation": "Mettre à jour moment en version 2.29.4 ou supérieure.",
+        "sources": [
+          "static"
+        ],
+        "confidence": 0.85,
+        "occurrences": [],
+        "id": "SEC-196e7058"
+      },
+      {
+        "axis": "security",
+        "rule_id": "SEC-INPUT-VALIDATION",
+        "title": "Utilisation de données non validées dans une requête API",
+        "severity": "major",
+        "location": {
+          "file": "src/components/Administration.jsx",
+          "line": 12,
+          "end_line": null
+        },
+        "evidence": "adminApi.delete(\"/inscriptions/\" + id).then(() => setInscrits(inscrits.filter((i) => i.id !== id)));",
+        "recommendation": "Valider et sanitizer l'identifiant 'id' avant de l'utiliser dans la requête API. Par exemple, vérifier que 'id' est un entier positif ou une chaîne alphanumérique valide.",
+        "sources": [
+          "llm"
+        ],
+        "confidence": 0.6,
+        "occurrences": [],
+        "id": "SEC-bb9ebb3a"
+      },
+      {
+        "axis": "security",
+        "rule_id": "SEC-INPUT-VALIDATION",
+        "title": "Entrée utilisateur non validée dans une requête API",
+        "severity": "major",
+        "location": {
+          "file": "src/components/Graphique.jsx",
+          "line": 14,
+          "end_line": null
+        },
+        "evidence": "const charger = () => api.get(\"/stats/frequentation?periode=\" + periode).then((r) => setStats(r.data));",
+        "recommendation": "Valider la valeur de `periode` contre une liste blanche des valeurs autorisées (\"semaine\", \"mois\", \"annee\") avant de l'utiliser dans l'URL de l'API.",
+        "sources": [
+          "llm"
+        ],
+        "confidence": 0.6,
+        "occurrences": [],
+        "id": "SEC-55ebb23c"
+      },
+      {
+        "axis": "accessibility",
+        "rule_id": "A11Y-HEADINGS",
+        "title": "Page sans titre h1",
+        "severity": "minor",
+        "location": {
+          "file": "index.html",
+          "line": null,
+          "end_line": null
+        },
+        "evidence": "",
+        "recommendation": "Structurer les titres sans sauter de niveau (h1 puis h2 puis h3) avec un seul h1 par page (RGAA 9.1).",
+        "sources": [
+          "static"
+        ],
+        "confidence": 0.8,
+        "occurrences": [],
+        "id": "A11Y-115edaba"
+      },
+      {
+        "axis": "accessibility",
+        "rule_id": "A11Y-KEYBOARD",
+        "title": "Élément cliquable non accessible au clavier",
+        "severity": "minor",
+        "location": {
+          "file": "src/components/Administration.jsx",
+          "line": 36,
+          "end_line": null
+        },
+        "evidence": "<button type=\"button\" className=\"btn btn-sm btn-danger\" onClick={() => supprimer(i.id)}>",
+        "recommendation": "Ajouter un attribut aria-label ou du texte visible pour rendre le bouton accessible aux utilisateurs de clavier et lecteurs d'écran.",
+        "sources": [
+          "llm"
+        ],
+        "confidence": 0.6,
+        "occurrences": [],
+        "id": "A11Y-a4f580f1"
+      },
+      {
+        "axis": "green_it",
+        "rule_id": "GREEN-VENDORED",
+        "title": "Artefacts de build présents dans le dépôt (dist)",
+        "severity": "minor",
+        "location": {
+          "file": "dist",
+          "line": null,
+          "end_line": null
+        },
+        "evidence": "dist/ : 16 fichiers, 16.8 Mo",
+        "recommendation": "Ne pas versionner dist/ : l'ajouter au .gitignore et le régénérer à l'installation ou au build.",
+        "sources": [
+          "static"
+        ],
+        "confidence": 0.9,
+        "occurrences": [],
+        "id": "GREEN-831b2842"
+      },
+      {
+        "axis": "green_it",
+        "rule_id": "GREEN-HEAVY-DEP",
+        "title": "Dépendance lourde : jquery",
+        "severity": "minor",
+        "location": {
+          "file": "package.json",
+          "line": 16,
+          "end_line": null
+        },
+        "evidence": "jquery 3.6.0",
+        "recommendation": "Remplacer par une alternative plus légère : API DOM native (querySelector, fetch, classList).",
+        "sources": [
+          "static"
+        ],
+        "confidence": 0.7,
+        "occurrences": [],
+        "id": "GREEN-5eb212ac"
+      },
+      {
+        "axis": "green_it",
+        "rule_id": "GREEN-HEAVY-DEP",
+        "title": "Dépendance lourde : lodash",
+        "severity": "minor",
+        "location": {
+          "file": "package.json",
+          "line": 17,
+          "end_line": null
+        },
+        "evidence": "lodash 4.17.20",
+        "recommendation": "Remplacer par une alternative plus légère : imports ciblés (lodash-es, lodash/debounce) ou méthodes natives (Array, Object).",
+        "sources": [
+          "static"
+        ],
+        "confidence": 0.7,
+        "occurrences": [],
+        "id": "GREEN-fcf199ce"
+      },
+      {
+        "axis": "green_it",
+        "rule_id": "GREEN-HEAVY-DEP",
+        "title": "Dépendance lourde : moment",
+        "severity": "minor",
+        "location": {
+          "file": "package.json",
+          "line": 18,
+          "end_line": null
+        },
+        "evidence": "moment 2.29.1",
+        "recommendation": "Remplacer par une alternative plus légère : dayjs, date-fns ou l'API Intl native (moment pèse environ 300 Ko avec ses locales).",
+        "sources": [
+          "static"
+        ],
+        "confidence": 0.7,
+        "occurrences": [],
+        "id": "GREEN-8d26814e"
+      },
+      {
+        "axis": "green_it",
+        "rule_id": "GREEN-IMG-FORMAT",
+        "title": "Image dans un format peu efficace (PNG)",
+        "severity": "minor",
+        "location": {
+          "file": "public/img/bandeau-1.png",
+          "line": null,
+          "end_line": null
+        },
+        "evidence": "public/img/bandeau-1.png : 3191 Ko",
+        "recommendation": "Convertir en WebP ou AVIF, généralement 30 à 50 % plus légers.",
+        "sources": [
+          "static"
+        ],
+        "confidence": 0.7,
+        "occurrences": [],
+        "id": "GREEN-707326b8"
+      },
+      {
+        "axis": "green_it",
+        "rule_id": "GREEN-IMG-FORMAT",
+        "title": "Image dans un format peu efficace (PNG)",
+        "severity": "minor",
+        "location": {
+          "file": "public/img/bandeau-2.png",
+          "line": null,
+          "end_line": null
+        },
+        "evidence": "public/img/bandeau-2.png : 3929 Ko",
+        "recommendation": "Convertir en WebP ou AVIF, généralement 30 à 50 % plus légers.",
+        "sources": [
+          "static"
+        ],
+        "confidence": 0.7,
+        "occurrences": [],
+        "id": "GREEN-5c6c7c68"
+      },
+      {
+        "axis": "green_it",
+        "rule_id": "GREEN-IMG-FORMAT",
+        "title": "Image dans un format peu efficace (PNG)",
+        "severity": "minor",
+        "location": {
+          "file": "public/img/bandeau-3.png",
+          "line": null,
+          "end_line": null
+        },
+        "evidence": "public/img/bandeau-3.png : 3897 Ko",
+        "recommendation": "Convertir en WebP ou AVIF, généralement 30 à 50 % plus légers.",
+        "sources": [
+          "static"
+        ],
+        "confidence": 0.7,
+        "occurrences": [],
+        "id": "GREEN-92a9039e"
+      },
+      {
+        "axis": "green_it",
+        "rule_id": "GREEN-IMG-LAZY",
+        "title": "Image chargée de manière eager sans lazy loading",
+        "severity": "minor",
+        "location": {
+          "file": "src/App.jsx",
+          "line": 26,
+          "end_line": null
+        },
+        "evidence": "<img src=\"/img/logo.svg\" className=\"logo\" />",
+        "recommendation": "Ajouter l'attribut loading=\"lazy\" à la balise img pour charger l'image uniquement lorsque nécessaire : <img src=\"/img/logo.svg\" className=\"logo\" loading=\"lazy\" />",
+        "sources": [
+          "llm"
+        ],
+        "confidence": 0.6,
+        "occurrences": [],
+        "id": "GREEN-6fd72fbe"
+      },
+      {
+        "axis": "green_it",
+        "rule_id": "GREEN-IMG-LAZY",
+        "title": "Image chargée immédiatement au lieu de charger paresseusement",
+        "severity": "minor",
+        "location": {
+          "file": "src/components/Bandeau.jsx",
+          "line": 20,
+          "end_line": null
+        },
+        "evidence": "<img key={image.src} src={image.src} className={i === courant ? \"visible\" : \"cachee\"} />",
+        "recommendation": "Ajouter l'attribut loading='lazy' à la balise img pour charger les images de manière paresseuse.",
+        "sources": [
+          "llm"
+        ],
+        "confidence": 0.6,
+        "occurrences": [],
+        "id": "GREEN-e4b59d7d"
+      },
+      {
+        "axis": "green_it",
+        "rule_id": "GREEN-IMG-LAZY",
+        "title": "Image chargée de manière eager sans lazy loading",
+        "severity": "minor",
+        "location": {
+          "file": "src/components/ListeEvenements.jsx",
+          "line": 29,
+          "end_line": null
+        },
+        "evidence": "<img src={evenement.affiche} className=\"affiche\" />",
+        "recommendation": "Ajouter l'attribut loading=\"lazy\" à la balise img pour charger l'image de manière paresseuse.",
+        "sources": [
+          "llm"
+        ],
+        "confidence": 0.6,
+        "occurrences": [],
+        "id": "GREEN-eee74590"
+      },
+      {
+        "axis": "security",
+        "rule_id": "SEC-PERMISSIVE-CONFIG",
+        "title": "Écoute sur toutes les interfaces",
+        "severity": "minor",
+        "location": {
+          "file": "Dockerfile",
+          "line": 8,
+          "end_line": null
+        },
+        "evidence": "CMD [\"npm\", \"run\", \"dev\", \"--\", \"--host\", \"0.0.0.0\"]",
+        "recommendation": "Restreignez l'écoute à l'interface locale (ex: --host 127.0.0.1) sauf si nécessaire.",
+        "sources": [
+          "llm"
+        ],
+        "confidence": 0.6,
+        "occurrences": [],
+        "id": "SEC-fe0c289a"
+      },
+      {
+        "axis": "security",
+        "rule_id": "SEC-UNPINNED-DEP",
+        "title": "Aucun lockfile versionné à côté du manifeste",
+        "severity": "minor",
+        "location": {
+          "file": "package.json",
+          "line": null,
+          "end_line": null
+        },
+        "evidence": "package.json sans lockfile (npm)",
+        "recommendation": "Générer et commiter le lockfile (package-lock.json, poetry.lock, composer.lock...) pour figer les versions réellement installées.",
+        "sources": [
+          "static"
+        ],
+        "confidence": 0.8,
+        "occurrences": [],
+        "id": "SEC-873b24d0"
+      },
+      {
+        "axis": "security",
+        "rule_id": "SEC-XSS",
+        "title": "Injection de données non encodées dans le HTML",
+        "severity": "minor",
+        "location": {
+          "file": "src/components/BoutonIcone.jsx",
+          "line": 4,
+          "end_line": null
+        },
+        "evidence": "<i className={\"fa \" + icone}></i>",
+        "recommendation": "Utiliser une fonction d'encodage pour les classes CSS ou utiliser un attribut spécifique comme data-icon au lieu de la classe dynamique.",
+        "sources": [
+          "llm"
+        ],
+        "confidence": 0.6,
+        "occurrences": [],
+        "id": "SEC-9b4f9eb2"
+      },
+      {
+        "axis": "security",
+        "rule_id": "SEC-INSECURE-HTTP",
+        "title": "Communication non chiffrée (http://)",
+        "severity": "minor",
+        "location": {
+          "file": "src/config.js",
+          "line": 1,
+          "end_line": null
+        },
+        "evidence": "export const API_URL = \"http://api.maison-assos.example/v1\";",
+        "recommendation": "Utiliser https:// pour toute ressource ou API distante (OWASP A02).",
+        "sources": [
+          "static"
+        ],
+        "confidence": 0.6,
+        "occurrences": [],
+        "id": "SEC-86d0e6f1"
+      }
+    ],
+    "low_confidence": [
+      {
+        "axis": "accessibility",
+        "rule_id": "A11Y-KEYBOARD",
+        "title": "Élément cliquable inaccessible au clavier",
+        "severity": "major",
+        "location": {
+          "file": "src/components/FiltreCategorie.jsx",
+          "line": 14,
+          "end_line": null
+        },
+        "evidence": "<div className=\"filtre-bouton\" onClick={() =>",
+        "recommendation": "Utiliser un <button> ou un lien, ou ajouter role, tabindex=\"0\" et un gestionnaire clavier (RGAA 7.3, WCAG 2.1.1).",
+        "sources": [
+          "static"
+        ],
+        "confidence": 0.45,
+        "occurrences": [],
+        "id": "A11Y-897600d6"
+      },
+      {
+        "axis": "green_it",
+        "rule_id": "GREEN-THIRD-PARTY",
+        "title": "CSS Moment.js global impactant le TTI",
+        "severity": "minor",
+        "location": {
+          "file": "src/main.jsx",
+          "line": 6,
+          "end_line": null
+        },
+        "evidence": "import \\\"moment/min/locales\\\";",
+        "recommendation": "Optimiser le chargement des localisations ou utiliser une bibliothèque de date plus légère.",
+        "sources": [
+          "llm"
+        ],
+        "confidence": 0.35,
+        "occurrences": [],
+        "id": "GREEN-de1f2573"
+      }
+    ],
+    "counts": {
+      "accessibility": {
+        "critical": 5,
+        "major": 5,
+        "minor": 2
+      },
+      "security": {
+        "critical": 2,
+        "major": 7,
+        "minor": 4
+      },
+      "green_it": {
+        "critical": 1,
+        "major": 10,
+        "minor": 10
+      }
+    }
+  }
+}

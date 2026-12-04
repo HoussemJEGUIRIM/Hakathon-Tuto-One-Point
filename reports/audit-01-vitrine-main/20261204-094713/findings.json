@@ -1,0 +1,1195 @@
+{
+  "meta": {
+    "repo_name": "audit-01-vitrine-main",
+    "repo_path": "/data/uploads/a110aa4d143a4df797999af215d4846f/src/audit-01-vitrine-main",
+    "repo_commit": null,
+    "started_at": "2026-12-04T09:47:13.706638",
+    "finished_at": "2026-12-04T09:49:23.985708",
+    "providers_used": [
+      "mammouth",
+      "proxy"
+    ],
+    "model": "mistral-small",
+    "llm_calls": 39,
+    "llm_failures": 0,
+    "partial": false,
+    "partial_reason": ""
+  },
+  "coverage": {
+    "files_total": 21,
+    "files_static_scanned": 21,
+    "chunks_analyzed_by_axis": {
+      "accessibility": 8,
+      "security": 11,
+      "green_it": 13
+    },
+    "chunks_skipped_by_axis": {},
+    "skipped_items": [],
+    "skipped_dirs": [],
+    "external_tools": [],
+    "errors": [],
+    "llm_enabled": true
+  },
+  "findings": {
+    "reported": [
+      {
+        "axis": "accessibility",
+        "rule_id": "A11Y-IMG-ALT",
+        "title": "Image sans texte alternatif",
+        "severity": "critical",
+        "location": {
+          "file": "galerie.html",
+          "line": 28,
+          "end_line": null
+        },
+        "evidence": "<img src=\"img/galerie-1.png\">",
+        "recommendation": "Ajouter un attribut alt descriptif à l'image, par exemple : alt=\"Photo d'un match de la saison du Club Omnisport des Tilleuls\".",
+        "sources": [
+          "llm",
+          "static"
+        ],
+        "confidence": 0.98,
+        "occurrences": [
+          {
+            "file": "galerie.html",
+            "line": 29,
+            "end_line": null
+          },
+          {
+            "file": "galerie.html",
+            "line": 30,
+            "end_line": null
+          },
+          {
+            "file": "galerie.html",
+            "line": 31,
+            "end_line": null
+          }
+        ],
+        "id": "A11Y-db41ac79"
+      },
+      {
+        "axis": "accessibility",
+        "rule_id": "A11Y-IMG-ALT",
+        "title": "Image sans texte alternatif",
+        "severity": "critical",
+        "location": {
+          "file": "index.html",
+          "line": 18,
+          "end_line": null
+        },
+        "evidence": "<img src=\"img/logo.png\" class=\"logo\">",
+        "recommendation": "Ajouter un attribut alt décrivant l'image, par exemple : alt=\"Logo du Club Omnisport des Tilleuls\"",
+        "sources": [
+          "llm",
+          "static"
+        ],
+        "confidence": 0.98,
+        "occurrences": [],
+        "id": "A11Y-7c1347ed"
+      },
+      {
+        "axis": "accessibility",
+        "rule_id": "A11Y-KEYBOARD",
+        "title": "Élément cliquable inaccessible au clavier",
+        "severity": "critical",
+        "location": {
+          "file": "index.html",
+          "line": 19,
+          "end_line": null
+        },
+        "evidence": "<div class=\"burger\" onclick=\"basculerMenu()\">",
+        "recommendation": "Remplacer par un élément <button> ou ajouter des gestionnaires d'événements clavier (onkeydown) et ARIA (role=\"button\")",
+        "sources": [
+          "static",
+          "llm"
+        ],
+        "confidence": 0.98,
+        "occurrences": [],
+        "id": "A11Y-ef3747c1"
+      },
+      {
+        "axis": "accessibility",
+        "rule_id": "A11Y-KEYBOARD",
+        "title": "Élément cliquable inaccessible au clavier",
+        "severity": "critical",
+        "location": {
+          "file": "index.html",
+          "line": 50,
+          "end_line": null
+        },
+        "evidence": "<div class=\"fleche gauche\" onclick=\"carrouselPrecedent()\">",
+        "recommendation": "Remplacer par un élément <button> ou ajouter des gestionnaires d'événements clavier (onkeydown) et ARIA (role=\"button\")",
+        "sources": [
+          "static",
+          "llm"
+        ],
+        "confidence": 0.98,
+        "occurrences": [
+          {
+            "file": "index.html",
+            "line": 52,
+            "end_line": null
+          }
+        ],
+        "id": "A11Y-fc50d80a"
+      },
+      {
+        "axis": "security",
+        "rule_id": "SEC-SECRET",
+        "title": "Secret en clair : clé API Google",
+        "severity": "critical",
+        "location": {
+          "file": "contact.html",
+          "line": 33,
+          "end_line": null
+        },
+        "evidence": "src=\"https://www.google.com/maps/embed/v1/place?key=AIza****&q=Montreuil\"",
+        "recommendation": "Retirer le secret du dépôt, le révoquer (il reste dans l'historique git) et le charger depuis une variable d'environnement ou un coffre de secrets (OWASP A02/A07).",
+        "sources": [
+          "static"
+        ],
+        "confidence": 0.95,
+        "occurrences": [],
+        "id": "SEC-f0c604ce"
+      },
+      {
+        "axis": "security",
+        "rule_id": "SEC-SECRET",
+        "title": "Mot de passe codé en dur dans le code JavaScript",
+        "severity": "critical",
+        "location": {
+          "file": "js/admin.js",
+          "line": 6,
+          "end_line": null
+        },
+        "evidence": "if (saisie === CONFIG.motDePasseBenevoles) {",
+        "recommendation": "Remplacer la vérification côté client par une authentification serveur avec stockage sécurisé des mots de passe (hashage bcrypt/scrypt). Utiliser des sessions ou tokens JWT côté client. Ne jamais stocker de mots de passe en clair ou codés en dur dans le code JavaScript.",
+        "sources": [
+          "llm"
+        ],
+        "confidence": 0.6,
+        "occurrences": [],
+        "id": "SEC-bf78b1a0"
+      },
+      {
+        "axis": "security",
+        "rule_id": "SEC-SECRET",
+        "title": "Secret en clair : clé API Google",
+        "severity": "critical",
+        "location": {
+          "file": "js/config.js",
+          "line": 4,
+          "end_line": null
+        },
+        "evidence": "googleMapsKey: \"AIza****\",",
+        "recommendation": "Utiliser des variables d'environnement ou un système de gestion des secrets pour stocker les clés API au lieu de les hardcoder dans le fichier JavaScript.",
+        "sources": [
+          "llm",
+          "static"
+        ],
+        "confidence": 0.98,
+        "occurrences": [
+          {
+            "file": "js/config.js",
+            "line": 5,
+            "end_line": null
+          },
+          {
+            "file": "js/config.js",
+            "line": 6,
+            "end_line": null
+          }
+        ],
+        "id": "SEC-0036fc70"
+      },
+      {
+        "axis": "security",
+        "rule_id": "SEC-XSS",
+        "title": "Injection de HTML non échappé (XSS)",
+        "severity": "critical",
+        "location": {
+          "file": "js/main.js",
+          "line": 27,
+          "end_line": null
+        },
+        "evidence": "document.getElementById(\"resultat-recherche\").innerHTML =",
+        "recommendation": "Utiliser textContent au lieu de innerHTML ou appliquer une fonction d'échappement sur la variable q avant insertion.",
+        "sources": [
+          "llm",
+          "static"
+        ],
+        "confidence": 0.9500000000000001,
+        "occurrences": [],
+        "id": "SEC-b883de7e"
+      },
+      {
+        "axis": "accessibility",
+        "rule_id": "A11Y-FOCUS",
+        "title": "Indicateur de focus supprimé",
+        "severity": "major",
+        "location": {
+          "file": "css/style.css",
+          "line": 15,
+          "end_line": null
+        },
+        "evidence": "outline: none;",
+        "recommendation": "Ne pas supprimer outline sans le remplacer par un style :focus-visible bien visible (RGAA 10.7, WCAG 2.4.7).",
+        "sources": [
+          "static"
+        ],
+        "confidence": 0.75,
+        "occurrences": [],
+        "id": "A11Y-8888f907"
+      },
+      {
+        "axis": "accessibility",
+        "rule_id": "A11Y-LANG",
+        "title": "Langue de la page non déclarée",
+        "severity": "major",
+        "location": {
+          "file": "index.html",
+          "line": 2,
+          "end_line": null
+        },
+        "evidence": "<html>",
+        "recommendation": "Ajouter l'attribut lang sur <html>, par exemple <html lang=\"fr\"> (RGAA 8.3).",
+        "sources": [
+          "static"
+        ],
+        "confidence": 0.9,
+        "occurrences": [],
+        "id": "A11Y-837e0234"
+      },
+      {
+        "axis": "accessibility",
+        "rule_id": "A11Y-FORM-LABEL",
+        "title": "Champ de formulaire sans étiquette (6 occurrences)",
+        "severity": "major",
+        "location": {
+          "file": "inscription.html",
+          "line": 33,
+          "end_line": null
+        },
+        "evidence": "<input type=\"text\" name=\"nom\" placeholder=\"Nom\" class=\"obligatoire\">",
+        "recommendation": "Associer une étiquette au champ : <label for=\"id\">, champ imbriqué dans <label>, ou aria-label / aria-labelledby. Un placeholder ne remplace pas une étiquette (RGAA 11.1).",
+        "sources": [
+          "static"
+        ],
+        "confidence": 0.9,
+        "occurrences": [
+          {
+            "file": "inscription.html",
+            "line": 34,
+            "end_line": null
+          },
+          {
+            "file": "inscription.html",
+            "line": 35,
+            "end_line": null
+          },
+          {
+            "file": "inscription.html",
+            "line": 47,
+            "end_line": null
+          },
+          {
+            "file": "inscription.html",
+            "line": 48,
+            "end_line": null
+          },
+          {
+            "file": "inscription.html",
+            "line": 49,
+            "end_line": null
+          }
+        ],
+        "id": "A11Y-bfc8a5c8"
+      },
+      {
+        "axis": "green_it",
+        "rule_id": "GREEN-THIRD-PARTY",
+        "title": "Police chargée depuis un service tiers (fonts.googleapis.com)",
+        "severity": "major",
+        "location": {
+          "file": "contact.html",
+          "line": 7,
+          "end_line": null
+        },
+        "evidence": "<link rel=\"stylesheet\" href=\"https://fonts.googleapis.com/css2?family=Montserrat:wght@100..900&family=Open+Sans:wght@300..800&family=Bebas+Neue&family=Pacifico&display=swap\">",
+        "recommendation": "Préférer des polices système ou héberger les fichiers de polices en local pour réduire les dépendances externes et améliorer la performance.",
+        "sources": [
+          "llm",
+          "static"
+        ],
+        "confidence": 0.98,
+        "occurrences": [],
+        "id": "GREEN-8ee09fc4"
+      },
+      {
+        "axis": "green_it",
+        "rule_id": "GREEN-THIRD-PARTY",
+        "title": "Police chargée depuis un service tiers (fonts.googleapis.com)",
+        "severity": "major",
+        "location": {
+          "file": "galerie.html",
+          "line": 7,
+          "end_line": null
+        },
+        "evidence": "<link rel=\"stylesheet\" href=\"https://fonts.googleapis.com/css2?family=Montserrat:wght@100..900&family=Open+Sans:wght@300..800&family=Bebas+Neue&family=Pacifico&display=swap\">",
+        "recommendation": "Télécharger les polices et les héberger en local pour éviter la dépendance à un service externe.",
+        "sources": [
+          "llm",
+          "static"
+        ],
+        "confidence": 0.98,
+        "occurrences": [],
+        "id": "GREEN-7f78c807"
+      },
+      {
+        "axis": "green_it",
+        "rule_id": "GREEN-HEAVY-ASSET",
+        "title": "Image lourde (2155 Ko)",
+        "severity": "major",
+        "location": {
+          "file": "img/galerie-1.png",
+          "line": null,
+          "end_line": null
+        },
+        "evidence": "img/galerie-1.png : 2155 Ko",
+        "recommendation": "Redimensionner l'image à sa taille d'affichage et la compresser (viser moins de 200 Ko), proposer srcset pour les écrans.",
+        "sources": [
+          "static"
+        ],
+        "confidence": 0.9,
+        "occurrences": [],
+        "id": "GREEN-f830effc"
+      },
+      {
+        "axis": "green_it",
+        "rule_id": "GREEN-HEAVY-ASSET",
+        "title": "Image lourde (2846 Ko)",
+        "severity": "major",
+        "location": {
+          "file": "img/galerie-2.png",
+          "line": null,
+          "end_line": null
+        },
+        "evidence": "img/galerie-2.png : 2846 Ko",
+        "recommendation": "Redimensionner l'image à sa taille d'affichage et la compresser (viser moins de 200 Ko), proposer srcset pour les écrans.",
+        "sources": [
+          "static"
+        ],
+        "confidence": 0.9,
+        "occurrences": [],
+        "id": "GREEN-ca2cfa85"
+      },
+      {
+        "axis": "green_it",
+        "rule_id": "GREEN-HEAVY-ASSET",
+        "title": "Image lourde (2845 Ko)",
+        "severity": "major",
+        "location": {
+          "file": "img/galerie-3.png",
+          "line": null,
+          "end_line": null
+        },
+        "evidence": "img/galerie-3.png : 2845 Ko",
+        "recommendation": "Redimensionner l'image à sa taille d'affichage et la compresser (viser moins de 200 Ko), proposer srcset pour les écrans.",
+        "sources": [
+          "static"
+        ],
+        "confidence": 0.9,
+        "occurrences": [],
+        "id": "GREEN-d449f9aa"
+      },
+      {
+        "axis": "green_it",
+        "rule_id": "GREEN-HEAVY-ASSET",
+        "title": "Image lourde (2484 Ko)",
+        "severity": "major",
+        "location": {
+          "file": "img/galerie-4.png",
+          "line": null,
+          "end_line": null
+        },
+        "evidence": "img/galerie-4.png : 2484 Ko",
+        "recommendation": "Redimensionner l'image à sa taille d'affichage et la compresser (viser moins de 200 Ko), proposer srcset pour les écrans.",
+        "sources": [
+          "static"
+        ],
+        "confidence": 0.9,
+        "occurrences": [],
+        "id": "GREEN-c3dd519b"
+      },
+      {
+        "axis": "green_it",
+        "rule_id": "GREEN-HEAVY-DEP",
+        "title": "Utilisation d'une bibliothèque lourde pour une simple opération",
+        "severity": "major",
+        "location": {
+          "file": "js/inscription.js",
+          "line": 31,
+          "end_line": null
+        },
+        "evidence": "var naissance = moment(donnees.get(\"naissance\"), \"DD/MM/YYYY\");",
+        "recommendation": "Remplacer moment.js par l'API native Date ou une alternative légère comme date-fns",
+        "sources": [
+          "llm"
+        ],
+        "confidence": 0.6,
+        "occurrences": [],
+        "id": "GREEN-334a9824"
+      },
+      {
+        "axis": "green_it",
+        "rule_id": "GREEN-THIRD-PARTY",
+        "title": "Chargement d'une bibliothèque tierce lourde",
+        "severity": "major",
+        "location": {
+          "file": "js/inscription.js",
+          "line": 31,
+          "end_line": null
+        },
+        "evidence": "var naissance = moment(donnees.get(\"naissance\"), \"DD/MM/YYYY\");",
+        "recommendation": "Utiliser des fonctions natives du navigateur ou une bibliothèque légère comme date-fns",
+        "sources": [
+          "llm"
+        ],
+        "confidence": 0.6,
+        "occurrences": [],
+        "id": "GREEN-9a32591b"
+      },
+      {
+        "axis": "security",
+        "rule_id": "SEC-INPUT-VALIDATION",
+        "title": "Absence de validation des données utilisateur",
+        "severity": "major",
+        "location": {
+          "file": "js/main.js",
+          "line": 21,
+          "end_line": null
+        },
+        "evidence": "var q = new URLSearchParams(location.search).get(\"q\");",
+        "recommendation": "Valider et sanitizer la variable q avant toute utilisation, notamment avant insertion dans le DOM ou utilisation dans des opérations sensibles.",
+        "sources": [
+          "llm"
+        ],
+        "confidence": 0.6,
+        "occurrences": [],
+        "id": "SEC-dd2c96c5"
+      },
+      {
+        "axis": "security",
+        "rule_id": "SEC-PERMISSIVE-CONFIG",
+        "title": "Configuration CORS trop permissive",
+        "severity": "major",
+        "location": {
+          "file": "nginx.conf",
+          "line": 12,
+          "end_line": null
+        },
+        "evidence": "add_header Access-Control-Allow-Origin *;",
+        "recommendation": "Restreindre l'origine autorisée à des domaines spécifiques plutôt que d'utiliser un joker (*) ou configurer des origines dynamiques via des variables comme $http_origin.",
+        "sources": [
+          "llm"
+        ],
+        "confidence": 0.6,
+        "occurrences": [],
+        "id": "SEC-6d20de12"
+      },
+      {
+        "axis": "security",
+        "rule_id": "SEC-VULN-DEP",
+        "title": "Dépendance vulnérable : jquery 3.4.1 (CVE-2020-11022)",
+        "severity": "major",
+        "location": {
+          "file": "package.json",
+          "line": 10,
+          "end_line": null
+        },
+        "evidence": "jquery 3.4.1 — XSS dans les méthodes de manipulation du DOM",
+        "recommendation": "Mettre à jour jquery en version 3.5.0 ou supérieure.",
+        "sources": [
+          "static"
+        ],
+        "confidence": 0.85,
+        "occurrences": [],
+        "id": "SEC-931c0cb5"
+      },
+      {
+        "axis": "security",
+        "rule_id": "SEC-VULN-DEP",
+        "title": "Dépendance vulnérable : lodash 4.17.15 (CVE-2021-23337)",
+        "severity": "major",
+        "location": {
+          "file": "package.json",
+          "line": 11,
+          "end_line": null
+        },
+        "evidence": "lodash 4.17.15 — injection de commande via template()",
+        "recommendation": "Mettre à jour lodash en version 4.17.21 ou supérieure.",
+        "sources": [
+          "static"
+        ],
+        "confidence": 0.85,
+        "occurrences": [],
+        "id": "SEC-8c909b99"
+      },
+      {
+        "axis": "security",
+        "rule_id": "SEC-VULN-DEP",
+        "title": "Dépendance vulnérable : moment 2.29.1 (CVE-2022-31129)",
+        "severity": "major",
+        "location": {
+          "file": "package.json",
+          "line": 12,
+          "end_line": null
+        },
+        "evidence": "moment 2.29.1 — déni de service (ReDoS) au parsing de dates",
+        "recommendation": "Mettre à jour moment en version 2.29.4 ou supérieure.",
+        "sources": [
+          "static"
+        ],
+        "confidence": 0.85,
+        "occurrences": [],
+        "id": "SEC-cbab8383"
+      },
+      {
+        "axis": "accessibility",
+        "rule_id": "A11Y-HEADINGS",
+        "title": "Plusieurs titres h1 dans la page",
+        "severity": "minor",
+        "location": {
+          "file": "index.html",
+          "line": 40,
+          "end_line": null
+        },
+        "evidence": "<h1>",
+        "recommendation": "Structurer les titres sans sauter de niveau (h1 puis h2 puis h3) avec un seul h1 par page (RGAA 9.1).",
+        "sources": [
+          "static"
+        ],
+        "confidence": 0.8,
+        "occurrences": [],
+        "id": "A11Y-c0142e54"
+      },
+      {
+        "axis": "accessibility",
+        "rule_id": "A11Y-HEADINGS",
+        "title": "Saut de niveau de titre : h1 suivi de h3",
+        "severity": "minor",
+        "location": {
+          "file": "index.html",
+          "line": 57,
+          "end_line": null
+        },
+        "evidence": "<h3>",
+        "recommendation": "Structurer les titres sans sauter de niveau (h1 puis h2 puis h3) avec un seul h1 par page (RGAA 9.1).",
+        "sources": [
+          "static"
+        ],
+        "confidence": 0.85,
+        "occurrences": [],
+        "id": "A11Y-2f23eba3"
+      },
+      {
+        "axis": "accessibility",
+        "rule_id": "A11Y-HEADINGS",
+        "title": "Saut de niveau de titre : h3 suivi de h5",
+        "severity": "minor",
+        "location": {
+          "file": "index.html",
+          "line": 74,
+          "end_line": null
+        },
+        "evidence": "<h5>",
+        "recommendation": "Structurer les titres sans sauter de niveau (h1 puis h2 puis h3) avec un seul h1 par page (RGAA 9.1).",
+        "sources": [
+          "static"
+        ],
+        "confidence": 0.85,
+        "occurrences": [],
+        "id": "A11Y-e81e7aee"
+      },
+      {
+        "axis": "accessibility",
+        "rule_id": "A11Y-IMG-ALT",
+        "title": "Texte alternatif présent mais trop long",
+        "severity": "minor",
+        "location": {
+          "file": "inscription.html",
+          "line": 15,
+          "end_line": null
+        },
+        "evidence": "<a href=\"index.html\"><img src=\"img/logo.png\" alt=\"Club Omnisport des Tilleuls, accueil\" class=\"logo\"></a>",
+        "recommendation": "Rendre le texte alternatif plus concis ou utiliser un titre d'image approprié si l'alt est nécessaire pour la compréhension du contenu.",
+        "sources": [
+          "llm"
+        ],
+        "confidence": 0.6,
+        "occurrences": [],
+        "id": "A11Y-28407b04"
+      },
+      {
+        "axis": "accessibility",
+        "rule_id": "A11Y-HEADINGS",
+        "title": "Niveau de titre unique mais acceptable",
+        "severity": "minor",
+        "location": {
+          "file": "inscription.html",
+          "line": 27,
+          "end_line": null
+        },
+        "evidence": "<h1>Inscription saison 2025-2026</h1>",
+        "recommendation": "Vérifier si d'autres sections du document nécessitent des sous-titres (h2, h3) pour une structure hiérarchique claire.",
+        "sources": [
+          "llm"
+        ],
+        "confidence": 0.6,
+        "occurrences": [],
+        "id": "A11Y-f5eed8d8"
+      },
+      {
+        "axis": "green_it",
+        "rule_id": "GREEN-IMG-LAZY",
+        "title": "Image chargée sans lazy loading",
+        "severity": "minor",
+        "location": {
+          "file": "contact.html",
+          "line": 12,
+          "end_line": null
+        },
+        "evidence": "<img src=\"img/logo.png\" alt=\"Club Omnisport des Tilleuls, accueil\" class=\"logo\">",
+        "recommendation": "Ajouter loading=\"lazy\" aux images hors du premier écran et préciser width/height pour éviter les recalculs de mise en page (CNUMR, bonne pratique n°34).",
+        "sources": [
+          "static"
+        ],
+        "confidence": 0.6,
+        "occurrences": [],
+        "id": "GREEN-275c0dc0"
+      },
+      {
+        "axis": "green_it",
+        "rule_id": "GREEN-IMG-LAZY",
+        "title": "Image chargée sans lazy loading",
+        "severity": "minor",
+        "location": {
+          "file": "galerie.html",
+          "line": 12,
+          "end_line": null
+        },
+        "evidence": "<img src=\"img/logo.png\" alt=\"Club Omnisport des Tilleuls, accueil\" class=\"logo\">",
+        "recommendation": "Ajouter l'attribut loading=\"lazy\" à l'élément img pour charger l'image uniquement quand elle est visible à l'écran.",
+        "sources": [
+          "static",
+          "llm"
+        ],
+        "confidence": 0.75,
+        "occurrences": [],
+        "id": "GREEN-df0e0b2e"
+      },
+      {
+        "axis": "green_it",
+        "rule_id": "GREEN-IMG-LAZY",
+        "title": "Image chargée sans lazy loading",
+        "severity": "minor",
+        "location": {
+          "file": "galerie.html",
+          "line": 28,
+          "end_line": null
+        },
+        "evidence": "<img src=\"img/galerie-1.png\">",
+        "recommendation": "Ajouter l'attribut loading=\"lazy\" à l'élément img pour charger l'image uniquement quand elle est visible à l'écran.",
+        "sources": [
+          "static",
+          "llm"
+        ],
+        "confidence": 0.75,
+        "occurrences": [
+          {
+            "file": "galerie.html",
+            "line": 29,
+            "end_line": null
+          },
+          {
+            "file": "galerie.html",
+            "line": 30,
+            "end_line": null
+          },
+          {
+            "file": "galerie.html",
+            "line": 31,
+            "end_line": null
+          }
+        ],
+        "id": "GREEN-f50ab641"
+      },
+      {
+        "axis": "green_it",
+        "rule_id": "GREEN-IMG-LAZY",
+        "title": "Image chargée sans lazy loading",
+        "severity": "minor",
+        "location": {
+          "file": "galerie.html",
+          "line": 37,
+          "end_line": null
+        },
+        "evidence": "<img src=\"img/vague.svg\" alt=\"\" class=\"separateur\">",
+        "recommendation": "Ajouter loading=\"lazy\" aux images hors du premier écran et préciser width/height pour éviter les recalculs de mise en page (CNUMR, bonne pratique n°34).",
+        "sources": [
+          "static"
+        ],
+        "confidence": 0.6,
+        "occurrences": [],
+        "id": "GREEN-8eda44b4"
+      },
+      {
+        "axis": "green_it",
+        "rule_id": "GREEN-IMG-FORMAT",
+        "title": "Image dans un format peu efficace (PNG)",
+        "severity": "minor",
+        "location": {
+          "file": "img/galerie-1.png",
+          "line": null,
+          "end_line": null
+        },
+        "evidence": "img/galerie-1.png : 2155 Ko",
+        "recommendation": "Convertir en WebP ou AVIF, généralement 30 à 50 % plus légers.",
+        "sources": [
+          "static"
+        ],
+        "confidence": 0.7,
+        "occurrences": [],
+        "id": "GREEN-2226e6ff"
+      },
+      {
+        "axis": "green_it",
+        "rule_id": "GREEN-IMG-FORMAT",
+        "title": "Image dans un format peu efficace (PNG)",
+        "severity": "minor",
+        "location": {
+          "file": "img/galerie-2.png",
+          "line": null,
+          "end_line": null
+        },
+        "evidence": "img/galerie-2.png : 2846 Ko",
+        "recommendation": "Convertir en WebP ou AVIF, généralement 30 à 50 % plus légers.",
+        "sources": [
+          "static"
+        ],
+        "confidence": 0.7,
+        "occurrences": [],
+        "id": "GREEN-7abe9f94"
+      },
+      {
+        "axis": "green_it",
+        "rule_id": "GREEN-IMG-FORMAT",
+        "title": "Image dans un format peu efficace (PNG)",
+        "severity": "minor",
+        "location": {
+          "file": "img/galerie-3.png",
+          "line": null,
+          "end_line": null
+        },
+        "evidence": "img/galerie-3.png : 2845 Ko",
+        "recommendation": "Convertir en WebP ou AVIF, généralement 30 à 50 % plus légers.",
+        "sources": [
+          "static"
+        ],
+        "confidence": 0.7,
+        "occurrences": [],
+        "id": "GREEN-06f7a437"
+      },
+      {
+        "axis": "green_it",
+        "rule_id": "GREEN-IMG-FORMAT",
+        "title": "Image dans un format peu efficace (PNG)",
+        "severity": "minor",
+        "location": {
+          "file": "img/galerie-4.png",
+          "line": null,
+          "end_line": null
+        },
+        "evidence": "img/galerie-4.png : 2484 Ko",
+        "recommendation": "Convertir en WebP ou AVIF, généralement 30 à 50 % plus légers.",
+        "sources": [
+          "static"
+        ],
+        "confidence": 0.7,
+        "occurrences": [],
+        "id": "GREEN-2e7272d1"
+      },
+      {
+        "axis": "green_it",
+        "rule_id": "GREEN-HEAVY-ASSET",
+        "title": "Image lourde (857 Ko)",
+        "severity": "minor",
+        "location": {
+          "file": "img/logo.png",
+          "line": null,
+          "end_line": null
+        },
+        "evidence": "img/logo.png : 857 Ko",
+        "recommendation": "Redimensionner l'image à sa taille d'affichage et la compresser (viser moins de 200 Ko), proposer srcset pour les écrans.",
+        "sources": [
+          "static"
+        ],
+        "confidence": 0.9,
+        "occurrences": [],
+        "id": "GREEN-b8827532"
+      },
+      {
+        "axis": "green_it",
+        "rule_id": "GREEN-IMG-FORMAT",
+        "title": "Image dans un format peu efficace (PNG)",
+        "severity": "minor",
+        "location": {
+          "file": "img/logo.png",
+          "line": null,
+          "end_line": null
+        },
+        "evidence": "img/logo.png : 857 Ko",
+        "recommendation": "Convertir en WebP ou AVIF, généralement 30 à 50 % plus légers.",
+        "sources": [
+          "static"
+        ],
+        "confidence": 0.7,
+        "occurrences": [],
+        "id": "GREEN-debc1a84"
+      },
+      {
+        "axis": "green_it",
+        "rule_id": "GREEN-THIRD-PARTY",
+        "title": "Police chargée depuis un service tiers (fonts.googleapis.com) (7 occurrences)",
+        "severity": "minor",
+        "location": {
+          "file": "index.html",
+          "line": 7,
+          "end_line": null
+        },
+        "evidence": "<link rel=\"preconnect\" href=\"https://fonts.googleapis.com\">",
+        "recommendation": "Limiter les ressources tierces : héberger les polices localement (WOFF2, sous-ensemble), supprimer les trackers non indispensables (CNUMR n°4, RGESN 6.x).",
+        "sources": [
+          "static"
+        ],
+        "confidence": 0.85,
+        "occurrences": [
+          {
+            "file": "index.html",
+            "line": 8,
+            "end_line": null
+          },
+          {
+            "file": "index.html",
+            "line": 9,
+            "end_line": null
+          },
+          {
+            "file": "index.html",
+            "line": 11,
+            "end_line": null
+          },
+          {
+            "file": "index.html",
+            "line": 12,
+            "end_line": null
+          },
+          {
+            "file": "index.html",
+            "line": 13,
+            "end_line": null
+          },
+          {
+            "file": "index.html",
+            "line": 14,
+            "end_line": null
+          }
+        ],
+        "id": "GREEN-f51da77c"
+      },
+      {
+        "axis": "green_it",
+        "rule_id": "GREEN-IMG-LAZY",
+        "title": "Image chargée sans lazy loading",
+        "severity": "minor",
+        "location": {
+          "file": "index.html",
+          "line": 18,
+          "end_line": null
+        },
+        "evidence": "<img src=\"img/logo.png\" class=\"logo\">",
+        "recommendation": "Ajouter loading=\"lazy\" aux images hors du premier écran et préciser width/height pour éviter les recalculs de mise en page (CNUMR, bonne pratique n°34).",
+        "sources": [
+          "static"
+        ],
+        "confidence": 0.6,
+        "occurrences": [],
+        "id": "GREEN-740acf9c"
+      },
+      {
+        "axis": "green_it",
+        "rule_id": "GREEN-THIRD-PARTY",
+        "title": "Police chargée depuis un service tiers (fonts.googleapis.com) (4 occurrences)",
+        "severity": "minor",
+        "location": {
+          "file": "inscription.html",
+          "line": 7,
+          "end_line": null
+        },
+        "evidence": "<link rel=\"stylesheet\" href=\"https://fonts.googleapis.com/css2?family=Montserrat:wght@100..900&family=Open+Sans:wght@300..800&family=Bebas+Neue&family=Pacifico&display=swap\">",
+        "recommendation": "Limiter les ressources tierces : héberger les polices localement (WOFF2, sous-ensemble), supprimer les trackers non indispensables (CNUMR n°4, RGESN 6.x).",
+        "sources": [
+          "static"
+        ],
+        "confidence": 0.85,
+        "occurrences": [
+          {
+            "file": "inscription.html",
+            "line": 8,
+            "end_line": null
+          },
+          {
+            "file": "inscription.html",
+            "line": 10,
+            "end_line": null
+          },
+          {
+            "file": "inscription.html",
+            "line": 11,
+            "end_line": null
+          }
+        ],
+        "id": "GREEN-2f723a22"
+      },
+      {
+        "axis": "green_it",
+        "rule_id": "GREEN-IMG-LAZY",
+        "title": "Image chargée sans lazy loading",
+        "severity": "minor",
+        "location": {
+          "file": "inscription.html",
+          "line": 15,
+          "end_line": null
+        },
+        "evidence": "<img src=\"img/logo.png\" alt=\"Club Omnisport des Tilleuls, accueil\" class=\"logo\">",
+        "recommendation": "Ajouter loading=\"lazy\" aux images hors du premier écran et préciser width/height pour éviter les recalculs de mise en page (CNUMR, bonne pratique n°34).",
+        "sources": [
+          "static"
+        ],
+        "confidence": 0.6,
+        "occurrences": [],
+        "id": "GREEN-c404e48d"
+      },
+      {
+        "axis": "green_it",
+        "rule_id": "GREEN-REQUEST-IN-LOOP",
+        "title": "Écouteur d'événement scroll inutilement actif",
+        "severity": "minor",
+        "location": {
+          "file": "js/main.js",
+          "line": 96,
+          "end_line": null
+        },
+        "evidence": "window.addEventListener(\"scroll\", function () {",
+        "recommendation": "Remplacer l'écouteur sur 'scroll' par IntersectionObserver pour ne calculer que les éléments entrant dans le viewport, ce qui réduit la consommation CPU et évite les recalculs inutiles lors du défilement.",
+        "sources": [
+          "llm"
+        ],
+        "confidence": 0.6,
+        "occurrences": [],
+        "id": "GREEN-30c1714f"
+      },
+      {
+        "axis": "green_it",
+        "rule_id": "GREEN-HEAVY-DEP",
+        "title": "Dépendance lourde : jquery",
+        "severity": "minor",
+        "location": {
+          "file": "package.json",
+          "line": 10,
+          "end_line": null
+        },
+        "evidence": "jquery 3.4.1",
+        "recommendation": "Remplacer par une alternative plus légère : API DOM native (querySelector, fetch, classList).",
+        "sources": [
+          "static"
+        ],
+        "confidence": 0.7,
+        "occurrences": [],
+        "id": "GREEN-cd272968"
+      },
+      {
+        "axis": "green_it",
+        "rule_id": "GREEN-HEAVY-DEP",
+        "title": "Dépendance lourde : lodash",
+        "severity": "minor",
+        "location": {
+          "file": "package.json",
+          "line": 11,
+          "end_line": null
+        },
+        "evidence": "lodash 4.17.15",
+        "recommendation": "Remplacer par une alternative plus légère : imports ciblés (lodash-es, lodash/debounce) ou méthodes natives (Array, Object).",
+        "sources": [
+          "static"
+        ],
+        "confidence": 0.7,
+        "occurrences": [],
+        "id": "GREEN-ccb97f0d"
+      },
+      {
+        "axis": "green_it",
+        "rule_id": "GREEN-HEAVY-DEP",
+        "title": "Dépendance lourde : moment",
+        "severity": "minor",
+        "location": {
+          "file": "package.json",
+          "line": 12,
+          "end_line": null
+        },
+        "evidence": "moment 2.29.1",
+        "recommendation": "Remplacer par une alternative plus légère : dayjs, date-fns ou l'API Intl native (moment pèse environ 300 Ko avec ses locales).",
+        "sources": [
+          "static"
+        ],
+        "confidence": 0.7,
+        "occurrences": [],
+        "id": "GREEN-94314c98"
+      },
+      {
+        "axis": "security",
+        "rule_id": "SEC-INSECURE-HTTP",
+        "title": "Communication non chiffrée (http://)",
+        "severity": "minor",
+        "location": {
+          "file": "contact.html",
+          "line": 37,
+          "end_line": null
+        },
+        "evidence": "<form id=\"form-contact\" action=\"http://api.club-tilleuls.example/contact\" method=\"post\">",
+        "recommendation": "Utiliser https:// pour toute ressource ou API distante (OWASP A02).",
+        "sources": [
+          "static"
+        ],
+        "confidence": 0.6,
+        "occurrences": [],
+        "id": "SEC-854a683c"
+      },
+      {
+        "axis": "security",
+        "rule_id": "SEC-INSECURE-HTTP",
+        "title": "Communication non chiffrée (http://)",
+        "severity": "minor",
+        "location": {
+          "file": "js/config.js",
+          "line": 3,
+          "end_line": null
+        },
+        "evidence": "apiUrl: \"http://api.club-tilleuls.example\",",
+        "recommendation": "Utiliser https:// pour toute ressource ou API distante (OWASP A02).",
+        "sources": [
+          "static"
+        ],
+        "confidence": 0.6,
+        "occurrences": [],
+        "id": "SEC-e84385e1"
+      },
+      {
+        "axis": "security",
+        "rule_id": "SEC-UNPINNED-DEP",
+        "title": "Aucun lockfile versionné à côté du manifeste",
+        "severity": "minor",
+        "location": {
+          "file": "package.json",
+          "line": null,
+          "end_line": null
+        },
+        "evidence": "package.json sans lockfile (npm)",
+        "recommendation": "Générer et commiter le lockfile (package-lock.json, poetry.lock, composer.lock...) pour figer les versions réellement installées.",
+        "sources": [
+          "static"
+        ],
+        "confidence": 0.8,
+        "occurrences": [],
+        "id": "SEC-873b24d0"
+      }
+    ],
+    "low_confidence": [
+      {
+        "axis": "security",
+        "rule_id": "SEC-SECRET",
+        "title": "Mot de passe des bénévoles en dur dans le code",
+        "severity": "critical",
+        "location": {
+          "file": "js/config.js",
+          "line": 9,
+          "end_line": null
+        },
+        "evidence": "9|   motDePasseBenevoles: \"Tilleuls93!\",",
+        "recommendation": "Utiliser un système de gestion des secrets ou des variables d'environnement pour stocker les mots de passe au lieu de les hardcoder dans le fichier JavaScript.",
+        "sources": [
+          "llm"
+        ],
+        "confidence": 0.35,
+        "occurrences": [],
+        "id": "SEC-06f286fa"
+      },
+      {
+        "axis": "security",
+        "rule_id": "SEC-XSS",
+        "title": "Injection de code malveillant via jQuery html()",
+        "severity": "critical",
+        "location": {
+          "file": "js/main.js",
+          "line": 67,
+          "end_line": null
+        },
+        "evidence": "$(\"#carrousel-contenu\").html('<img src=\"' + a.image + '\" alt=\"\">' + \"<p>\" + a.titre + \" — \" + formaterDate(a.date) + \"</p>\");",
+        "recommendation": "Utiliser text() ou html() avec échappement des données non fiables ou valider/sanitizer les champs a.image et a.titre avant insertion.",
+        "sources": [
+          "llm"
+        ],
+        "confidence": 0.35,
+        "occurrences": [],
+        "id": "SEC-d3849c7a"
+      },
+      {
+        "axis": "green_it",
+        "rule_id": "GREEN-REQUEST-IN-LOOP",
+        "title": "Requête réseau répétée dans une boucle",
+        "severity": "major",
+        "location": {
+          "file": "js/main.js",
+          "line": 34,
+          "end_line": null
+        },
+        "evidence": "return fetch(CONFIG.apiUrl + \"/actualites\")",
+        "recommendation": "Regrouper les appels (endpoint de lot, Promise.all borné), mettre en cache les réponses, et remplacer l'interrogation périodique par des notifications serveur (SSE, WebSocket).",
+        "sources": [
+          "static"
+        ],
+        "confidence": 0.45,
+        "occurrences": [],
+        "id": "GREEN-b842cfbe"
+      }
+    ],
+    "counts": {
+      "accessibility": {
+        "critical": 4,
+        "major": 3,
+        "minor": 5
+      },
+      "security": {
+        "critical": 4,
+        "major": 5,
+        "minor": 3
+      },
+      "green_it": {
+        "critical": 0,
+        "major": 8,
+        "minor": 18
+      }
+    }
+  }
+}

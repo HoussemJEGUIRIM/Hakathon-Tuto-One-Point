@@ -22,3 +22,7 @@ frontend/dist
 frontend/*.tsbuildinfo
 Dockerfile
 docker-compose*.yml
+# Documentation Sphinx (construite dans l'image docs/Dockerfile)
+docs/_build
+docs/_autosummary
+docs/architecture

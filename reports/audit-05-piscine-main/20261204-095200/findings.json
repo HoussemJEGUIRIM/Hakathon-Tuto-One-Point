@@ -1,0 +1,322 @@
+{
+  "meta": {
+    "repo_name": "audit-05-piscine-main",
+    "repo_path": "/data/uploads/589879e76de8462da75b022d781cb577/src/audit-05-piscine-main",
+    "repo_commit": null,
+    "started_at": "2026-12-04T09:54:34.982728",
+    "finished_at": "2026-12-04T09:56:13.517643",
+    "providers_used": [
+      "mammouth",
+      "proxy"
+    ],
+    "model": "mistral-small",
+    "llm_calls": 28,
+    "llm_failures": 0,
+    "partial": false,
+    "partial_reason": ""
+  },
+  "coverage": {
+    "files_total": 19,
+    "files_static_scanned": 19,
+    "chunks_analyzed_by_axis": {
+      "security": 11,
+      "green_it": 11,
+      "accessibility": 3
+    },
+    "chunks_skipped_by_axis": {},
+    "skipped_items": [],
+    "skipped_dirs": [],
+    "external_tools": [],
+    "errors": [],
+    "llm_enabled": true
+  },
+  "findings": {
+    "reported": [
+      {
+        "axis": "green_it",
+        "rule_id": "GREEN-REQUEST-IN-LOOP",
+        "title": "Requête réseau répétée en boucle (polling)",
+        "severity": "critical",
+        "location": {
+          "file": "public/js/app.js",
+          "line": 58,
+          "end_line": null
+        },
+        "evidence": "setInterval(chargerAffluence, 60 * 1000);",
+        "recommendation": "Remplacer le polling par un système de notifications push (WebSocket, Server-Sent Events) ou utiliser un mécanisme de rafraîchissement conditionnel basé sur des événements.",
+        "sources": [
+          "llm"
+        ],
+        "confidence": 0.6,
+        "occurrences": [],
+        "id": "GREEN-78559554"
+      },
+      {
+        "axis": "security",
+        "rule_id": "SEC-SECRET",
+        "title": "Secret en clair : valeur affectée à « jsonwebtoken »",
+        "severity": "critical",
+        "location": {
+          "file": "package.json",
+          "line": 22,
+          "end_line": null
+        },
+        "evidence": "\"jsonwebtoken\": \"****\"",
+        "recommendation": "Retirer le secret du dépôt, le révoquer (il reste dans l'historique git) et le charger depuis une variable d'environnement ou un coffre de secrets (OWASP A02/A07).",
+        "sources": [
+          "static"
+        ],
+        "confidence": 0.6,
+        "occurrences": [],
+        "id": "SEC-2b70def4"
+      },
+      {
+        "axis": "security",
+        "rule_id": "SEC-SECRET",
+        "title": "Mot de passe en dur dans un commentaire",
+        "severity": "critical",
+        "location": {
+          "file": "scripts/initialiser.js",
+          "line": 1,
+          "end_line": null
+        },
+        "evidence": "// Crée le schéma et un compte de démonstration (mot de passe : demo-piscine, à changer)",
+        "recommendation": "Supprimer le mot de passe du commentaire et utiliser une variable d'environnement ou un système de gestion des secrets pour le stocker.",
+        "sources": [
+          "llm"
+        ],
+        "confidence": 0.6,
+        "occurrences": [],
+        "id": "SEC-012ba8d2"
+      },
+      {
+        "axis": "security",
+        "rule_id": "SEC-SECRET",
+        "title": "Mot de passe codé en dur dans les tests",
+        "severity": "critical",
+        "location": {
+          "file": "tests/creneaux.test.js",
+          "line": 4,
+          "end_line": null
+        },
+        "evidence": "const FIXTURE = { email: \"nageur@test.example\", motDePasse: \"test-uniquement\" };",
+        "recommendation": "Ne pas inclure de mots de passe ou de secrets dans le code source. Utiliser des variables d'environnement ou un gestionnaire de secrets pour les identifiants de test.",
+        "sources": [
+          "llm"
+        ],
+        "confidence": 0.6,
+        "occurrences": [],
+        "id": "SEC-1492dc11"
+      },
+      {
+        "axis": "accessibility",
+        "rule_id": "A11Y-IMG-ALT",
+        "title": "Image sans texte alternatif",
+        "severity": "major",
+        "location": {
+          "file": "public/index.html",
+          "line": 68,
+          "end_line": null
+        },
+        "evidence": "<img src=\"img/plan.svg\" width=\"480\" height=\"300\">",
+        "recommendation": "Ajouter un attribut alt décrivant l'image, ou alt=\"\" si elle est purement décorative (RGAA 1.1, WCAG 1.1.1).",
+        "sources": [
+          "static"
+        ],
+        "confidence": 0.9,
+        "occurrences": [],
+        "id": "A11Y-81d5353f"
+      },
+      {
+        "axis": "green_it",
+        "rule_id": "GREEN-DOM-IN-LOOP",
+        "title": "Mise à jour du DOM élément par élément dans une boucle",
+        "severity": "major",
+        "location": {
+          "file": "public/js/app.js",
+          "line": 24,
+          "end_line": null
+        },
+        "evidence": "for (const c of creneaux) {",
+        "recommendation": "Construire une chaîne HTML complète en mémoire puis l'injecter en une seule fois avec innerHTML pour réduire les reflows et les opérations DOM coûteuses.",
+        "sources": [
+          "llm"
+        ],
+        "confidence": 0.6,
+        "occurrences": [],
+        "id": "GREEN-57adc586"
+      },
+      {
+        "axis": "green_it",
+        "rule_id": "GREEN-IMG-LAZY",
+        "title": "Image chargée sans lazy loading",
+        "severity": "minor",
+        "location": {
+          "file": "public/index.html",
+          "line": 14,
+          "end_line": null
+        },
+        "evidence": "<img src=\"img/logo.svg\" alt=\"Piscine des Tilleuls\" width=\"160\" height=\"40\">",
+        "recommendation": "Ajouter l'attribut loading='lazy' à la balise img pour charger l'image uniquement quand elle entre dans la zone visible.",
+        "sources": [
+          "static",
+          "llm"
+        ],
+        "confidence": 0.75,
+        "occurrences": [],
+        "id": "GREEN-d609f110"
+      },
+      {
+        "axis": "green_it",
+        "rule_id": "GREEN-IMG-LAZY",
+        "title": "Image chargée sans lazy loading",
+        "severity": "minor",
+        "location": {
+          "file": "public/index.html",
+          "line": 43,
+          "end_line": null
+        },
+        "evidence": "<img src=\"img/vague.svg\" alt=\"\" class=\"separateur\">",
+        "recommendation": "Ajouter l'attribut loading='lazy' à la balise img pour charger l'image uniquement quand elle entre dans la zone visible.",
+        "sources": [
+          "static",
+          "llm"
+        ],
+        "confidence": 0.75,
+        "occurrences": [],
+        "id": "GREEN-1ddb0772"
+      },
+      {
+        "axis": "green_it",
+        "rule_id": "GREEN-IMG-LAZY",
+        "title": "Image chargée sans lazy loading",
+        "severity": "minor",
+        "location": {
+          "file": "public/index.html",
+          "line": 68,
+          "end_line": null
+        },
+        "evidence": "<img src=\"img/plan.svg\" width=\"480\" height=\"300\">",
+        "recommendation": "Ajouter l'attribut loading='lazy' à la balise img pour charger l'image uniquement quand elle entre dans la zone visible.",
+        "sources": [
+          "static",
+          "llm"
+        ],
+        "confidence": 0.75,
+        "occurrences": [],
+        "id": "GREEN-f16737de"
+      },
+      {
+        "axis": "green_it",
+        "rule_id": "GREEN-THIRD-PARTY",
+        "title": "Dépendance externe non critique",
+        "severity": "minor",
+        "location": {
+          "file": "src/routes/auth.js",
+          "line": 1,
+          "end_line": null
+        },
+        "evidence": "const bcrypt = require(\"bcrypt\");",
+        "recommendation": "Utiliser un framework léger ou vérifier si express est nécessaire pour ce fichier spécifique (ex: utiliser des routes natives de Node.js si possible).",
+        "sources": [
+          "llm"
+        ],
+        "confidence": 0.6,
+        "occurrences": [
+          {
+            "file": "src/routes/auth.js",
+            "line": 2,
+            "end_line": null
+          },
+          {
+            "file": "src/routes/auth.js",
+            "line": 3,
+            "end_line": null
+          },
+          {
+            "file": "src/routes/auth.js",
+            "line": 4,
+            "end_line": null
+          }
+        ],
+        "id": "GREEN-b882a4a2"
+      },
+      {
+        "axis": "security",
+        "rule_id": "SEC-UNPINNED-DEP",
+        "title": "Aucun lockfile versionné à côté du manifeste",
+        "severity": "minor",
+        "location": {
+          "file": "package.json",
+          "line": null,
+          "end_line": null
+        },
+        "evidence": "package.json sans lockfile (npm)",
+        "recommendation": "Générer et commiter le lockfile (package-lock.json, poetry.lock, composer.lock...) pour figer les versions réellement installées.",
+        "sources": [
+          "static"
+        ],
+        "confidence": 0.8,
+        "occurrences": [],
+        "id": "SEC-873b24d0"
+      }
+    ],
+    "low_confidence": [
+      {
+        "axis": "security",
+        "rule_id": "SEC-SQL-INJECTION",
+        "title": "Injection SQL via paramètre de tri",
+        "severity": "critical",
+        "location": {
+          "file": "src/routes/creneaux.js",
+          "line": 14,
+          "end_line": null
+        },
+        "evidence": "`WHERE debut >= datetime('now') ORDER BY ${colonne} LIMIT ? OFFSET ?`",
+        "recommendation": "Utiliser une liste blanche des colonnes autorisées pour le tri ou valider strictement l'entrée utilisateur avant de l'utiliser dans la requête SQL.",
+        "sources": [
+          "llm"
+        ],
+        "confidence": 0.35,
+        "occurrences": [],
+        "id": "SEC-bf7bedca"
+      },
+      {
+        "axis": "security",
+        "rule_id": "SEC-INPUT-VALIDATION",
+        "title": "Absence de validation de l'entrée utilisateur pour le tri",
+        "severity": "major",
+        "location": {
+          "file": "src/routes/creneaux.js",
+          "line": 10,
+          "end_line": null
+        },
+        "evidence": "`const colonne = TRI[req.query.tri] || \"debut\";`",
+        "recommendation": "Valider que req.query.tri correspond à une valeur autorisée dans l'objet TRI avant de l'utiliser.",
+        "sources": [
+          "llm"
+        ],
+        "confidence": 0.35,
+        "occurrences": [],
+        "id": "SEC-488e6e78"
+      }
+    ],
+    "counts": {
+      "accessibility": {
+        "critical": 0,
+        "major": 1,
+        "minor": 0
+      },
+      "security": {
+        "critical": 3,
+        "major": 0,
+        "minor": 1
+      },
+      "green_it": {
+        "critical": 1,
+        "major": 1,
+        "minor": 4
+      }
+    }
+  }
+}

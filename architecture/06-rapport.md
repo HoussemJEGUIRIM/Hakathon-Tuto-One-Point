@@ -14,13 +14,11 @@ Fin d'étape : `python -m auditor audit <repo> --no-llm` produit un rapport comp
 
 ```text
 auditor/report/models.py         # AuditReport, RunMetadata, Coverage
-auditor/report/builder.py        # ReportBuilder
-auditor/report/markdown.py       # MarkdownRenderer
-auditor/report/json_report.py    # JsonRenderer
-auditor/report/masking.py        # SecretMasker
-auditor/report/writer.py         # ReportWriter (écriture atomique)
-auditor/data/rule_texts.json     # titre et correction types par règle (français)
+auditor/report/renderers.py      # Renderer (Protocol), MarkdownRenderer, JsonRenderer, SecretMasker, code_block
+auditor/report/writer.py         # ReportWriter (écriture atomique), atomic_write, git_commit_reports
 ```
+
+Il n'y a pas de `ReportBuilder` séparé : l'orchestrateur assemble l'`AuditReport` (`AuditPipeline._build_report`, étape 07) à partir de l'instantané de l'agrégateur et de son propre état. Les titres et corrections viennent des détecteurs (en français) ou du LLM, pas d'une table de textes.
 
 ## Diagramme de classes
 
@@ -28,7 +26,8 @@ auditor/data/rule_texts.json     # titre et correction types par règle (frança
 classDiagram
     class RunMetadata {
         +str repo_name
-        +str repo_commit
+        +str repo_path
+        +str|None repo_commit
         +datetime started_at
         +datetime finished_at
         +list~str~ providers_used
@@ -37,31 +36,35 @@ classDiagram
         +int llm_failures
         +bool partial
         +str partial_reason
+        +duration_s float
     }
     class Coverage {
         +int files_total
         +int files_static_scanned
         +dict chunks_analyzed_by_axis
         +dict chunks_skipped_by_axis
+        +list~str~ skipped_items
         +list~str~ skipped_dirs
         +list~str~ external_tools
+        +list~str~ errors
+        +bool llm_enabled
     }
     class AuditReport {
         +RunMetadata meta
         +Coverage coverage
         +AggregatedFindings findings
-        +summary_table() dict
-    }
-    class ReportBuilder {
-        +build(snapshot, meta, coverage) AuditReport
     }
     class Renderer {
         <<interface>>
         +str filename
         +render(report) str
     }
-    class MarkdownRenderer
-    class JsonRenderer
+    class MarkdownRenderer {
+        +filename = "AUDIT.md"
+    }
+    class JsonRenderer {
+        +filename = "findings.json"
+    }
     class SecretMasker {
         +mask(text) str
     }
@@ -69,16 +72,17 @@ classDiagram
         +Path out_dir
         +list~Renderer~ renderers
         +write(report) list~Path~
+        +write_sync(report) list~Path~
     }
 
     Renderer <|.. MarkdownRenderer
     Renderer <|.. JsonRenderer
     MarkdownRenderer --> SecretMasker
     JsonRenderer --> SecretMasker
-    ReportBuilder ..> AuditReport
     AuditReport *-- RunMetadata
     AuditReport *-- Coverage
     ReportWriter o-- Renderer
+    ReportWriter ..> AuditReport
 ```
 
 ## Structure de `AUDIT.md`
@@ -86,9 +90,9 @@ classDiagram
 ```markdown
 # Audit — <nom du dépôt>
 
-> Généré par auditor le 04/12 à 16:32 · commit cible a1b2c3d · durée 42 min
-> Modèle : qwen3.5:4b (proxy, ollama) · 318 appels LLM
-> ⚠ Rapport partiel : échéance atteinte, 41 chunks non analysés (voir Couverture)
+> Généré par auditor le 04/12/2026 à 16:32 · commit cible `a1b2c3d` · durée 42 min
+> Modèle : gemini-3.6-flash (gemini, proxy) · 318 appels LLM
+> ⚠ Rapport partiel : échéance atteinte, 41 morceaux de code non analysés par le LLM (voir Couverture)
 
 ## Synthèse
 | Axe | Critique | Majeure | Mineure | Total |
@@ -97,19 +101,19 @@ classDiagram
 | Sécurité | 3 | 4 | 2 | 9 |
 | Green IT | 0 | 6 | 8 | 14 |
 
-## Top 10 des corrections prioritaires
+## Corrections prioritaires
 1. [CRITIQUE] SEC-SECRET — Clé AWS commitée — `config/aws.js:12`
 ...
 
 ## Accessibilité
 ### [MAJEURE] A11Y-IMG-ALT — Images sans texte alternatif (14 occurrences)
-- **Fichier** : `public/index.html` lignes 12, 18, 25, …
+- **Emplacement** : `public/index.html` lignes 12, 18, 25, …
 - **Preuve** :
   ```html
   <img src="logo.png">
   ```
 - **Correction** : ajouter un `alt` descriptif, ou `alt=""` si l'image est décorative.
-- **Source** : statique + LLM · confiance 0.92 · `A11Y-3f2a91c0`
+- **Source** : LLM + statique · confiance 0.92 · `A11Y-3f2a91c0`
 
 ## Sécurité
 ...
@@ -122,21 +126,25 @@ classDiagram
 
 Règles de rendu :
 
-- tri dans chaque axe : gravité, puis confiance, puis chemin ;
-- le Top 10 mélange les axes, trié par gravité puis par nombre d'occurrences ;
-- chaque axe a toujours une section, même vide (*« Aucun problème détecté sur N fichiers analysés »*), car le jury vérifie que les 3 axes sont couverts ;
-- les preuves sont dans des blocs de code. Si une preuve contient ```` ``` ````, on utilise une clôture plus longue (````` ```` `````) ;
+- tri dans chaque axe : gravité, puis fichier, puis ligne, puis règle (ordre de `snapshot()`) ;
+- les « Corrections prioritaires » (10 au plus) mélangent les axes, triées par gravité puis nombre d'occurrences, puis confiance (`AggregatedFindings.top`) ;
+- chaque axe a toujours une section, même vide (*« Aucun problème détecté sur les N fichiers analysés. »*), car le jury vérifie que les 3 axes sont couverts ;
+- les preuves sont dans des blocs de code dont le langage vient de l'extension du fichier. Si une preuve contient ```` ``` ````, `code_block` utilise une clôture plus longue (````` ```` `````) ;
+- au plus 12 lignes d'occurrences affichées, puis `…` ; au plus 50 morceaux non analysés et 30 erreurs listés ;
+- la section « Couverture et méthodologie » donne les fichiers inventoriés et analysés, les morceaux LLM analysés et non analysés par axe, les outils externes et les dossiers non lus ; « Limites » rappelle ce que l'outil ne garantit pas, puis les erreurs rencontrées ;
 - les chemins sont relatifs au dépôt cible.
+
+`findings.json` est le `model_dump(mode="json")` complet de l'`AuditReport` (`meta`, `coverage`, `findings.reported`, `findings.low_confidence`, `findings.counts`), chaque finding avec son `id` calculé.
 
 ## Masquage des secrets (double sécurité)
 
-Le détecteur masque déjà les secrets (étape 03). `SecretMasker` repasse **sur tout le texte rendu**, preuves, titres et recommandations compris, avec les mêmes motifs. Ainsi, une clé recopiée par le LLM dans une recommandation n'atteint jamais le dépôt rendu.
+Le détecteur masque déjà les secrets (étape 03), et le parser LLM aussi (étape 04). `SecretMasker` (qui appelle `mask_secrets`) repasse **sur tout le texte rendu** : le Markdown entier, et chaque chaîne du JSON **avant** sérialisation (une fois échappés en `\"`, les guillemets ne correspondraient plus aux motifs). Ainsi, une clé recopiée par le LLM dans une recommandation n'atteint jamais le dépôt rendu.
 
 ## Écriture atomique
 
-`ReportWriter.write` rend chaque fichier en mémoire, l'écrit dans `<nom>.tmp`, puis appelle `os.replace` (atomique, Windows compris). L'écriture passe par `asyncio.to_thread`. Un crash pendant l'écriture laisse donc **l'ancienne version intacte**, jamais un fichier tronqué.
+`atomic_write` écrit dans `<nom>.tmp` (UTF-8, fins de ligne LF), puis appelle `os.replace` (atomique, Windows compris). `ReportWriter.write_sync` rend et écrit chaque fichier ; `ReportWriter.write` l'exécute dans un thread (`asyncio.to_thread`). Un crash pendant le rendu ou l'écriture laisse donc **l'ancienne version intacte**, jamais un fichier tronqué.
 
-Pour un arrêt brutal (Ctrl+C, échéance), une variante `write_sync` sans `await` est appelée depuis le `finally` de l'orchestrateur (étape 07).
+Pour un Ctrl+C, `write_sync` (sans `await`) est appelée depuis le bloc `except CancelledError` de l'orchestrateur (étape 07), où un `await` ne serait pas sûr.
 
 ## Séquence
 
@@ -144,7 +152,6 @@ Pour un arrêt brutal (Ctrl+C, échéance), une variante `write_sync` sans `awai
 sequenceDiagram
     participant Or as Orchestrateur
     participant Ag as FindingAggregator
-    participant Bd as ReportBuilder
     participant Wr as ReportWriter
     participant Md as MarkdownRenderer
     participant Js as JsonRenderer
@@ -152,34 +159,36 @@ sequenceDiagram
 
     Or->>Ag: snapshot()
     Ag-->>Or: AggregatedFindings
-    Or->>Bd: build(snapshot, meta, coverage)
-    Bd-->>Or: AuditReport
+    Or->>Or: _build_report(snapshot, RunMetadata, Coverage)
     Or->>Wr: write(report)
-    par rendu
+    Wr->>Wr: to_thread(write_sync)
+    loop pour chaque renderer
         Wr->>Md: render(report)
         Md-->>Wr: texte Markdown masqué
-    and
+        Wr->>FS: AUDIT.md.tmp puis os.replace
         Wr->>Js: render(report)
         Js-->>Wr: texte JSON masqué
+        Wr->>FS: findings.json.tmp puis os.replace
     end
-    Wr->>FS: to_thread écrire .tmp puis os.replace
-    FS-->>Wr: ok
     Wr-->>Or: chemins écrits
 ```
 
 ## Commit (optionnel)
 
-`--git-commit` : après le rapport **final**, exécute `git add reports/<repo>` puis `git commit -m "audit: <repo>"`, **uniquement** sur ce dossier, et **sans push**. Le push reste une action manuelle et consciente. Désactivé par défaut.
+`--git-commit` : après le rapport (final ou partiel), `git_commit_reports` exécute `git add -- reports/<repo>` puis `git commit -m "audit: <repo>" -- reports/<repo>`, **uniquement** sur ce dossier, et **sans push**. Le push reste une action manuelle et consciente. Désactivé par défaut. Le statut (« rapport commité (pense à pousser avant 17h) » ou la raison de l'échec) est affiché à la fin.
 
 ## Tests
 
-- Golden test : `mini_repo` en `--no-llm` donne un `AUDIT.md` comparé à un fichier de référence (dates neutralisées).
-- La fausse clé de `mini_repo` n'apparaît nulle part dans `reports/`.
-- Un rapport partiel affiche l'avertissement et la liste des chunks non analysés.
-- Une preuve contenant ```` ``` ```` garde un Markdown valide.
+`tests/test_report.py` :
+
+- structure du Markdown (synthèse, 3 sections d'axe, couverture, limites) et JSON complet ;
+- la fausse clé n'apparaît dans aucune sortie ;
+- un rapport partiel affiche l'avertissement et la liste des morceaux non analysés ; occurrences et annexe « À vérifier » ;
+- une preuve contenant ```` ``` ```` garde un Markdown valide ;
+- écriture atomique : un rendu qui échoue laisse l'ancien rapport intact ; `--git-commit` ne commite que le dossier du rapport.
 
 ## Critère de fin
 
-- [ ] `audit --no-llm` produit `AUDIT.md` et `findings.json` avec les 3 axes.
-- [ ] Aucun secret en clair dans les sorties.
-- [ ] Interrompre pendant l'écriture ne corrompt pas l'ancien rapport.
+- [x] `audit --no-llm` produit `AUDIT.md` et `findings.json` avec les 3 axes.
+- [x] Aucun secret en clair dans les sorties.
+- [x] Interrompre pendant l'écriture ne corrompt pas l'ancien rapport.

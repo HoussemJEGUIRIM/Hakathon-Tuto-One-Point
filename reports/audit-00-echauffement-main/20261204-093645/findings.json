@@ -1,0 +1,513 @@
+{
+  "meta": {
+    "repo_name": "audit-00-echauffement-main",
+    "repo_path": "/data/uploads/214fe2e896a9466a81bc9f05780f5416/src/audit-00-echauffement-main",
+    "repo_commit": null,
+    "started_at": "2026-12-04T09:36:45.296471",
+    "finished_at": "2026-12-04T09:37:42.757797",
+    "providers_used": [
+      "mammouth",
+      "proxy"
+    ],
+    "model": "mistral-small",
+    "llm_calls": 11,
+    "llm_failures": 0,
+    "partial": false,
+    "partial_reason": ""
+  },
+  "coverage": {
+    "files_total": 9,
+    "files_static_scanned": 9,
+    "chunks_analyzed_by_axis": {
+      "accessibility": 2,
+      "green_it": 3,
+      "security": 3
+    },
+    "chunks_skipped_by_axis": {},
+    "skipped_items": [],
+    "skipped_dirs": [],
+    "external_tools": [],
+    "errors": [],
+    "llm_enabled": true
+  },
+  "findings": {
+    "reported": [
+      {
+        "axis": "accessibility",
+        "rule_id": "A11Y-KEYBOARD",
+        "title": "Élément cliquable inaccessible au clavier",
+        "severity": "critical",
+        "location": {
+          "file": "index.html",
+          "line": 40,
+          "end_line": null
+        },
+        "evidence": "<div class=\"bouton\" onclick=\"ouvrirCommande()\">",
+        "recommendation": "Remplacer la div par un élément natif cliquable (button) ou ajouter un attribut tabindex=\"0\" et gérer les événements clavier (Enter/Space).",
+        "sources": [
+          "static",
+          "llm"
+        ],
+        "confidence": 0.98,
+        "occurrences": [],
+        "id": "A11Y-8d0268eb"
+      },
+      {
+        "axis": "green_it",
+        "rule_id": "GREEN-REQUEST-IN-LOOP",
+        "title": "Polling réseau inutile",
+        "severity": "critical",
+        "location": {
+          "file": "script.js",
+          "line": 59,
+          "end_line": null
+        },
+        "evidence": "setInterval(rafraichirStatut, 1000);",
+        "recommendation": "Utilisez un événement de rafraîchissement (ex: changement d'heure) ou une requête asynchrone unique au lieu du polling toutes les secondes.",
+        "sources": [
+          "llm"
+        ],
+        "confidence": 0.6,
+        "occurrences": [],
+        "id": "GREEN-ee1f8d51"
+      },
+      {
+        "axis": "security",
+        "rule_id": "SEC-SECRET",
+        "title": "Secret en clair : clé API Google",
+        "severity": "critical",
+        "location": {
+          "file": "script.js",
+          "line": 1,
+          "end_line": null
+        },
+        "evidence": "const MAPS_API_KEY = \"AIza****\";",
+        "recommendation": "Stocker la clé API dans une variable d'environnement côté serveur et l'injecter dynamiquement dans le code côté client.",
+        "sources": [
+          "llm",
+          "static"
+        ],
+        "confidence": 0.98,
+        "occurrences": [],
+        "id": "SEC-ffd537ab"
+      },
+      {
+        "axis": "security",
+        "rule_id": "SEC-XSS",
+        "title": "Injection de HTML non échappé (XSS)",
+        "severity": "critical",
+        "location": {
+          "file": "script.js",
+          "line": 13,
+          "end_line": null
+        },
+        "evidence": "document.getElementById(\"message-accueil\").innerHTML =",
+        "recommendation": "Utiliser textContent au lieu de innerHTML ou échapper le contenu avec une fonction dédiée comme DOMPurify.",
+        "sources": [
+          "llm",
+          "static"
+        ],
+        "confidence": 0.9500000000000001,
+        "occurrences": [
+          {
+            "file": "script.js",
+            "line": 14,
+            "end_line": null
+          }
+        ],
+        "id": "SEC-b88548a2"
+      },
+      {
+        "axis": "accessibility",
+        "rule_id": "A11Y-LANG",
+        "title": "Langue de la page non déclarée",
+        "severity": "major",
+        "location": {
+          "file": "index.html",
+          "line": 2,
+          "end_line": null
+        },
+        "evidence": "<html>",
+        "recommendation": "Ajouter l'attribut lang sur <html>, par exemple <html lang=\"fr\"> (RGAA 8.3).",
+        "sources": [
+          "static"
+        ],
+        "confidence": 0.9,
+        "occurrences": [],
+        "id": "A11Y-837e0234"
+      },
+      {
+        "axis": "accessibility",
+        "rule_id": "A11Y-IMG-ALT",
+        "title": "Image sans texte alternatif",
+        "severity": "major",
+        "location": {
+          "file": "index.html",
+          "line": 13,
+          "end_line": null
+        },
+        "evidence": "<img src=\"img/logo.png\" class=\"logo\">",
+        "recommendation": "Ajouter un attribut alt vide si l'image est décorative, ou un texte descriptif pertinent sinon : alt=\"Logo de la boulangerie Au Fournil des Lilas\".",
+        "sources": [
+          "llm",
+          "static"
+        ],
+        "confidence": 0.98,
+        "occurrences": [],
+        "id": "A11Y-9ee8db9f"
+      },
+      {
+        "axis": "accessibility",
+        "rule_id": "A11Y-FORM-LABEL",
+        "title": "Champ de formulaire sans étiquette",
+        "severity": "major",
+        "location": {
+          "file": "index.html",
+          "line": 49,
+          "end_line": null
+        },
+        "evidence": "<input type=\"email\" name=\"email\" placeholder=\"Votre e-mail\">",
+        "recommendation": "Ajouter un élément label avec un attribut for ou utiliser aria-label/aria-labelledby pour associer le label au champ.",
+        "sources": [
+          "llm",
+          "static"
+        ],
+        "confidence": 0.98,
+        "occurrences": [],
+        "id": "A11Y-ed945c6e"
+      },
+      {
+        "axis": "accessibility",
+        "rule_id": "A11Y-FOCUS",
+        "title": "Indicateur de focus supprimé",
+        "severity": "major",
+        "location": {
+          "file": "style.css",
+          "line": 64,
+          "end_line": null
+        },
+        "evidence": "outline: none;",
+        "recommendation": "Ne pas supprimer outline sans le remplacer par un style :focus-visible bien visible (RGAA 10.7, WCAG 2.4.7).",
+        "sources": [
+          "static"
+        ],
+        "confidence": 0.75,
+        "occurrences": [],
+        "id": "A11Y-a318b32b"
+      },
+      {
+        "axis": "green_it",
+        "rule_id": "GREEN-HEAVY-ASSET",
+        "title": "Image lourde (3920 Ko)",
+        "severity": "major",
+        "location": {
+          "file": "img/devanture.png",
+          "line": null,
+          "end_line": null
+        },
+        "evidence": "img/devanture.png : 3920 Ko",
+        "recommendation": "Redimensionner l'image à sa taille d'affichage et la compresser (viser moins de 200 Ko), proposer srcset pour les écrans.",
+        "sources": [
+          "static"
+        ],
+        "confidence": 0.9,
+        "occurrences": [],
+        "id": "GREEN-b7ad3fa0"
+      },
+      {
+        "axis": "green_it",
+        "rule_id": "GREEN-THIRD-PARTY",
+        "title": "Police chargée depuis un service tiers (fonts.googleapis.com)",
+        "severity": "major",
+        "location": {
+          "file": "index.html",
+          "line": 7,
+          "end_line": null
+        },
+        "evidence": "<link rel=\"stylesheet\" href=\"https://fonts.googleapis.com/css2?family=Playfair+Display:wght@100..900&family=Lobster&family=Roboto:wght@100;300;400;500;700;900&display=swap\">",
+        "recommendation": "Héberger les polices en local ou utiliser des polices système pour éviter les requêtes externes.",
+        "sources": [
+          "llm",
+          "static"
+        ],
+        "confidence": 0.98,
+        "occurrences": [
+          {
+            "file": "index.html",
+            "line": 9,
+            "end_line": null
+          }
+        ],
+        "id": "GREEN-f51da77c"
+      },
+      {
+        "axis": "green_it",
+        "rule_id": "GREEN-HEAVY-DEP",
+        "title": "Importation d'une bibliothèque lourde (jQuery)",
+        "severity": "major",
+        "location": {
+          "file": "index.html",
+          "line": 9,
+          "end_line": null
+        },
+        "evidence": "<script src=\"https://code.jquery.com/jquery-3.7.1.js\"></script>",
+        "recommendation": "Remplacer jQuery par du JavaScript natif ou une bibliothèque plus légère, ou n'importer que les fonctions spécifiques nécessaires.",
+        "sources": [
+          "llm"
+        ],
+        "confidence": 0.6,
+        "occurrences": [],
+        "id": "GREEN-5429acc3"
+      },
+      {
+        "axis": "green_it",
+        "rule_id": "GREEN-THIRD-PARTY",
+        "title": "Polices tierces externes non optimisées",
+        "severity": "major",
+        "location": {
+          "file": "style.css",
+          "line": 3,
+          "end_line": null
+        },
+        "evidence": "font-family: \"Roboto\", sans-serif;",
+        "recommendation": "Préférer des polices système ou auto-héberger les polices avec des formats modernes (woff2) et utiliser font-display: swap pour réduire l'impact des blocages de rendu.",
+        "sources": [
+          "llm"
+        ],
+        "confidence": 0.6,
+        "occurrences": [],
+        "id": "GREEN-ced82a08"
+      },
+      {
+        "axis": "green_it",
+        "rule_id": "GREEN-THIRD-PARTY",
+        "title": "Polices tierces externes non optimisées",
+        "severity": "major",
+        "location": {
+          "file": "style.css",
+          "line": 14,
+          "end_line": null
+        },
+        "evidence": "font-family: \"Lobster\", cursive;",
+        "recommendation": "Préférer des polices système ou auto-héberger les polices avec des formats modernes (woff2) et utiliser font-display: swap pour réduire l'impact des blocages de rendu.",
+        "sources": [
+          "llm"
+        ],
+        "confidence": 0.6,
+        "occurrences": [],
+        "id": "GREEN-ebde7294"
+      },
+      {
+        "axis": "green_it",
+        "rule_id": "GREEN-THIRD-PARTY",
+        "title": "Polices tierces externes non optimisées",
+        "severity": "major",
+        "location": {
+          "file": "style.css",
+          "line": 20,
+          "end_line": null
+        },
+        "evidence": "font-family: \"Playfair Display\", serif;",
+        "recommendation": "Préférer des polices système ou auto-héberger les polices avec des formats modernes (woff2) et utiliser font-display: swap pour réduire l'impact des blocages de rendu.",
+        "sources": [
+          "llm"
+        ],
+        "confidence": 0.6,
+        "occurrences": [],
+        "id": "GREEN-ea97f246"
+      },
+      {
+        "axis": "security",
+        "rule_id": "SEC-INPUT-VALIDATION",
+        "title": "Absence de validation du paramètre prenom",
+        "severity": "major",
+        "location": {
+          "file": "script.js",
+          "line": 11,
+          "end_line": null
+        },
+        "evidence": "const prenom = params.get(\"prenom\");",
+        "recommendation": "Valider et nettoyer les entrées utilisateur avant toute utilisation, par exemple avec une expression régulière pour autoriser uniquement des caractères alphabétiques.",
+        "sources": [
+          "llm"
+        ],
+        "confidence": 0.6,
+        "occurrences": [],
+        "id": "SEC-4bb588dd"
+      },
+      {
+        "axis": "accessibility",
+        "rule_id": "A11Y-HEADINGS",
+        "title": "Saut de niveau de titre : h1 suivi de h4",
+        "severity": "minor",
+        "location": {
+          "file": "index.html",
+          "line": 24,
+          "end_line": null
+        },
+        "evidence": "<h4>",
+        "recommendation": "Structurer les titres sans sauter de niveau (h1 puis h2 puis h3) avec un seul h1 par page (RGAA 9.1).",
+        "sources": [
+          "static"
+        ],
+        "confidence": 0.85,
+        "occurrences": [],
+        "id": "A11Y-ac83c5b1"
+      },
+      {
+        "axis": "green_it",
+        "rule_id": "GREEN-IMG-FORMAT",
+        "title": "Image dans un format peu efficace (PNG)",
+        "severity": "minor",
+        "location": {
+          "file": "img/devanture.png",
+          "line": null,
+          "end_line": null
+        },
+        "evidence": "img/devanture.png : 3920 Ko",
+        "recommendation": "Convertir en WebP ou AVIF, généralement 30 à 50 % plus légers.",
+        "sources": [
+          "static"
+        ],
+        "confidence": 0.7,
+        "occurrences": [],
+        "id": "GREEN-830f920f"
+      },
+      {
+        "axis": "green_it",
+        "rule_id": "GREEN-HEAVY-ASSET",
+        "title": "Image lourde (775 Ko)",
+        "severity": "minor",
+        "location": {
+          "file": "img/logo.png",
+          "line": null,
+          "end_line": null
+        },
+        "evidence": "img/logo.png : 775 Ko",
+        "recommendation": "Redimensionner l'image à sa taille d'affichage et la compresser (viser moins de 200 Ko), proposer srcset pour les écrans.",
+        "sources": [
+          "static"
+        ],
+        "confidence": 0.9,
+        "occurrences": [],
+        "id": "GREEN-b8827532"
+      },
+      {
+        "axis": "green_it",
+        "rule_id": "GREEN-IMG-FORMAT",
+        "title": "Image dans un format peu efficace (PNG)",
+        "severity": "minor",
+        "location": {
+          "file": "img/logo.png",
+          "line": null,
+          "end_line": null
+        },
+        "evidence": "img/logo.png : 775 Ko",
+        "recommendation": "Convertir en WebP ou AVIF, généralement 30 à 50 % plus légers.",
+        "sources": [
+          "static"
+        ],
+        "confidence": 0.7,
+        "occurrences": [],
+        "id": "GREEN-debc1a84"
+      },
+      {
+        "axis": "green_it",
+        "rule_id": "GREEN-IMG-LAZY",
+        "title": "Image chargée sans lazy loading",
+        "severity": "minor",
+        "location": {
+          "file": "index.html",
+          "line": 13,
+          "end_line": null
+        },
+        "evidence": "<img src=\"img/logo.png\" class=\"logo\">",
+        "recommendation": "Ajouter l'attribut loading=\"lazy\" pour charger l'image uniquement quand elle est visible.",
+        "sources": [
+          "static",
+          "llm"
+        ],
+        "confidence": 0.75,
+        "occurrences": [],
+        "id": "GREEN-eeb18ca1"
+      },
+      {
+        "axis": "green_it",
+        "rule_id": "GREEN-IMG-LAZY",
+        "title": "Image chargée sans lazy loading",
+        "severity": "minor",
+        "location": {
+          "file": "index.html",
+          "line": 20,
+          "end_line": null
+        },
+        "evidence": "<img src=\"img/devanture.png\" alt=\"La devanture de la boulangerie, rue des Lilas\">",
+        "recommendation": "Ajouter l'attribut loading=\"lazy\" pour optimiser le chargement.",
+        "sources": [
+          "static",
+          "llm"
+        ],
+        "confidence": 0.75,
+        "occurrences": [],
+        "id": "GREEN-cf48fab2"
+      },
+      {
+        "axis": "green_it",
+        "rule_id": "GREEN-IMG-LAZY",
+        "title": "Image chargée sans lazy loading",
+        "severity": "minor",
+        "location": {
+          "file": "index.html",
+          "line": 28,
+          "end_line": null
+        },
+        "evidence": "<img src=\"img/separateur.svg\" alt=\"\" class=\"separateur\">",
+        "recommendation": "Ajouter l'attribut loading=\"lazy\" pour ce séparateur SVG.",
+        "sources": [
+          "static",
+          "llm"
+        ],
+        "confidence": 0.75,
+        "occurrences": [],
+        "id": "GREEN-b4a84152"
+      },
+      {
+        "axis": "green_it",
+        "rule_id": "GREEN-NO-CACHE",
+        "title": "Données non mises en cache",
+        "severity": "minor",
+        "location": {
+          "file": "script.js",
+          "line": 28,
+          "end_line": null
+        },
+        "evidence": "fetch(\"horaires.json\")",
+        "recommendation": "Mettez en cache le résultat de la requête JSON dans une variable globale pour éviter de le recharger inutilement.",
+        "sources": [
+          "llm"
+        ],
+        "confidence": 0.6,
+        "occurrences": [],
+        "id": "GREEN-1eadfc58"
+      }
+    ],
+    "low_confidence": [],
+    "counts": {
+      "accessibility": {
+        "critical": 1,
+        "major": 4,
+        "minor": 1
+      },
+      "security": {
+        "critical": 2,
+        "major": 1,
+        "minor": 0
+      },
+      "green_it": {
+        "critical": 1,
+        "major": 6,
+        "minor": 7
+      }
+    }
+  }
+}

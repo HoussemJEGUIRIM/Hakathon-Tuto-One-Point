@@ -25,6 +25,12 @@ dev = [
     "ruff>=0.6",
     "pip-audit>=2.7",
 ]
+docs = [
+    "sphinx>=7.3",
+    "furo>=2024.1",
+    "myst-parser>=3",
+    "sphinxcontrib-mermaid>=0.9",
+]
 
 [project.scripts]
 auditor = "auditor.cli:main"

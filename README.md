@@ -8,6 +8,19 @@
 - **Robustesse** : on peut fixer une échéance. Un rapport partiel est écrit régulièrement, l'analyse reprend après un crash (`--resume`), et un rapport est écrit même sur Ctrl+C.
 
 L'architecture détaillée, avec les diagrammes de classes et de séquences, est dans [architecture/](architecture/).
+La documentation en ligne (Sphinx : notes d'architecture + référence d'API générée depuis les docstrings) est publiée sur GitHub Pages par [.github/workflows/docs.yaml](.github/workflows/docs.yaml). Pour la construire en local :
+
+```console
+python -m pip install -e ".[docs,web]"
+sphinx-build -W --keep-going -b html docs docs/_build/html   # puis ouvrir docs/_build/html/index.html
+```
+
+Ou en conteneur (construction Sphinx puis Nginx, voir [docs/Dockerfile](docs/Dockerfile)) :
+
+```console
+docker compose -f docker-compose.docs.yml up -d --build      # http://127.0.0.1:8766/
+SSH_TARGET=utilisateur@jeguirim-houssem.com ./deploy/publish-docs.sh   # même conteneur sur le VPS, derrière Nginx
+```
 
 ---
 

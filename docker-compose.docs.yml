@@ -1,0 +1,21 @@
+# Documentation en conteneur. Sur le VPS :
+#   docker compose -f docker-compose.docs.yml up -d --build
+# Le port n'écoute qu'en local : le Nginx de l'hôte publie le site (voir deploy/publish-docs.sh).
+# Nom de projet propre : ne touche pas aux conteneurs de l'application (projet « hakathon-one-point »).
+name: auditor-docs
+
+services:
+  docs:
+    build:
+      context: .
+      dockerfile: docs/Dockerfile
+    image: auditor-docs:latest
+    container_name: auditor-docs
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:8766:80"
+    read_only: true
+    tmpfs:
+      - /var/cache/nginx
+      - /var/run
+      - /tmp

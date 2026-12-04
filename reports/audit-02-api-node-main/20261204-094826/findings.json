@@ -1,0 +1,972 @@
+{
+  "meta": {
+    "repo_name": "audit-02-api-node-main",
+    "repo_path": "/data/uploads/ef23d91088a24c2eac1d3a7bffc33fad/src/audit-02-api-node-main",
+    "repo_commit": null,
+    "started_at": "2026-12-04T09:49:24.040884",
+    "finished_at": "2026-12-04T09:51:20.440567",
+    "providers_used": [
+      "mammouth",
+      "proxy"
+    ],
+    "model": "mistral-small",
+    "llm_calls": 32,
+    "llm_failures": 0,
+    "partial": false,
+    "partial_reason": ""
+  },
+  "coverage": {
+    "files_total": 19,
+    "files_static_scanned": 19,
+    "chunks_analyzed_by_axis": {
+      "security": 14,
+      "green_it": 11,
+      "accessibility": 1
+    },
+    "chunks_skipped_by_axis": {},
+    "skipped_items": [],
+    "skipped_dirs": [],
+    "external_tools": [],
+    "errors": [],
+    "llm_enabled": true
+  },
+  "findings": {
+    "reported": [
+      {
+        "axis": "accessibility",
+        "rule_id": "A11Y-IMG-ALT",
+        "title": "Image sans texte alternatif",
+        "severity": "critical",
+        "location": {
+          "file": "src/templates/confirmation.html",
+          "line": 10,
+          "end_line": null
+        },
+        "evidence": "<img src=\"https://reservsalles.villebrune.example/img/logo-mairie.png\" width=\"180\">",
+        "recommendation": "Ajouter un attribut alt descriptif ou alt=\\\"\\\" si l'image est décorative : <img src=\\\"...\\\" width=\\\"180\\\" alt=\\\"Logo de la mairie de Villebrune\\\">",
+        "sources": [
+          "llm",
+          "static"
+        ],
+        "confidence": 0.98,
+        "occurrences": [],
+        "id": "A11Y-9bce862b"
+      },
+      {
+        "axis": "green_it",
+        "rule_id": "GREEN-COSTLY-LOOP",
+        "title": "Requête N+1 dans une boucle",
+        "severity": "critical",
+        "location": {
+          "file": "src/jobs/rappels.js",
+          "line": 10,
+          "end_line": null
+        },
+        "evidence": "db.get(\"SELECT * FROM utilisateurs WHERE id = ?\", [resa.utilisateur_id], function (err2, utilisateur) {",
+        "recommendation": "Charger tous les utilisateurs en une seule requête avant la boucle, ou utiliser une jointure SQL pour récupérer les données en une seule requête.",
+        "sources": [
+          "llm"
+        ],
+        "confidence": 0.6,
+        "occurrences": [],
+        "id": "GREEN-8c6f9092"
+      },
+      {
+        "axis": "green_it",
+        "rule_id": "GREEN-COSTLY-LOOP",
+        "title": "Requêtes N+1 dans une boucle",
+        "severity": "critical",
+        "location": {
+          "file": "src/routes/salles.js",
+          "line": 14,
+          "end_line": null
+        },
+        "evidence": "db.all(\"SELECT * FROM reservations WHERE salle_id = \" + salle.id, function (err2, resas) {",
+        "recommendation": "Utiliser une jointure SQL (JOIN) ou une requête IN pour récupérer toutes les réservations en une seule requête : 'SELECT * FROM salles LEFT JOIN reservations ON salles.id = reservations.salle_id' puis regrouper les résultats côté serveur.",
+        "sources": [
+          "llm"
+        ],
+        "confidence": 0.6,
+        "occurrences": [],
+        "id": "GREEN-e73b5efc"
+      },
+      {
+        "axis": "green_it",
+        "rule_id": "GREEN-HEAVY-DEP",
+        "title": "Dépendance critique inutile",
+        "severity": "critical",
+        "location": {
+          "file": "src/utils/preferences.js",
+          "line": 1,
+          "end_line": null
+        },
+        "evidence": "const serialize = require(\"node-serialize\");",
+        "recommendation": "Utilisez une bibliothèque sécurisée comme `json-buffer` ou sérialisez directement des objets JSON natifs. Évitez `node-serialize` qui est vulnérable aux attaques par injection.",
+        "sources": [
+          "llm"
+        ],
+        "confidence": 0.6,
+        "occurrences": [],
+        "id": "GREEN-dff8d75a"
+      },
+      {
+        "axis": "security",
+        "rule_id": "SEC-ENV-COMMITTED",
+        "title": "Fichier d'environnement versionné (.env)",
+        "severity": "critical",
+        "location": {
+          "file": ".env",
+          "line": null,
+          "end_line": null
+        },
+        "evidence": ".env présent dans le dépôt",
+        "recommendation": "Retirer le fichier du dépôt et de l'historique, l'ajouter au .gitignore, révoquer les secrets qu'il contient et fournir un .env.example sans valeurs.",
+        "sources": [
+          "static"
+        ],
+        "confidence": 0.95,
+        "occurrences": [],
+        "id": "SEC-1fb1ce62"
+      },
+      {
+        "axis": "security",
+        "rule_id": "SEC-SECRET",
+        "title": "Secret en clair : valeur de « JWT_SECRET »",
+        "severity": "critical",
+        "location": {
+          "file": ".env",
+          "line": 3,
+          "end_line": null
+        },
+        "evidence": "JWT_SECRET=vB9!****#mZ4wKs8pN3e",
+        "recommendation": "Utiliser des variables d'environnement ou un gestionnaire de secrets pour stocker le JWT_SECRET. Ne jamais commiter ce fichier dans un dépôt de code.",
+        "sources": [
+          "llm",
+          "static"
+        ],
+        "confidence": 0.98,
+        "occurrences": [],
+        "id": "SEC-fa29a2f6"
+      },
+      {
+        "axis": "security",
+        "rule_id": "SEC-SECRET",
+        "title": "Secret en clair : valeur de « SMTP_PASSWORD »",
+        "severity": "critical",
+        "location": {
+          "file": ".env",
+          "line": 6,
+          "end_line": null
+        },
+        "evidence": "SMTP_PASSWORD=Mair****",
+        "recommendation": "Utiliser des variables d'environnement ou un gestionnaire de secrets pour stocker le SMTP_PASSWORD. Ne jamais commiter ce fichier dans un dépôt de code.",
+        "sources": [
+          "llm",
+          "static"
+        ],
+        "confidence": 0.98,
+        "occurrences": [],
+        "id": "SEC-f8729b49"
+      },
+      {
+        "axis": "security",
+        "rule_id": "SEC-SECRET",
+        "title": "Secret d'authentification exposé",
+        "severity": "critical",
+        "location": {
+          "file": ".env.example",
+          "line": 3,
+          "end_line": null
+        },
+        "evidence": "JWT_SECRET=a-re****",
+        "recommendation": "Ne jamais exposer les secrets dans le code source. Utilisez un fichier .env réel avec des variables d'environnement sécurisées et ne commettez pas ce fichier dans le dépôt de code.",
+        "sources": [
+          "llm"
+        ],
+        "confidence": 0.6,
+        "occurrences": [],
+        "id": "SEC-afd19fe8"
+      },
+      {
+        "axis": "security",
+        "rule_id": "SEC-PERMISSIVE-CONFIG",
+        "title": "Utilisation d'une image Docker avec un tag générique 'latest'",
+        "severity": "critical",
+        "location": {
+          "file": "Dockerfile",
+          "line": 1,
+          "end_line": null
+        },
+        "evidence": "FROM node:latest",
+        "recommendation": "Spécifier une version exacte de l'image Node.js (ex: FROM node:18.17.1) pour éviter les mises à jour non contrôlées et les vulnérabilités inconnues.",
+        "sources": [
+          "llm"
+        ],
+        "confidence": 0.6,
+        "occurrences": [],
+        "id": "SEC-d0d9703f"
+      },
+      {
+        "axis": "security",
+        "rule_id": "SEC-SECRET",
+        "title": "Secret en clair : valeur affectée à « jsonwebtoken »",
+        "severity": "critical",
+        "location": {
+          "file": "package.json",
+          "line": 16,
+          "end_line": null
+        },
+        "evidence": "\"jsonwebtoken\": \"****\",",
+        "recommendation": "Retirer le secret du dépôt, le révoquer (il reste dans l'historique git) et le charger depuis une variable d'environnement ou un coffre de secrets (OWASP A02/A07).",
+        "sources": [
+          "static"
+        ],
+        "confidence": 0.6,
+        "occurrences": [],
+        "id": "SEC-70d8e043"
+      },
+      {
+        "axis": "security",
+        "rule_id": "SEC-AUTH",
+        "title": "Authentification JWT incomplète",
+        "severity": "critical",
+        "location": {
+          "file": "src/middleware/authentification.js",
+          "line": 8,
+          "end_line": null
+        },
+        "evidence": "const charge = jwt.decode(jeton);",
+        "recommendation": "Utiliser jwt.verify() avec une clé secrète pour valider le jeton au lieu de jwt.decode(). Exemple : jwt.verify(jeton, process.env.JWT_SECRET)",
+        "sources": [
+          "llm"
+        ],
+        "confidence": 0.6,
+        "occurrences": [],
+        "id": "SEC-ba0a37b9"
+      },
+      {
+        "axis": "security",
+        "rule_id": "SEC-SECRET",
+        "title": "Secret JWT en dur en fallback",
+        "severity": "critical",
+        "location": {
+          "file": "src/routes/auth.js",
+          "line": 8,
+          "end_line": null
+        },
+        "evidence": "const SECRET = process.env.JWT_SECRET || \"reservsalles-secret\";",
+        "recommendation": "Ne jamais utiliser de secret en dur. S'assurer que la variable d'environnement JWT_SECRET est toujours définie dans tous les environnements de déploiement.",
+        "sources": [
+          "llm"
+        ],
+        "confidence": 0.6,
+        "occurrences": [],
+        "id": "SEC-ba629c96"
+      },
+      {
+        "axis": "security",
+        "rule_id": "SEC-SQL-INJECTION",
+        "title": "Requête SQL construite par concaténation",
+        "severity": "critical",
+        "location": {
+          "file": "src/routes/auth.js",
+          "line": 29,
+          "end_line": null
+        },
+        "evidence": "const sql = \"SELECT * FROM utilisateurs WHERE email = '\" + email + \"' AND mot_de_passe = '\" + hacher(motDePasse) + \"'\";",
+        "recommendation": "Utiliser des requêtes paramétrées avec des placeholders (?) au lieu de concaténer les valeurs. Exemple : const sql = \"SELECT * FROM utilisateurs WHERE email = ? AND mot_de_passe = ?\";",
+        "sources": [
+          "llm",
+          "static"
+        ],
+        "confidence": 0.98,
+        "occurrences": [],
+        "id": "SEC-d43dfc56"
+      },
+      {
+        "axis": "security",
+        "rule_id": "SEC-CMD-INJECTION",
+        "title": "Commande système construite à partir de données dynamiques",
+        "severity": "critical",
+        "location": {
+          "file": "src/routes/export.js",
+          "line": 24,
+          "end_line": null
+        },
+        "evidence": "exec(\"cd \" + DOSSIER + \" && zip \" + nom + \".zip \" + nom + \".csv\", function (err2) {",
+        "recommendation": "Utiliser des modules Node.js natifs pour la compression (comme 'archiver') au lieu d'appeler des commandes shell. Valider et sanitizer le paramètre 'nom' avant toute utilisation.",
+        "sources": [
+          "llm",
+          "static"
+        ],
+        "confidence": 0.9500000000000001,
+        "occurrences": [],
+        "id": "SEC-5c68c744"
+      },
+      {
+        "axis": "security",
+        "rule_id": "SEC-SQL-INJECTION",
+        "title": "Injection SQL potentielle (5 occurrences)",
+        "severity": "critical",
+        "location": {
+          "file": "src/routes/reservations.js",
+          "line": 12,
+          "end_line": null
+        },
+        "evidence": "db.get(\"SELECT * FROM reservations WHERE id = ?\", [req.params.id], function (err, resa) {",
+        "recommendation": "Utiliser des paramètres de requête sécurisés (prepared statements) comme déjà fait ici, mais vérifier que le driver DB ne permet pas d'injection via les placeholders.",
+        "sources": [
+          "llm"
+        ],
+        "confidence": 0.6,
+        "occurrences": [
+          {
+            "file": "src/routes/reservations.js",
+            "line": 26,
+            "end_line": null
+          },
+          {
+            "file": "src/routes/reservations.js",
+            "line": 37,
+            "end_line": null
+          },
+          {
+            "file": "src/routes/reservations.js",
+            "line": 42,
+            "end_line": null
+          },
+          {
+            "file": "src/routes/reservations.js",
+            "line": 53,
+            "end_line": null
+          }
+        ],
+        "id": "SEC-da14edef"
+      },
+      {
+        "axis": "security",
+        "rule_id": "SEC-SQL-INJECTION",
+        "title": "Requête SQL construite par concaténation",
+        "severity": "critical",
+        "location": {
+          "file": "src/routes/salles.js",
+          "line": 14,
+          "end_line": null
+        },
+        "evidence": "db.all(\"SELECT * FROM reservations WHERE salle_id = \" + salle.id, function (err2, resas) {",
+        "recommendation": "Utiliser un paramètre nommé ou un placeholder pour éviter la concaténation directe : db.all(\"SELECT * FROM reservations WHERE salle_id = ?\", [salle.id], ...)",
+        "sources": [
+          "llm",
+          "static"
+        ],
+        "confidence": 0.98,
+        "occurrences": [],
+        "id": "SEC-1eb3eec1"
+      },
+      {
+        "axis": "security",
+        "rule_id": "SEC-SQL-INJECTION",
+        "title": "Requête SQL construite par concaténation",
+        "severity": "critical",
+        "location": {
+          "file": "src/routes/salles.js",
+          "line": 25,
+          "end_line": null
+        },
+        "evidence": "db.all(\"SELECT * FROM salles WHERE nom LIKE '%\" + q + \"%'\", function (err, salles) {",
+        "recommendation": "Utiliser un paramètre nommé ou un placeholder pour éviter la concaténation directe : db.all(\"SELECT * FROM salles WHERE nom LIKE ?\", [`%${q}%`], ...)",
+        "sources": [
+          "llm",
+          "static"
+        ],
+        "confidence": 0.98,
+        "occurrences": [],
+        "id": "SEC-903d1c33"
+      },
+      {
+        "axis": "security",
+        "rule_id": "SEC-PERMISSIVE-CONFIG",
+        "title": "Configuration trop permissive : CORS ouvert à toutes les origines",
+        "severity": "critical",
+        "location": {
+          "file": "src/server.js",
+          "line": 21,
+          "end_line": null
+        },
+        "evidence": "app.use(cors({ origin: \"*\", credentials: true }));",
+        "recommendation": "Restreindre l'origine autorisée en spécifiant un domaine précis au lieu de l'astérisque. Exemple : `cors({ origin: 'https://domaine-autorise.com' })`.",
+        "sources": [
+          "llm",
+          "static"
+        ],
+        "confidence": 0.9500000000000001,
+        "occurrences": [],
+        "id": "SEC-c8fe64e6"
+      },
+      {
+        "axis": "security",
+        "rule_id": "SEC-SECRET",
+        "title": "Identifiants SMTP en dur dans le code source",
+        "severity": "critical",
+        "location": {
+          "file": "src/utils/mail.js",
+          "line": 9,
+          "end_line": null
+        },
+        "evidence": "pass: process.env.SMTP_PASSWORD || \"Mairie-Smtp-2023!\",",
+        "recommendation": "Ne pas utiliser de valeurs par défaut en dur pour les identifiants SMTP. Configurer les variables d'environnement SMTP_USER et SMTP_PASSWORD uniquement via des secrets sécurisés, sans fallback en dur.",
+        "sources": [
+          "llm"
+        ],
+        "confidence": 0.6,
+        "occurrences": [
+          {
+            "file": "src/utils/mail.js",
+            "line": 10,
+            "end_line": null
+          }
+        ],
+        "id": "SEC-7f59b974"
+      },
+      {
+        "axis": "security",
+        "rule_id": "SEC-INPUT-VALIDATION",
+        "title": "Données utilisateur décodées sans validation",
+        "severity": "critical",
+        "location": {
+          "file": "src/utils/preferences.js",
+          "line": 7,
+          "end_line": null
+        },
+        "evidence": "req.preferences = serialize.unserialize(brut);",
+        "recommendation": "Valider et nettoyer les données décodées avant toute utilisation. Vérifier que le contenu est bien formaté et ne contient pas de caractères malveillants.",
+        "sources": [
+          "llm"
+        ],
+        "confidence": 0.6,
+        "occurrences": [
+          {
+            "file": "src/utils/preferences.js",
+            "line": 8,
+            "end_line": null
+          }
+        ],
+        "id": "SEC-1a145678"
+      },
+      {
+        "axis": "accessibility",
+        "rule_id": "A11Y-LANG",
+        "title": "Langue de la page non déclarée",
+        "severity": "major",
+        "location": {
+          "file": "src/templates/confirmation.html",
+          "line": 2,
+          "end_line": null
+        },
+        "evidence": "<html>",
+        "recommendation": "Ajouter l'attribut lang sur <html>, par exemple <html lang=\"fr\"> (RGAA 8.3).",
+        "sources": [
+          "static"
+        ],
+        "confidence": 0.9,
+        "occurrences": [],
+        "id": "A11Y-c5d2d7d0"
+      },
+      {
+        "axis": "accessibility",
+        "rule_id": "A11Y-LINK-TEXT",
+        "title": "Lien sans texte accessible",
+        "severity": "major",
+        "location": {
+          "file": "src/templates/confirmation.html",
+          "line": 21,
+          "end_line": null
+        },
+        "evidence": "<p>Pour suivre ou annuler votre demande, <a href=\"https://reservsalles.villebrune.example/mes-reservations\">cliquez ici</a>.</p>",
+        "recommendation": "Remplacer le texte générique par une description significative : <a href=\\\"...\\\">suivre ou annuler votre demande</a>",
+        "sources": [
+          "llm"
+        ],
+        "confidence": 0.6,
+        "occurrences": [],
+        "id": "A11Y-2ccb5728"
+      },
+      {
+        "axis": "green_it",
+        "rule_id": "GREEN-REQUEST-IN-LOOP",
+        "title": "Polling fréquent des données",
+        "severity": "major",
+        "location": {
+          "file": "src/jobs/rappels.js",
+          "line": 23,
+          "end_line": null
+        },
+        "evidence": "setInterval(verifier, 10 * 1000);",
+        "recommendation": "Augmenter l'intervalle de polling (par exemple 1 heure) ou utiliser un mécanisme d'événements (webhooks) si possible pour éviter les requêtes répétées.",
+        "sources": [
+          "llm"
+        ],
+        "confidence": 0.6,
+        "occurrences": [],
+        "id": "GREEN-c3d2347f"
+      },
+      {
+        "axis": "green_it",
+        "rule_id": "GREEN-HEAVY-DEP",
+        "title": "Utilisation d'une bibliothèque lourde pour des opérations simples",
+        "severity": "major",
+        "location": {
+          "file": "src/routes/reservations.js",
+          "line": 2,
+          "end_line": null
+        },
+        "evidence": "const moment = require(\"moment\");",
+        "recommendation": "Remplacer moment.js par les fonctions natives de JavaScript (Date, Intl.DateTimeFormat) ou une alternative légère comme date-fns ou dayjs pour réduire l'empreinte mémoire et CPU.",
+        "sources": [
+          "llm"
+        ],
+        "confidence": 0.6,
+        "occurrences": [],
+        "id": "GREEN-2e2f2e04"
+      },
+      {
+        "axis": "green_it",
+        "rule_id": "GREEN-THIRD-PARTY",
+        "title": "Chargement d'une image externe",
+        "severity": "major",
+        "location": {
+          "file": "src/templates/confirmation.html",
+          "line": 10,
+          "end_line": null
+        },
+        "evidence": "<img src=\"https://reservsalles.villebrune.example/img/logo-mairie.png\" width=\"180\">",
+        "recommendation": "Télécharger le logo et l'héberger en local pour éviter la requête externe.",
+        "sources": [
+          "llm"
+        ],
+        "confidence": 0.6,
+        "occurrences": [],
+        "id": "GREEN-daaeebf7"
+      },
+      {
+        "axis": "security",
+        "rule_id": "SEC-VULN-DEP",
+        "title": "Dépendance vulnérable : express 4.16.0 (CVE-2024-29041)",
+        "severity": "major",
+        "location": {
+          "file": "package.json",
+          "line": 15,
+          "end_line": null
+        },
+        "evidence": "express 4.16.0 — redirection ouverte",
+        "recommendation": "Mettre à jour express en version 4.19.2 ou supérieure.",
+        "sources": [
+          "static"
+        ],
+        "confidence": 0.85,
+        "occurrences": [],
+        "id": "SEC-c79d5211"
+      },
+      {
+        "axis": "security",
+        "rule_id": "SEC-VULN-DEP",
+        "title": "Dépendance vulnérable : jsonwebtoken 8.5.0 (CVE-2022-23529)",
+        "severity": "major",
+        "location": {
+          "file": "package.json",
+          "line": 16,
+          "end_line": null
+        },
+        "evidence": "jsonwebtoken 8.5.0 — vérification de signature contournable",
+        "recommendation": "Mettre à jour jsonwebtoken en version 9.0.0 ou supérieure.",
+        "sources": [
+          "static"
+        ],
+        "confidence": 0.85,
+        "occurrences": [],
+        "id": "SEC-0ea03062"
+      },
+      {
+        "axis": "security",
+        "rule_id": "SEC-VULN-DEP",
+        "title": "Dépendance vulnérable : lodash 4.17.11 (CVE-2021-23337)",
+        "severity": "major",
+        "location": {
+          "file": "package.json",
+          "line": 17,
+          "end_line": null
+        },
+        "evidence": "lodash 4.17.11 — injection de commande via template()",
+        "recommendation": "Mettre à jour lodash en version 4.17.21 ou supérieure.",
+        "sources": [
+          "static"
+        ],
+        "confidence": 0.85,
+        "occurrences": [],
+        "id": "SEC-e55edd87"
+      },
+      {
+        "axis": "security",
+        "rule_id": "SEC-VULN-DEP",
+        "title": "Dépendance vulnérable : moment 2.24.0 (CVE-2022-31129)",
+        "severity": "major",
+        "location": {
+          "file": "package.json",
+          "line": 18,
+          "end_line": null
+        },
+        "evidence": "moment 2.24.0 — déni de service (ReDoS) au parsing de dates",
+        "recommendation": "Mettre à jour moment en version 2.29.4 ou supérieure.",
+        "sources": [
+          "static"
+        ],
+        "confidence": 0.85,
+        "occurrences": [],
+        "id": "SEC-196e7058"
+      },
+      {
+        "axis": "security",
+        "rule_id": "SEC-INPUT-VALIDATION",
+        "title": "Absence de validation des données d'entrée",
+        "severity": "major",
+        "location": {
+          "file": "src/routes/auth.js",
+          "line": 15,
+          "end_line": null
+        },
+        "evidence": "const { email, motDePasse, association, telephone } = req.body;",
+        "recommendation": "Valider et sanitizer toutes les entrées utilisateur avant traitement. Utiliser des bibliothèques comme Joi ou express-validator pour valider les champs requis et leur format.",
+        "sources": [
+          "llm"
+        ],
+        "confidence": 0.6,
+        "occurrences": [],
+        "id": "SEC-9255005f"
+      },
+      {
+        "axis": "security",
+        "rule_id": "SEC-INPUT-VALIDATION",
+        "title": "Absence de validation des données d'entrée",
+        "severity": "major",
+        "location": {
+          "file": "src/routes/auth.js",
+          "line": 28,
+          "end_line": null
+        },
+        "evidence": "const { email, motDePasse } = req.body;",
+        "recommendation": "Valider et sanitizer toutes les entrées utilisateur avant traitement. Utiliser des bibliothèques comme Joi ou express-validator pour valider les champs requis et leur format.",
+        "sources": [
+          "llm"
+        ],
+        "confidence": 0.6,
+        "occurrences": [],
+        "id": "SEC-6371fcf6"
+      },
+      {
+        "axis": "security",
+        "rule_id": "SEC-INPUT-VALIDATION",
+        "title": "Absence de validation des données d'entrée",
+        "severity": "major",
+        "location": {
+          "file": "src/routes/auth.js",
+          "line": 45,
+          "end_line": null
+        },
+        "evidence": "mail.reinitialisation(req.body.email, jeton);",
+        "recommendation": "Valider l'adresse e-mail avant de l'utiliser dans la fonction mail.reinitialisation(). Vérifier le format et rejeter les entrées invalides.",
+        "sources": [
+          "llm"
+        ],
+        "confidence": 0.6,
+        "occurrences": [],
+        "id": "SEC-e03881e3"
+      },
+      {
+        "axis": "security",
+        "rule_id": "SEC-INPUT-VALIDATION",
+        "title": "Absence de validation des entrées utilisateur",
+        "severity": "major",
+        "location": {
+          "file": "src/routes/export.js",
+          "line": 15,
+          "end_line": null
+        },
+        "evidence": "const nom = req.query.nom || \"reservations\";",
+        "recommendation": "Valider le paramètre 'nom' pour s'assurer qu'il ne contient que des caractères alphanumériques et des tirets bas. Appliquer la même validation à la ligne 32.",
+        "sources": [
+          "llm"
+        ],
+        "confidence": 0.6,
+        "occurrences": [],
+        "id": "SEC-d45444ef"
+      },
+      {
+        "axis": "security",
+        "rule_id": "SEC-INPUT-VALIDATION",
+        "title": "Absence de validation des entrées utilisateur",
+        "severity": "major",
+        "location": {
+          "file": "src/routes/export.js",
+          "line": 32,
+          "end_line": null
+        },
+        "evidence": "const fichier = path.join(DOSSIER, req.query.nom);",
+        "recommendation": "Valider le paramètre 'nom' pour s'assurer qu'il ne contient que des caractères alphanumériques et des tirets bas. Vérifier que le chemin résultant est bien dans le répertoire DOSSIER pour éviter les traversées de répertoires.",
+        "sources": [
+          "llm"
+        ],
+        "confidence": 0.6,
+        "occurrences": [],
+        "id": "SEC-171596fc"
+      },
+      {
+        "axis": "accessibility",
+        "rule_id": "A11Y-HEADINGS",
+        "title": "Page sans titre h1",
+        "severity": "minor",
+        "location": {
+          "file": "src/templates/confirmation.html",
+          "line": null,
+          "end_line": null
+        },
+        "evidence": "",
+        "recommendation": "Structurer les titres sans sauter de niveau (h1 puis h2 puis h3) avec un seul h1 par page (RGAA 9.1).",
+        "sources": [
+          "static"
+        ],
+        "confidence": 0.8,
+        "occurrences": [],
+        "id": "A11Y-3641a6bf"
+      },
+      {
+        "axis": "green_it",
+        "rule_id": "GREEN-HEAVY-DEP",
+        "title": "Dépendance lourde : lodash",
+        "severity": "minor",
+        "location": {
+          "file": "package.json",
+          "line": 17,
+          "end_line": null
+        },
+        "evidence": "lodash 4.17.11",
+        "recommendation": "Remplacer par une alternative plus légère : imports ciblés (lodash-es, lodash/debounce) ou méthodes natives (Array, Object).",
+        "sources": [
+          "static"
+        ],
+        "confidence": 0.7,
+        "occurrences": [],
+        "id": "GREEN-fcf199ce"
+      },
+      {
+        "axis": "green_it",
+        "rule_id": "GREEN-HEAVY-DEP",
+        "title": "Dépendance lourde : moment",
+        "severity": "minor",
+        "location": {
+          "file": "package.json",
+          "line": 18,
+          "end_line": null
+        },
+        "evidence": "moment 2.24.0",
+        "recommendation": "Remplacer par une alternative plus légère : dayjs, date-fns ou l'API Intl native (moment pèse environ 300 Ko avec ses locales).",
+        "sources": [
+          "static"
+        ],
+        "confidence": 0.7,
+        "occurrences": [],
+        "id": "GREEN-8d26814e"
+      },
+      {
+        "axis": "green_it",
+        "rule_id": "GREEN-HEAVY-DEP",
+        "title": "Dépendance lourde : request",
+        "severity": "minor",
+        "location": {
+          "file": "package.json",
+          "line": 23,
+          "end_line": null
+        },
+        "evidence": "request 2.88.0",
+        "recommendation": "Remplacer par une alternative plus légère : fetch natif (request est en outre abandonné depuis 2020).",
+        "sources": [
+          "static"
+        ],
+        "confidence": 0.7,
+        "occurrences": [],
+        "id": "GREEN-eb2ed811"
+      },
+      {
+        "axis": "green_it",
+        "rule_id": "GREEN-HEAVY-DEP",
+        "title": "Bibliothèque lourde importée pour une seule fonction",
+        "severity": "minor",
+        "location": {
+          "file": "src/jobs/rappels.js",
+          "line": 1,
+          "end_line": null
+        },
+        "evidence": "const moment = require(\"moment\");",
+        "recommendation": "Remplacer moment.js par une alternative légère comme date-fns ou utiliser les fonctions natives de JavaScript pour les opérations de date simples.",
+        "sources": [
+          "llm"
+        ],
+        "confidence": 0.6,
+        "occurrences": [],
+        "id": "GREEN-d68813e1"
+      },
+      {
+        "axis": "green_it",
+        "rule_id": "GREEN-NO-CACHE",
+        "title": "Requête SQL répétée par requête",
+        "severity": "minor",
+        "location": {
+          "file": "src/routes/export.js",
+          "line": 24,
+          "end_line": null
+        },
+        "evidence": "exec(\"cd \" + DOSSIER + \" && zip \" + nom + \".zip \" + nom + \".csv\", function (err2) {",
+        "recommendation": "Utilisez une seule requête avec JOIN ou GROUP BY si nécessaire, et cachez le résultat dans la mémoire du serveur pour les requêtes fréquentes.",
+        "sources": [
+          "llm"
+        ],
+        "confidence": 0.6,
+        "occurrences": [],
+        "id": "GREEN-ee8462fe"
+      },
+      {
+        "axis": "green_it",
+        "rule_id": "GREEN-HEAVY-DEP",
+        "title": "Bibliothèque lourde importée pour une seule fonction",
+        "severity": "minor",
+        "location": {
+          "file": "src/routes/salles.js",
+          "line": 2,
+          "end_line": null
+        },
+        "evidence": "const _ = require(\"lodash\");",
+        "recommendation": "Remplacer lodash par une solution native JavaScript : utiliser Array.prototype.sort() au lieu de _.sortBy(). Exemple : salles.sort((a, b) => a.nom.localeCompare(b.nom))",
+        "sources": [
+          "llm"
+        ],
+        "confidence": 0.6,
+        "occurrences": [],
+        "id": "GREEN-7f6c6b7d"
+      },
+      {
+        "axis": "green_it",
+        "rule_id": "GREEN-IMG-LAZY",
+        "title": "Image chargée sans lazy loading",
+        "severity": "minor",
+        "location": {
+          "file": "src/templates/confirmation.html",
+          "line": 10,
+          "end_line": null
+        },
+        "evidence": "<img src=\"https://reservsalles.villebrune.example/img/logo-mairie.png\" width=\"180\">",
+        "recommendation": "Ajouter l'attribut loading=\"lazy\" à l'élément img pour charger l'image de manière différée.",
+        "sources": [
+          "static",
+          "llm"
+        ],
+        "confidence": 0.75,
+        "occurrences": [],
+        "id": "GREEN-78f19d56"
+      },
+      {
+        "axis": "security",
+        "rule_id": "SEC-UNPINNED-DEP",
+        "title": "Aucun lockfile versionné à côté du manifeste",
+        "severity": "minor",
+        "location": {
+          "file": "package.json",
+          "line": null,
+          "end_line": null
+        },
+        "evidence": "package.json sans lockfile (npm)",
+        "recommendation": "Générer et commiter le lockfile (package-lock.json, poetry.lock, composer.lock...) pour figer les versions réellement installées.",
+        "sources": [
+          "static"
+        ],
+        "confidence": 0.8,
+        "occurrences": [],
+        "id": "SEC-873b24d0"
+      },
+      {
+        "axis": "security",
+        "rule_id": "SEC-AUTH",
+        "title": "Dépendance Express non sécurisée",
+        "severity": "minor",
+        "location": {
+          "file": "src/routes/reservations.js",
+          "line": 1,
+          "end_line": null
+        },
+        "evidence": "const express = require(\"express\");",
+        "recommendation": "Utiliser une version récente d'Express (>= 4.17) qui inclut les correctifs de sécurité.",
+        "sources": [
+          "llm"
+        ],
+        "confidence": 0.6,
+        "occurrences": [],
+        "id": "SEC-cf58e198"
+      }
+    ],
+    "low_confidence": [
+      {
+        "axis": "accessibility",
+        "rule_id": "A11Y-CONTRAST",
+        "title": "Texte avec contraste insuffisant",
+        "severity": "critical",
+        "location": {
+          "file": "src/templates/confirmation.html",
+          "line": 26,
+          "end_line": null
+        },
+        "evidence": "<td style=\\\"padding:16px 24px;color:#bbbbbb;font-size:10px;\\\">",
+        "recommendation": "Augmenter le contraste en utilisant une couleur plus foncée pour le texte, par exemple #888888 ou #666666.",
+        "sources": [
+          "llm"
+        ],
+        "confidence": 0.35,
+        "occurrences": [],
+        "id": "A11Y-839656ab"
+      },
+      {
+        "axis": "accessibility",
+        "rule_id": "A11Y-HEADINGS",
+        "title": "Titre non structuré avec une balise de titre",
+        "severity": "minor",
+        "location": {
+          "file": "src/templates/confirmation.html",
+          "line": 15,
+          "end_line": null
+        },
+        "evidence": "<p style=\\\"font-size:20px;font-weight:bold;\\\">Réservation n°{{numero}}</p>",
+        "recommendation": "Utiliser une balise de titre appropriée : <h2>Réservation n°{{numero}}</h2>",
+        "sources": [
+          "llm"
+        ],
+        "confidence": 0.35,
+        "occurrences": [],
+        "id": "A11Y-3ac840e8"
+      }
+    ],
+    "counts": {
+      "accessibility": {
+        "critical": 1,
+        "major": 2,
+        "minor": 1
+      },
+      "security": {
+        "critical": 16,
+        "major": 9,
+        "minor": 2
+      },
+      "green_it": {
+        "critical": 3,
+        "major": 3,
+        "minor": 7
+      }
+    }
+  }
+}

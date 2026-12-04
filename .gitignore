@@ -17,6 +17,11 @@ reports/**/.checkpoint/
 reports/**/run.log
 # Journaux détaillés (auditor --log-file)
 logs/
+
+# Documentation Sphinx : site construit, pages d'API générées, copie de architecture/
+docs/_build/
+docs/_autosummary/
+docs/architecture/
 .claude
 /dossier_a_auditer
 
