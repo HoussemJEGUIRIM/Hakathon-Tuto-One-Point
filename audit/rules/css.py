@@ -16,14 +16,34 @@ NAMED = {
     "lightgreen": (144, 238, 144), "khaki": (240, 230, 140), "gold": (255, 215, 0),
 }
 _RULE = re.compile(r"([^{}]+)\{([^{}]*)\}", re.S)
+_COMMENT = re.compile(r"/\*.*?\*/", re.S)
 _COLOR = re.compile(r"#[0-9a-fA-F]{3,8}\b|rgba?\([^)]*\)|\b[a-zA-Z]+\b")
 
 
 def rules(css: str):
-    """Yield (selector, declarations, offset) for each leaf rule."""
-    for m in _RULE.finditer(css):
-        sel = m.group(1).strip().split(";")[-1].strip()
-        yield sel, m.group(2), m.start(2)
+    """Yield (selector, declarations, offset) for each leaf rule. Comments are blanked (offsets kept).
+
+    A linear scan rather than one big regex: a regex with [^{}]+ backtracks quadratically on long runs
+    without braces (licence comments, generated files).
+    """
+    css = _COMMENT.sub(lambda m: re.sub(r"[^\n]", " ", m.group(0)), css)
+    start = i = 0
+    while True:
+        o = css.find("{", i)
+        if o < 0:
+            return
+        c = css.find("}", o + 1)
+        if c < 0:
+            return
+        start = max(start, css.rfind("}", start, o) + 1, css.rfind("{", start, o) + 1)
+        nxt = css.find("{", o + 1)
+        if nxt != -1 and nxt < c:  # @media / @supports wrapper: its rules start after the brace
+            start = i = o + 1
+            continue
+        sel = css[start:o].strip().split(";")[-1].strip()
+        if sel:
+            yield sel, css[o + 1:c], o + 1
+        start = i = c + 1
 
 
 def decls(body: str) -> dict[str, str]:
@@ -105,24 +125,34 @@ def page_background(css: str):
     return None
 
 
-def low_contrast_rules(css: str, base_offset: int, full_text: str, page_bg=None):
-    """Yield (line, selector, ratio, threshold, fg, bg, inherited) for rules below the WCAG threshold.
+def low_contrast_rules(css: str, base_offset: int, full_text: str, cascade=None):
+    """Yield (line, selector, ratio, threshold, fg, bg, where) for rules below the WCAG threshold.
 
-    When a rule sets a text colour but no background, the page background (html/body) is used if known;
-    inherited is then True, since another element in between may set its own background.
+    When a rule sets a text colour but no background, the cascade (see cascade.py) finds the background of
+    the nearest ancestor in the repo's HTML; where then describes it, and is "" when the rule sets both.
     """
+    resolve = cascade.resolve if cascade else (lambda v: v)
     for sel, body, off in rules(css):
         d = decls(body)
-        fg = parse_color(d.get("color", ""))
-        bg = parse_color(d.get("background-color", "") or d.get("background", ""))
-        inherited = False
-        if fg and not bg and page_bg and "background" not in body \
-                and not any(_ROOT_SEL.match(part.strip()) for part in sel.split(",")):
-            bg, inherited = page_bg, True
-        if not fg or not bg:
+        fg = parse_color(resolve(d.get("color", "")))
+        if not fg:
             continue
+        if cascade:
+            bg = cascade.background(d)
+        else:
+            bg = parse_color(d.get("background-color", "") or d.get("background", "")) or None
+        where = ""
+        if bg == "unknown":
+            continue
+        if bg is None:
+            if not cascade or any(_ROOT_SEL.match(part.strip()) for part in sel.split(",")):
+                continue
+            found = cascade.behind(sel, d, fg)
+            if not found:
+                continue
+            bg, where = found
         ratio = contrast(fg, bg)
         threshold = 3.0 if is_large_text(d) else 4.5
         if ratio < threshold:
             line = line_of(full_text, base_offset + off + (body.find("color") if "color" in body else 0))
-            yield line, sel, ratio, threshold, fg, bg, inherited
+            yield line, sel, ratio, threshold, fg, bg, where

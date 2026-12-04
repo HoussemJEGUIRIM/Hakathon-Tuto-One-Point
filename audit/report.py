@@ -13,7 +13,8 @@ from .findings import AXIS_LABEL, AXES, Finding, sort_key
 GRADE_TXT = {"A": "very good", "B": "good", "C": "needs work", "D": "poor", "E": "critical"}
 QUICK_WIN_RULES = {"a11y.lang", "a11y.title", "a11y.img-alt", "a11y.img-alt-meaningless", "a11y.iframe-title", "a11y.zoom", "a11y.tabindex",
                    "green.lazy", "green.autoplay", "sec.debug", "sec.cors", "sec.cookie", "sec.tls",
-                   "green.cache", "green.import-all", "a11y.focus-visible", "sec.dependency"}
+                   "green.cache", "green.import-all", "a11y.focus-visible", "sec.dependency",
+                   "sec.dir-listing", "sec.server-tokens", "green.compression", "a11y.autocomplete"}
 
 
 def grade(counts: Counter) -> str:
@@ -116,8 +117,8 @@ def markdown(kept: list[Finding], tbc: list[Finding], rejected: list[Finding], m
     w("")
 
     # varied top 10: at most 2 findings per rule (the rest stays in the per-axis detail)
-    def kind(f):  # model findings (.llm) are all different, do not group them
-        return f.id if f.rule.endswith(".llm") else f.rule
+    def kind(f):  # model findings are all different, even under a rule id: do not group them
+        return f.id if f.source.startswith("llm") else f.rule
     top, per_rule = [], Counter()
     for f in kept:
         if per_rule[kind(f)] < 2:
@@ -180,7 +181,7 @@ def markdown(kept: list[Finding], tbc: list[Finding], rejected: list[Finding], m
             w("")
             continue
         # one row per rule; model findings in a generic category get a row each, with their own title
-        group = lambda f: f.id if f.rule.endswith(".llm") else f.rule  # noqa: E731
+        group = lambda f: f.id if f.source.startswith("llm") else f.rule  # noqa: E731
         rows = Counter(group(f) for f in items)
         w("| Problem | Count | Worst severity | References |")
         w("|---|---:|---|---|")

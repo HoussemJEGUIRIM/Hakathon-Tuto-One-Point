@@ -193,7 +193,7 @@ audit/                 the agent
   __main__.py          orchestrator (6 steps)
   inventory.py         repo inventory
   references.py        rule catalogue: title, severity, references, fix
-  rules/               deterministic rules (a11y, security, green, EcoIndex, CSS, HTML, semgrep.yml)
+  rules/               deterministic rules (a11y, security, green, EcoIndex, CSS cascade, HTML, nginx, semgrep.yml)
   tools_ext.py         gitleaks, osv-scanner, semgrep, html-validate, creedengo
   llm/                 backends: Claude Code, Ollama, fallback (cache, log, JSON validation, retries)
   agents/              explorer, auditors, verifier and fixer

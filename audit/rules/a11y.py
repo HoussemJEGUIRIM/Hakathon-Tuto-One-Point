@@ -6,6 +6,7 @@ import re
 from ..findings import Finding
 from ..inventory import FileInfo, Inventory
 from . import css as csslib
+from .cascade import Cascade
 from . import mk
 from .markup import inner_html, scan_tags, style_blocks, text_content
 
@@ -59,7 +60,7 @@ INCLUDES = re.compile(r"<%[-=]?\s*include\b|\{%-?\s*(include|extends)\b|\{\{>|@i
                       r"|<\?php\s+(include|require)|\{\{\s*template\b|<jsp:include|\{\{\s*partial\b")
 
 
-def check_markup(fi: FileInfo, page_bg=None) -> list[Finding]:
+def check_markup(fi: FileInfo, cascade=None) -> list[Finding]:
     text = fi.text()
     if not text:
         return []
@@ -160,7 +161,73 @@ def check_markup(fi: FileInfo, page_bg=None) -> list[Finding]:
             out.extend(_inline_style(fi, t.line, style))
 
     for off, css in style_blocks(text):
-        out.extend(check_css_text(fi, css, off, text, page_bg))
+        out.extend(check_css_text(fi, css, off, text, cascade))
+    out.extend(_tables(fi, text, tags))
+    out.extend(_autofill(fi, tags))
+    return out
+
+
+def _tables(fi, text, tags) -> list[Finding]:
+    """RGAA 5.6: a data table (2 rows or more) needs header cells."""
+    out = []
+    for t in tags:
+        if t.name != "table" or t.closing or t.get("role") in ("presentation", "none"):
+            continue
+        inner = inner_html(text, t, tags)
+        if len(re.findall(r"<tr\b", inner, re.I)) >= 2 and not re.search(r"<th\b|role=[\"']?(columnheader|rowheader)",
+                                                                          inner, re.I):
+            out.append(mk("a11y.table-headers", fi, t.line,
+                          "The table has no <th>: screen readers cannot tell which column a cell belongs to."))
+    return out
+
+
+# RGAA 11.13 / WCAG 1.3.5: personal data fields (English and French names) and the autocomplete value they need
+AUTOFILL = [
+    (re.compile(r"e-?mail|courriel", re.I), "email"),
+    (re.compile(r"\b(tel|phone|telephone|téléphone|mobile|portable)\b|^tel", re.I), "tel"),
+    (re.compile(r"first.?name|given|pr[eé]nom", re.I), "given-name"),
+    (re.compile(r"last.?name|family|surname|nom.?de.?famille|^nom$|^name$|full.?name|nom.?complet", re.I), "name"),
+    (re.compile(r"street|address|adresse|^rue$", re.I), "street-address"),
+    (re.compile(r"postal|zip|^cp$|code.?postal", re.I), "postal-code"),
+    (re.compile(r"^(city|ville|town)$", re.I), "address-level2"),
+    (re.compile(r"birth|naissance|bday|^dob$", re.I), "bday"),
+    (re.compile(r"^(country|pays)$", re.I), "country-name"),
+]
+NO_AUTOFILL_TYPES = {"hidden", "password", "submit", "button", "reset", "checkbox", "radio", "file", "image",
+                     "range", "color", "search"}
+
+
+def _autofill(fi, tags) -> list[Finding]:
+    """One finding per form: the personal data fields that have no (or an 'off') autocomplete value."""
+    out, form_line, missing = [], None, []
+
+    def flush():
+        # one ambiguous field alone ("name" of a product, "address" of a server) is not enough: report the form
+        # when it has two personal fields, or a field typed email/tel
+        if len(missing) >= 2 or any(typed for *_, typed in missing):
+            if any(v == "given-name" for _, _, v, _ in missing):  # "nom" next to "prénom" is the family name
+                missing[:] = [(l, k, "family-name" if v == "name" else v, ty) for l, k, v, ty in missing]
+            out.append(mk("a11y.autocomplete", fi, missing[0][0],
+                          "Fields without autocomplete: " + ", ".join(f"{n} ({v})" for _, n, v, _ in missing[:8]) + "."))
+        missing.clear()
+
+    for t in tags:
+        if t.name == "form":
+            flush()
+            form_line = None if t.closing else t.line
+            continue
+        if t.closing or t.name not in ("input", "select", "textarea"):
+            continue
+        typ = t.get("type", "text").lower()
+        if typ in NO_AUTOFILL_TYPES or t.get("autocomplete", "off").lower() not in ("off", ""):
+            continue
+        key = t.get("name") or t.get("id") or ""
+        need = "email" if typ == "email" else "tel" if typ == "tel" else next(
+            (v for rx, v in AUTOFILL if key and rx.search(key)), None)
+        if need:
+            missing.append((t.line, key or typ, need, typ in ("email", "tel")))
+    _ = form_line
+    flush()
     return out
 
 
@@ -179,14 +246,14 @@ _INTERACTIVE_SEL = re.compile(r"(^|[\s,>+~])(a|button|input|select|summary)\b|\[
                              r"\.(btn|button|icon-btn|close|toggle|menu-btn|burger|pagination|page-link|chip)\b", re.I)
 
 
-def check_css_text(fi: FileInfo, css: str, base: int, full: str, page_bg=None) -> list[Finding]:
+def check_css_text(fi: FileInfo, css: str, base: int, full: str, cascade=None) -> list[Finding]:
     out = []
-    for line, sel, ratio, threshold, fg, bg, inherited in csslib.low_contrast_rules(css, base, full, page_bg):
+    for line, sel, ratio, threshold, fg, bg, where in csslib.low_contrast_rules(css, base, full, cascade):
         sev = "major" if ratio < 3 else "minor"
-        where = " (page background from html/body)" if inherited else ""
         out.append(mk("a11y.contrast", fi, line,
-                      f"\"{sel[:60]}\": text rgb{fg} on rgb{bg}{where}, ratio {ratio:.2f}:1 (minimum {threshold}:1).",
-                      severity=sev, confidence="medium" if inherited else "high"))
+                      f"\"{sel[:60]}\": text rgb{fg} on rgb{bg}{f' ({where})' if where else ''}, "
+                      f"ratio {ratio:.2f}:1 (minimum {threshold}:1).",
+                      severity=sev, confidence="medium" if where else "high"))
     # WCAG 2.2 2.5.8: targets of at least 24 x 24 px (only explicit px sizes are checked)
     for sel, body, off in csslib.rules(css):
         if not _INTERACTIVE_SEL.search(sel):
@@ -229,13 +296,13 @@ def page_background(inv: Inventory):
 
 def run(inv: Inventory) -> list[Finding]:
     out: list[Finding] = []
-    page_bg = page_background(inv)
+    cascade = Cascade(inv, page_background(inv))
     for fi in inv.by_kind("markup", "jsx"):
         if fi.minified:
             continue
-        out.extend(check_markup(fi, page_bg))
+        out.extend(check_markup(fi, cascade))
     for fi in inv.by_kind("style"):
         if fi.minified or not fi.text():
             continue
-        out.extend(check_css_text(fi, fi.text(), 0, fi.text(), page_bg))
+        out.extend(check_css_text(fi, fi.text(), 0, fi.text(), cascade))
     return out

@@ -76,6 +76,13 @@ rule("a11y.zoom", A, "Zoom disabled by the viewport meta tag", "major",
 rule("a11y.autoplay", A, "Media playing automatically without controls", "major",
      ["RGAA 4.10", "RGAA 13.8", "WCAG 1.4.2 (A), 2.2.2 (A)"],
      "Remove autoplay, or add controls and start muted.")
+rule("a11y.table-headers", A, "Data table without header cells", "major",
+     ["RGAA 5.6", "WCAG 1.3.1 (A)"],
+     "Mark the header row with <th scope=\"col\"> (row headers with <th scope=\"row\">) and add a <caption>.")
+rule("a11y.autocomplete", A, "Personal data field without autocomplete", "minor",
+     ["RGAA 11.13", "WCAG 1.3.5 (AA)"],
+     "Add the matching autocomplete value (name, given-name, family-name, email, tel, street-address, "
+     "postal-code, bday...) so browsers and assistive tools can fill the field in.")
 rule("a11y.obsolete", A, "Obsolete moving element (marquee/blink)", "minor",
      ["RGAA 13.8", "WCAG 2.2.2 (A)"],
      "Replace it with static or user-controllable content.")
@@ -129,6 +136,23 @@ rule("sec.deserialization", S, "Unsafe deserialisation", "major",
 rule("sec.xxe", S, "XML parser resolves external entities (XXE)", "critical",
      ["CWE-611", "OWASP A02:2025 Security Misconfiguration"],
      "Disable external entity resolution (noent: false, resolve_entities=False, defusedxml in Python).")
+rule("sec.sri", S, "CDN file loaded without integrity check (SRI)", "major",
+     ["CWE-353", "OWASP A08:2025 Software or Data Integrity Failures"],
+     "Add integrity=\"sha384-...\" and crossorigin=\"anonymous\" (the CDN gives the hash), or host the file yourself.")
+rule("sec.dir-listing", S, "Directory listing enabled", "major",
+     ["CWE-548", "OWASP A02:2025 Security Misconfiguration"],
+     "Turn directory listing off (autoindex off in nginx, Options -Indexes in Apache).")
+rule("sec.server-tokens", S, "Server version disclosed", "minor",
+     ["CWE-200", "OWASP A02:2025 Security Misconfiguration"],
+     "Hide the version (server_tokens off in nginx, ServerTokens Prod in Apache).")
+rule("sec.no-https", S, "Site served over plain HTTP", "major",
+     ["CWE-319", "OWASP A04:2025 Cryptographic Failures"],
+     "Listen on 443 with TLS, redirect port 80 to HTTPS (return 301 https://$host$request_uri) and add "
+     "Strict-Transport-Security.")
+rule("sec.headers", S, "Security headers missing", "minor",
+     ["CWE-693", "OWASP A02:2025 Security Misconfiguration"],
+     "Add Content-Security-Policy, X-Content-Type-Options: nosniff, Referrer-Policy and frame-ancestors (or "
+     "X-Frame-Options), plus Strict-Transport-Security once HTTPS is on.")
 rule("sec.cors", S, "CORS open to every origin", "major",
      ["CWE-942", "OWASP A02:2025 Security Misconfiguration"],
      "Restrict Access-Control-Allow-Origin to a list of known origins.")
@@ -227,6 +251,10 @@ rule("green.media-heavy", G, "Heavy media file in the repository", "minor",
 rule("green.cache", G, "Static assets served without HTTP caching", "minor",
      ["RWEB 0074", "RGESN 6.2"],
      "Set Cache-Control / maxAge on static assets.")
+rule("green.compression", G, "Text resources served without compression", "minor",
+     ["RWEB 0108"],
+     "Turn on gzip or Brotli for HTML, CSS, JS, SVG and JSON (nginx: gzip on; gzip_types text/css "
+     "application/javascript image/svg+xml application/json;).")
 rule("green.select-star", G, "SELECT * query (unneeded data transferred)", "minor",
      ["RWEB 0017", "creedengo GCI74"],
      "Select only the columns you need and limit the number of rows.")
@@ -257,6 +285,8 @@ CHEAT_SHEETS = {
     "sec.prompt-injection": "LLM_Prompt_Injection_Prevention",
     "sec.nosqli": "Injection_Prevention", "sec.path-traversal": "Path_Traversal_Prevention",
     "sec.ssrf": "Server_Side_Request_Forgery_Prevention", "sec.xxe": "XML_External_Entity_Prevention",
+    "sec.sri": "Third_Party_Javascript_Management", "sec.headers": "HTTP_Headers",
+    "sec.no-https": "Transport_Layer_Security", "sec.server-tokens": "HTTP_Headers",
 }
 # LLM findings use a generic rule id: pick the sheet from their CWE / OWASP reference
 _SHEETS_BY_REF = [("CWE-862", "Authorization"), ("A01", "Authorization"), ("CWE-22", "Path_Traversal_Prevention"),

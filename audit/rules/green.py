@@ -9,7 +9,7 @@ from pathlib import Path
 from ..findings import Finding
 from ..inventory import FileInfo, Inventory
 from ..util import line_of
-from . import mk
+from . import mk, server
 from .markup import scan_tags, script_blocks
 
 KB = 1024
@@ -247,6 +247,21 @@ def _loop_lines(lines: list[str]):
         _ = in_loop
 
 
+# numeric constants of the repo's scripts (name -> value), to resolve setInterval(fn, CONFIG.refreshMs)
+_CONSTANTS: dict[str, int] = {}
+
+
+def _collect_constants(inv: Inventory) -> None:
+    seen: dict[str, set] = {}
+    for fi in inv.by_kind("script", "jsx", "markup"):
+        if fi.minified or not fi.text():
+            continue
+        for m in re.finditer(r"\b([A-Za-z_$][\w$]*)['\"]?\s*[:=]\s*(\d{2,7})\s*[,;}\n]", fi.text()):
+            seen.setdefault(m.group(1), set()).add(int(m.group(2)))
+    _CONSTANTS.clear()
+    _CONSTANTS.update({k: next(iter(v)) for k, v in seen.items() if len(v) == 1})  # ambiguous names are dropped
+
+
 def _js_text(fi: FileInfo, js: str, base: int, full: str) -> list[Finding]:
     out = []
     lines = js.split("\n")
@@ -260,8 +275,14 @@ def _js_text(fi: FileInfo, js: str, base: int, full: str) -> list[Finding]:
                           f"Network call on every iteration of the loop at line {start + offset}."))
         if in_loop and SQL_CALL.search(line) and NET_CALL.search(line) is None and ("sql" in line.lower() or "query" in line.lower() or "find" in line.lower()):
             out.append(mk("green.sql-loop", fi, n + offset, f"Query run inside the loop at line {start + offset}."))
-    for m in re.finditer(r"setInterval\s*\((?:.|\n){0,400}?,\s*(\d+)\s*\)", js):
-        ms = int(m.group(1))
+    # interval written as a number, or as a constant defined elsewhere (CONFIG.refreshMs, REFRESH = 2000)
+    intervals = [(m, int(m.group(1)), "") for m in re.finditer(r"setInterval\s*\((?:.|\n){0,400}?,\s*(\d+)\s*\)", js)]
+    for m in re.finditer(r"setInterval\s*\((?:.|\n){0,400}?,\s*([A-Za-z_$][\w$]*(?:\.[A-Za-z_$][\w$]*)*)\s*\)\s*(?:;|$)",
+                         js, re.M):
+        name = m.group(1).split(".")[-1]
+        if _CONSTANTS.get(name):
+            intervals.append((m, _CONSTANTS[name], f" ({m.group(1)} = {_CONSTANTS[name]})"))
+    for m, ms, how in intervals:
         body = m.group(0)
         if ms < 10000 and not NET_CALL.search(body):
             # setInterval(refresh, 1000): look for a network call in the named function
@@ -272,7 +293,7 @@ def _js_text(fi: FileInfo, js: str, base: int, full: str) -> list[Finding]:
                 body = js[d.start():d.start() + 800]
         if ms < 10000 and NET_CALL.search(body):
             out.append(mk("green.polling", fi, line_of(js, m.start()) + offset,
-                          f"Network request every {ms} ms.", severity="major" if ms <= 5000 else None))
+                          f"Network request every {ms} ms{how}.", severity="major" if ms <= 5000 else None))
     for m in re.finditer(r"""import\s+(\*\s+as\s+\w+|\w+)\s+from\s+['"](lodash|underscore|moment|rxjs|date-fns|ramda)['"]|require\(\s*['"](lodash|underscore|jquery)['"]\s*\)""", js):
         out.append(mk("green.import-all", fi, line_of(js, m.start()) + offset,
                       "The whole library ends up in the bundle."))
@@ -368,6 +389,8 @@ def run(inv: Inventory) -> list[Finding]:
     out.extend(_images(inv))
     out.extend(_deps(inv))
     out.extend(_served_assets(inv))
+    out.extend(server.run(inv, "green"))
+    _collect_constants(inv)
     for fi in inv.files:
         if fi.minified or not fi.is_text or not fi.text():
             continue

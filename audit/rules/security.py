@@ -8,7 +8,8 @@ from pathlib import Path
 from ..findings import Finding
 from ..inventory import Inventory
 from ..util import entropy
-from . import mk
+from . import mk, server
+from .markup import scan_tags
 
 CODE_KINDS = ("script", "jsx", "python", "backend", "markup", "config")
 
@@ -196,6 +197,36 @@ def _dependencies(inv: Inventory) -> list[Finding]:
     return out
 
 
+# hosts whose files change on every request, where SRI cannot be used
+NO_SRI_HOSTS = re.compile(r"^(https?:)?//(fonts\.googleapis\.com|maps\.googleapis\.com|www\.google\.com/recaptcha|"
+                          r"www\.googletagmanager\.com|www\.google-analytics\.com|js\.stripe\.com|"
+                          r"connect\.facebook\.net|platform\.twitter\.com)", re.I)
+
+
+def _sri(inv: Inventory) -> list[Finding]:
+    """External <script src> and stylesheets without an integrity attribute."""
+    out = []
+    for fi in inv.by_kind("markup"):
+        if fi.minified or not fi.text():
+            continue
+        for t in scan_tags(fi.text()):
+            if t.closing:
+                continue
+            a = t.attrs
+            if t.name == "script":
+                url, what, sev = a.get("src", ""), "Script", "major"
+            elif t.name == "link" and "stylesheet" in a.get("rel", "").lower():
+                url, what, sev = a.get("href", ""), "Stylesheet", "minor"
+            else:
+                continue
+            if re.match(r"^(https?:)?//", url, re.I) and not NO_SRI_HOSTS.match(url) and "integrity" not in a:
+                host = re.sub(r"^(https?:)?//", "", url).split("/")[0]
+                out.append(mk("sec.sri", fi, t.line, f"{what} loaded from {host} without integrity: if the CDN "
+                              f"or the file is compromised, the page {'runs' if what == 'Script' else 'applies'} "
+                              "whatever it serves.", severity=sev))
+    return out
+
+
 def run(inv: Inventory) -> list[Finding]:
     out: list[Finding] = []
     for fi in inv.files:
@@ -212,4 +243,6 @@ def run(inv: Inventory) -> list[Finding]:
         elif fi.kind == "config":
             out.extend(f for f in _sinks(fi) if f.rule in ("sec.cors", "sec.debug", "sec.tls", "sec.cookie", "sec.permissions"))
     out.extend(_dependencies(inv))
+    out.extend(_sri(inv))
+    out.extend(server.run(inv, "security"))
     return out

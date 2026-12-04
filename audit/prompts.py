@@ -54,17 +54,19 @@ CATEGORIES = {
     "accessibility": {
         "alt-text": "a11y.llm", "link-name": "a11y.link-generic", "button-name": "a11y.button-name",
         "field-label": "a11y.input-label", "keyboard": "a11y.keyboard", "color": "a11y.llm",
-        "aria": "a11y.llm", "headings": "a11y.heading-order", "status-message": "a11y.llm", "other": "a11y.llm",
+        "aria": "a11y.llm", "headings": "a11y.heading-order", "status-message": "a11y.llm", "language": "a11y.llm",
+        "other": "a11y.llm",
     },
     "security": {
         "sql-injection": "sec.sqli", "command-injection": "sec.cmdi", "xss": "sec.xss",
         "access-control": "sec.llm", "path-traversal": "sec.llm", "secret": "sec.secret",
-        "configuration": "sec.llm", "cryptography": "sec.weak-hash", "error-leak": "sec.llm", "other": "sec.llm",
+        "configuration": "sec.llm", "cryptography": "sec.weak-hash", "error-leak": "sec.llm",
+        "vulnerable-dependency": "sec.dependency", "sensitive-data": "sec.llm", "other": "sec.llm",
     },
     "green": {
         "request-in-loop": "green.request-loop", "sql-in-loop": "green.sql-loop", "cache": "green.llm",
         "repeated-work": "green.llm", "heavy-dependency": "green.heavy-dep", "unneeded-loading": "green.llm",
-        "polling": "green.polling", "excess-data": "green.llm", "other": "green.llm",
+        "polling": "green.polling", "excess-data": "green.llm", "heavy-media": "green.llm", "other": "green.llm",
     },
 }
 
@@ -74,14 +76,17 @@ CATEGORY_REFS = {
     "color": ["RGAA 3.1", "WCAG 1.4.1 (A)"],
     "aria": ["RGAA 7.1", "WCAG 4.1.2 (A)"],
     "status-message": ["RGAA 7.5", "WCAG 4.1.3 (AA)"],
+    "language": ["RGAA 8.4", "WCAG 3.1.1 (A)"],
     "access-control": ["OWASP A01:2025 Broken Access Control", "CWE-862"],
     "path-traversal": ["OWASP A01:2025 Broken Access Control", "CWE-22"],
     "configuration": ["OWASP A02:2025 Security Misconfiguration"],
     "error-leak": ["CWE-209"],
+    "sensitive-data": ["CWE-200", "CWE-532"],
     "cache": ["RWEB 0072", "RGESN 6.2"],
     "repeated-work": ["RWEB 0016", "RGESN 6.2"],
     "unneeded-loading": ["RWEB 0046", "RGESN 6.5"],
     "excess-data": ["RWEB 0017"],
+    "heavy-media": ["RWEB 0049", "RGESN 5.1"],
 }
 
 
