@@ -54,12 +54,12 @@ class Explorer:
     def list_dir(self, arg: str) -> str:
         p = self._safe(arg or ".")
         if not p or not p.is_dir():
-            return "Dossier introuvable."
+            return "Folder not found."
         prefix = p.relative_to(self.inv.root).as_posix()
         prefix = "" if prefix == "." else prefix + "/"
         entries = sorted({f.path[len(prefix):].split("/")[0] + ("/" if "/" in f.path[len(prefix):] else "")
                           for f in self.inv.files if f.path.startswith(prefix)})
-        return "\n".join(entries[:60]) or "(vide)"
+        return "\n".join(entries[:60]) or "(empty)"
 
     def read_file(self, arg: str) -> str:
         fi = self.inv.get(arg.strip().lstrip("/"))

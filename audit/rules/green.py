@@ -137,6 +137,33 @@ def _resolve(inv: Inventory, page: FileInfo, src: str) -> FileInfo | None:
     return None
 
 
+def _css_widths(inv: Inventory) -> dict[str, int]:
+    """Display widths in px set in CSS for a class or an id (".logo { width: 120px }"), cached per inventory."""
+    cached = getattr(inv, "_css_widths", None)
+    if cached is not None:
+        return cached
+    from . import css as csslib
+    from .markup import style_blocks
+    texts = [f.text() for f in inv.by_kind("style") if not f.minified and f.text()]
+    for f in inv.by_kind("markup"):
+        if not f.minified and f.text():
+            texts += [c for _, c in style_blocks(f.text())]
+    widths: dict[str, int] = {}
+    for css in texts:
+        for sel, body, _ in csslib.rules(css):
+            d = csslib.decls(body)
+            m = re.fullmatch(r"(\d+(?:\.\d+)?)px", (d.get("width") or d.get("max-width") or "").strip())
+            if not m:
+                continue
+            for part in sel.split(","):
+                last = part.strip().split()[-1] if part.strip() else ""
+                k = re.fullmatch(r"(?:img)?([.#][\w-]+)", last)
+                if k:
+                    widths[k.group(1)] = int(float(m.group(1)))
+    inv._css_widths = widths
+    return widths
+
+
 def _markup(inv: Inventory, fi: FileInfo) -> list[Finding]:
     out = []
     text = fi.text()
@@ -153,9 +180,15 @@ def _markup(inv: Inventory, fi: FileInfo) -> list[Finding]:
                 w_disp = int(re.sub(r"\D", "", t.get("width")) or 0)
             except ValueError:
                 w_disp = 0
+            how = ""
+            if not w_disp:
+                cw = _css_widths(inv)
+                keys = ["." + c for c in t.get("class").split()] + (["#" + t.get("id")] if t.get("id") else [])
+                w_disp = next((cw[k] for k in keys if k in cw), 0)
+                how = f" (width set in CSS on {next(k for k in keys if k in cw)})" if w_disp else ""
             if dims and w_disp and dims[0] > 2 * w_disp:
                 out.append(mk("green.image-oversized", fi, t.line,
-                              f"{target.path} is {dims[0]} px wide but displayed at {w_disp} px "
+                              f"{target.path} is {dims[0]} px wide but displayed at {w_disp} px{how} "
                               f"(x{dims[0] / w_disp:.1f}; x2 at most is enough for high-density screens)."))
     for t in tags:
         if t.closing:
@@ -230,9 +263,16 @@ def _js_text(fi: FileInfo, js: str, base: int, full: str) -> list[Finding]:
     for m in re.finditer(r"setInterval\s*\((?:.|\n){0,400}?,\s*(\d+)\s*\)", js):
         ms = int(m.group(1))
         body = m.group(0)
+        if ms < 10000 and not NET_CALL.search(body):
+            # setInterval(refresh, 1000): look for a network call in the named function
+            fn = re.match(r"setInterval\s*\(\s*([A-Za-z_$][\w$]*)\s*,", body)
+            d = re.search(r"(?:function\s+" + re.escape(fn.group(1)) + r"\s*\(|(?:const|let|var)\s+" + re.escape(fn.group(1))
+                          + r"\s*=)", js) if fn else None
+            if d and NET_CALL.search(js[d.start():d.start() + 800].split("\nfunction ")[0]):
+                body = js[d.start():d.start() + 800]
         if ms < 10000 and NET_CALL.search(body):
             out.append(mk("green.polling", fi, line_of(js, m.start()) + offset,
-                          f"Network request every {ms} ms."))
+                          f"Network request every {ms} ms.", severity="major" if ms <= 5000 else None))
     for m in re.finditer(r"""import\s+(\*\s+as\s+\w+|\w+)\s+from\s+['"](lodash|underscore|moment|rxjs|date-fns|ramda)['"]|require\(\s*['"](lodash|underscore|jquery)['"]\s*\)""", js):
         out.append(mk("green.import-all", fi, line_of(js, m.start()) + offset,
                       "The whole library ends up in the bundle."))
@@ -319,7 +359,7 @@ def _served_assets(inv: Inventory) -> list[Finding]:
                           snippet=f"(file {fi.path})"))
     for fi in inv.by_kind("media"):
         if fi.size >= MEDIA_HEAVY:
-            out.append(mk("green.media-heavy", fi, None, f"{fi.size / KB / KB:.1f} Mo.", snippet=f"(file {fi.path})"))
+            out.append(mk("green.media-heavy", fi, None, f"{fi.size / KB / KB:.1f} MB.", snippet=f"(file {fi.path})"))
     return out
 
 

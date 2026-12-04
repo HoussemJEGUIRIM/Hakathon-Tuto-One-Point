@@ -30,7 +30,7 @@ def validate(data, schema: dict, path: str = "$") -> list[str]:
     if t == "object":
         for k in schema.get("required", []):
             if k not in data:
-                errs.append(f"{path}.{k} : champ manquant")
+                errs.append(f"{path}.{k}: missing field")
         for k, sub in schema.get("properties", {}).items():
             if k in data:
                 errs.extend(validate(data[k], sub, f"{path}.{k}"))

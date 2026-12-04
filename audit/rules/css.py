@@ -91,16 +91,38 @@ def is_large_text(d: dict[str, str]) -> bool:
     return px >= 24 or (bold and px >= 18.66)
 
 
-def low_contrast_rules(css: str, base_offset: int, full_text: str):
-    """Yield (line, selector, ratio, threshold, fg, bg) for rules below the WCAG threshold."""
+_ROOT_SEL = re.compile(r"^(html|body|:root)$", re.I)
+
+
+def page_background(css: str):
+    """Background colour declared on html, body or :root in this CSS, or None."""
+    for sel, body, _ in rules(css):
+        if any(_ROOT_SEL.match(part.strip()) for part in sel.split(",")):
+            d = decls(body)
+            bg = parse_color(d.get("background-color", "") or d.get("background", ""))
+            if bg:
+                return bg
+    return None
+
+
+def low_contrast_rules(css: str, base_offset: int, full_text: str, page_bg=None):
+    """Yield (line, selector, ratio, threshold, fg, bg, inherited) for rules below the WCAG threshold.
+
+    When a rule sets a text colour but no background, the page background (html/body) is used if known;
+    inherited is then True, since another element in between may set its own background.
+    """
     for sel, body, off in rules(css):
         d = decls(body)
         fg = parse_color(d.get("color", ""))
         bg = parse_color(d.get("background-color", "") or d.get("background", ""))
+        inherited = False
+        if fg and not bg and page_bg and "background" not in body \
+                and not any(_ROOT_SEL.match(part.strip()) for part in sel.split(",")):
+            bg, inherited = page_bg, True
         if not fg or not bg:
             continue
         ratio = contrast(fg, bg)
         threshold = 3.0 if is_large_text(d) else 4.5
         if ratio < threshold:
             line = line_of(full_text, base_offset + off + (body.find("color") if "color" in body else 0))
-            yield line, sel, ratio, threshold, fg, bg
+            yield line, sel, ratio, threshold, fg, bg, inherited

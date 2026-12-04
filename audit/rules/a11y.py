@@ -37,7 +37,7 @@ INCLUDES = re.compile(r"<%[-=]?\s*include\b|\{%-?\s*(include|extends)\b|\{\{>|@i
                       r"|<\?php\s+(include|require)|\{\{\s*template\b|<jsp:include|\{\{\s*partial\b")
 
 
-def check_markup(fi: FileInfo) -> list[Finding]:
+def check_markup(fi: FileInfo, page_bg=None) -> list[Finding]:
     text = fi.text()
     if not text:
         return []
@@ -134,7 +134,7 @@ def check_markup(fi: FileInfo) -> list[Finding]:
             out.extend(_inline_style(fi, t.line, style))
 
     for off, css in style_blocks(text):
-        out.extend(check_css_text(fi, css, off, text))
+        out.extend(check_css_text(fi, css, off, text, page_bg))
     return out
 
 
@@ -153,13 +153,14 @@ _INTERACTIVE_SEL = re.compile(r"(^|[\s,>+~])(a|button|input|select|summary)\b|\[
                              r"\.(btn|button|icon-btn|close|toggle|menu-btn|burger|pagination|page-link|chip)\b", re.I)
 
 
-def check_css_text(fi: FileInfo, css: str, base: int, full: str) -> list[Finding]:
+def check_css_text(fi: FileInfo, css: str, base: int, full: str, page_bg=None) -> list[Finding]:
     out = []
-    for line, sel, ratio, threshold, fg, bg in csslib.low_contrast_rules(css, base, full):
+    for line, sel, ratio, threshold, fg, bg, inherited in csslib.low_contrast_rules(css, base, full, page_bg):
         sev = "major" if ratio < 3 else "minor"
+        where = " (page background from html/body)" if inherited else ""
         out.append(mk("a11y.contrast", fi, line,
-                      f"\"{sel[:60]}\": text rgb{fg} on rgb{bg}, ratio {ratio:.2f}:1 (minimum {threshold}:1).",
-                      severity=sev))
+                      f"\"{sel[:60]}\": text rgb{fg} on rgb{bg}{where}, ratio {ratio:.2f}:1 (minimum {threshold}:1).",
+                      severity=sev, confidence="medium" if inherited else "high"))
     # WCAG 2.2 2.5.8: targets of at least 24 x 24 px (only explicit px sizes are checked)
     for sel, body, off in csslib.rules(css):
         if not _INTERACTIVE_SEL.search(sel):
@@ -184,14 +185,31 @@ def check_css_text(fi: FileInfo, css: str, base: int, full: str) -> list[Finding
     return out
 
 
+def page_background(inv: Inventory):
+    """Background declared on html/body in the repo's CSS (stylesheets first, then style blocks)."""
+    for fi in inv.by_kind("style"):
+        if not fi.minified and fi.text():
+            bg = csslib.page_background(fi.text())
+            if bg:
+                return bg
+    for fi in inv.by_kind("markup"):
+        if not fi.minified and fi.text():
+            for _, css in style_blocks(fi.text()):
+                bg = csslib.page_background(css)
+                if bg:
+                    return bg
+    return None
+
+
 def run(inv: Inventory) -> list[Finding]:
     out: list[Finding] = []
+    page_bg = page_background(inv)
     for fi in inv.by_kind("markup", "jsx"):
         if fi.minified:
             continue
-        out.extend(check_markup(fi))
+        out.extend(check_markup(fi, page_bg))
     for fi in inv.by_kind("style"):
         if fi.minified or not fi.text():
             continue
-        out.extend(check_css_text(fi, fi.text(), 0, fi.text()))
+        out.extend(check_css_text(fi, fi.text(), 0, fi.text(), page_bg))
     return out

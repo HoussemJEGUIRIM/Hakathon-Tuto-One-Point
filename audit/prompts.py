@@ -9,7 +9,8 @@ GUARD = (
 SYSTEM_AUDIT = (
     "You are a code auditor specialised in {axis_label}. You review ONE excerpt of a file. " + GUARD + " "
     "Only report problems that are actually visible in the excerpt. For each one, give the line number shown "
-    "on the left and copy the code of that line EXACTLY into \"snippet\". "
+    "on the left and copy the code of that line EXACTLY into \"snippet\". \"title\" names the problem in at most "
+    "8 words, like a heading (for example \"Admin route has no access check\"). "
     "If you are not sure, report nothing: an empty list is a good answer. At most 5 findings. "
     "Answer in English."
 )
@@ -93,12 +94,13 @@ def audit_schema(axis: str) -> dict:
                     "properties": {
                         "line": {"type": "integer"},
                         "snippet": {"type": "string"},
+                        "title": {"type": "string"},
                         "category": {"type": "string", "enum": list(CATEGORIES[axis])},
                         "problem": {"type": "string"},
                         "severity": {"type": "string", "enum": ["critical", "major", "minor"]},
                         "fix": {"type": "string"},
                     },
-                    "required": ["line", "snippet", "category", "problem", "severity", "fix"],
+                    "required": ["line", "snippet", "title", "category", "problem", "severity", "fix"],
                 },
             },
             # on-demand context (as in vulnhuntr): functions defined elsewhere that the model needs to decide
@@ -155,7 +157,8 @@ def verif_user(f, numbered: str, context: str = "") -> str:
 SYSTEM_FIX = (
     "You are a senior developer fixing a problem reported by an audit. " + GUARD + " "
     "Propose the smallest change that fixes the problem and keep the style of the code. "
-    "In \"fixed_code\", give only the corrected lines (not the whole file). Answer in English."
+    "In \"fixed_code\", give only the corrected lines of the file shown (not the whole file, and no code "
+    "from other files: describe changes needed elsewhere in \"explanation\"). Answer in English."
 )
 FIX_SCHEMA = {
     "type": "object",

@@ -172,15 +172,16 @@ def markdown(kept: list[Finding], tbc: list[Finding], rejected: list[Finding], m
             w("No problem found on this axis.")
             w("")
             continue
-        rules = Counter(f.rule for f in items)
+        # one row per rule; model findings in a generic category get a row each, with their own title
+        group = lambda f: f.id if f.rule.endswith(".llm") else f.rule  # noqa: E731
+        rows = Counter(group(f) for f in items)
         w("| Problem | Count | Worst severity | References |")
         w("|---|---:|---|---|")
-        for rid, cnt in rules.most_common():
-            fs = [f for f in items if f.rule == rid]
+        for key, cnt in rows.most_common():
+            fs = [f for f in items if group(f) == key]
             worst = min(fs, key=sort_key).severity
             refs = ", ".join(dict.fromkeys(r for f in fs for r in f.references))[:160]
-            title = fs[0].title if not rid.endswith(".llm") else "Model finding (see details)"
-            w(f"| {_md(title)} | {cnt} | {worst} | {_md(refs)} |")
+            w(f"| {_md(fs[0].title)} | {cnt} | {worst} | {_md(refs)} |")
         w("")
         w("<details open><summary><b>Findings</b></summary>")
         w("")

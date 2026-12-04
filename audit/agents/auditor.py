@@ -110,7 +110,7 @@ def run(inv: Inventory, llm, priority: list[str], axes: list[str], tool_findings
             rid = (prompts.CATEGORIES[axis].get(c.get("category"))
                    or {"accessibility": "a11y.llm", "security": "sec.llm", "green": "green.llm"}[axis])
             ref = references.get(rid)
-            title = _short(c.get("problem", "")) or ref["title"]
+            title = _short(c.get("title") or "", 80) or _short(c.get("problem", "")) or ref["title"]
             out.append(Finding(
                 axis=axis, rule=rid, title=title, file=fi.path, line=int(c.get("line") or 0) or None,
                 snippet=redact_line(str(c.get("snippet", ""))[:240]), severity=c.get("severity", ref["severity"]),
