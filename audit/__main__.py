@@ -1,0 +1,261 @@
+"""Entry point: python -m audit <folder or git URL> [options]
+
+Steps: explorer, tools, model auditors, verifier, fixer, reporter.
+A report is written as soon as the tools are done, so there is output even if the model fails.
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import re
+import subprocess
+import sys
+import time
+from datetime import datetime
+from pathlib import Path
+
+try:
+    import tomllib
+except ModuleNotFoundError:  # Python < 3.11
+    tomllib = None
+
+from . import coverage, footprint, report, tools_ext, zones
+from .agents import auditor, explorer, verifier
+from .findings import dedupe
+from .inventory import build_inventory
+from .llm import get_backend
+from .rules import a11y, ecoindex, green, security
+from .util import log, setup_console
+
+ROOT = Path(__file__).resolve().parent.parent
+
+
+def _mini_toml(text: str) -> dict:
+    """Minimal TOML reader (sections, strings, numbers, booleans, lists) for Python < 3.11 (e.g. Ubuntu 22.04)."""
+    import ast
+    cfg: dict = {}
+    cur = cfg
+    for raw in text.splitlines():
+        line = raw.strip()
+        if not line or line.startswith("#"):
+            continue
+        if line.startswith("[") and line.endswith("]"):
+            cur = cfg.setdefault(line[1:-1].strip(), {})
+            continue
+        if "=" not in line:
+            continue
+        key, val = (s.strip() for s in line.split("=", 1))
+        # drop an end-of-line comment that is outside quotes
+        out, quote = "", ""
+        for ch in val:
+            if ch in "\"'" and (not quote or quote == ch):
+                quote = "" if quote else ch
+            if ch == "#" and not quote:
+                break
+            out += ch
+        val = out.strip().replace("true", "True").replace("false", "False")
+        try:
+            cur[key] = ast.literal_eval(val)
+        except (ValueError, SyntaxError):
+            cur[key] = val.strip("\"'")
+    return cfg
+
+
+def load_config(path: Path) -> dict:
+    if not path.exists():
+        return {}
+    if tomllib:
+        with open(path, "rb") as f:
+            return tomllib.load(f)
+    return _mini_toml(path.read_text(encoding="utf-8"))
+
+
+def git(args: list[str], cwd: Path) -> str:
+    try:
+        return subprocess.run(["git", *args], cwd=cwd, capture_output=True, text=True, timeout=60).stdout.strip()
+    except (OSError, subprocess.TimeoutExpired):
+        return ""
+
+
+def resolve_target(target: str) -> Path:
+    if re.match(r"^(https?://|git@)", target):
+        name = re.sub(r"\.git$", "", target.rstrip("/").split("/")[-1])
+        dest = ROOT / "targets" / name
+        if not dest.exists():
+            log(f"Cloning {target}")
+            r = subprocess.run(["git", "clone", "--depth", "200", target, str(dest)])
+            if r.returncode != 0:
+                sys.exit("git clone failed.")
+        return dest
+    p = Path(target).expanduser().resolve()
+    if not p.is_dir():
+        sys.exit(f"Folder not found: {p}")
+    return p
+
+
+def github_base(repo: Path) -> str | None:
+    url = git(["remote", "get-url", "origin"], repo)
+    sha = git(["rev-parse", "HEAD"], repo)
+    m = re.search(r"github\.com[:/]([^/]+)/([^/]+?)(\.git)?$", url)
+    if m and sha:
+        prefix = git(["rev-parse", "--show-prefix"], repo).strip("/")  # target may be a subfolder of a repo
+        return f"https://github.com/{m.group(1)}/{m.group(2)}/blob/{sha}" + (f"/{prefix}" if prefix else "")
+    return None
+
+
+def main(argv=None) -> int:
+    setup_console()
+    ap = argparse.ArgumentParser(prog="python -m audit", description="Prisme: accessibility, security and green IT audit of a code repo.")
+    ap.add_argument("target", help="local folder or git URL of the repo to audit")
+    ap.add_argument("--backend", choices=["ollama", "claude", "none"], help="backend for the model agents")
+    ap.add_argument("--model", help="model (e.g. qwen3.5:4b, sonnet, opus)")
+    ap.add_argument("--fallback", choices=["ollama", "none"],
+                    help="fallback backend if Claude stops answering (default from config.toml: ollama)")
+    ap.add_argument("--effort", choices=["low", "medium", "high", "xhigh", "max"],
+                    help="Claude reasoning effort (claude backend only)")
+    ap.add_argument("--axes", help="comma-separated axes (accessibility,security,green)")
+    ap.add_argument("--max-tasks", type=int, help="maximum number of auditor calls")
+    ap.add_argument("--budget", type=float, help="time budget for the auditors, in minutes")
+    ap.add_argument("--no-explorer", action="store_true", help="turn off the explorer agent")
+    ap.add_argument("--no-verify", action="store_true", help="turn off the model second opinion (anchoring still runs)")
+    ap.add_argument("--no-fix", action="store_true", help="turn off the fixer agent")
+    ap.add_argument("--out", default=str(ROOT / "reports"), help="reports folder")
+    ap.add_argument("--name", help="report name (default: name of the audited folder)")
+    ap.add_argument("--config", default=str(ROOT / "config.toml"))
+    a = ap.parse_args(argv)
+
+    cfg = load_config(Path(a.config))
+    if a.backend:
+        cfg["backend"] = a.backend
+    if a.model:
+        cfg.setdefault(cfg.get("backend", "ollama"), {})["model"] = a.model
+    if a.fallback:
+        cfg["fallback"] = "" if a.fallback == "none" else a.fallback
+    if a.effort:
+        cfg.setdefault("claude", {})["effort"] = a.effort
+    ag = cfg.setdefault("agents", {})
+    if a.axes:
+        ag["axes"] = [x.strip() for x in a.axes.split(",")]
+    if a.max_tasks is not None:
+        ag["max_tasks"] = a.max_tasks
+    if a.budget is not None:
+        ag["budget_minutes"] = a.budget
+    if a.no_explorer:
+        ag["explorer"] = False
+    if a.no_verify:
+        ag["verify_with_llm"] = False
+    if a.no_fix:
+        ag["fix_max"] = 0
+    axes = ag.get("axes", ["accessibility", "security", "green"])
+
+    repo = resolve_target(a.target)
+    name = a.name or repo.name
+    stamp = datetime.now().strftime("%Y%m%d-%H%M%S")
+    out_dir = Path(a.out) / name
+    run_dir = ROOT / "runs" / name / stamp
+    t0 = time.time()
+    gpu = footprint.GpuSampler().start()  # samples GPU power during the whole audit (NVIDIA only)
+
+    meta = {
+        "repo": name, "date": report.now(), "commit": git(["rev-parse", "--short", "HEAD"], repo) or "not a git repo",
+        "base_link": github_base(repo), "log": f"runs/{name}/{stamp}/prompts.jsonl", "axes": axes,
+    }
+
+    log(f"== Auditing {repo}")
+    log("1/6 Inventory")
+    inv = build_inventory(repo, cfg.get("inventory", {}).get("ignore"))
+    s = inv.summary()
+    mb = s["bytes"] / 1024 / 1024
+    log(f"   {s['files']} files, {mb:.1f} MB, kinds: " + ", ".join(f"{k}={v['files']}" for k, v in sorted(s["by_kind"].items())))
+
+    llm = get_backend(cfg, run_dir, ROOT / ".cache" / "llm")
+    if llm.enabled():
+        err = llm.check() if hasattr(llm, "check") else None
+        if err:
+            log(f"   ! {err}")
+            log("   ! Carrying on with the tools only (the report is still produced).")
+            llm = get_backend({"backend": "none"}, run_dir, ROOT / ".cache" / "llm")
+    meta["engine"] = llm.label if llm.enabled() else "tools only"
+
+    log("2/6 Deterministic tools")
+    found = []
+    if "accessibility" in axes:
+        found += a11y.run(inv)
+    if "security" in axes:
+        found += security.run(inv)
+    if "green" in axes:
+        found += green.run(inv)
+        pages, eco = ecoindex.run(inv)
+        found += eco
+        meta["ecoindex"] = pages
+        if pages:
+            log("   Estimated EcoIndex: " + ", ".join(f"{p['page']} {p['grade']} ({p['score']})" for p in pages[:6]))
+    n_rules = len(found)
+    ext, status = tools_ext.run_all(inv, cfg)
+    found += [f for f in ext if f.axis in axes]
+    found = dedupe(found)
+    found, zst = zones.apply(found)  # test code: dropped, or lowered one level and grouped
+    meta["tools"] = {"built-in rules": f"{n_rules} finding(s)"} | status
+    log(f"   {len(found)} findings after deduplication"
+        + (f" ({zst['test_findings_dropped']} dropped and {zst['test_findings_grouped']} grouped in "
+           f"{zst['test_files']} test files)" if zst["test_files"] else ""))
+    meta["coverage"] = coverage.compute(inv, {}, meta["tools"], axes, zst)
+    write(found, meta, out_dir, llm, t0, stage="tools", gpu=gpu, cfg=cfg)
+
+    if llm.enabled():
+        log(f"3/6 Explorer agent ({llm.label})")
+        expl = explorer.Explorer(inv, llm, int(ag.get("explorer_steps", 5))).run() if ag.get("explorer", True) \
+            else {"priority_files": explorer.deterministic_priority(inv), "source": "deterministic"}
+        meta["summary"] = expl.get("summary", "")
+        meta["exploration"] = expl
+        log("4/6 Auditor agents")
+        llm_found = auditor.run(inv, llm, expl["priority_files"], axes, found, ag)
+        log(f"   {len(llm_found)} findings proposed by the agents")
+        log("5/6 Verifier and fixer")
+        verifier.verify(llm_found, inv, llm, ag)
+        merged = dedupe(found + [f for f in llm_found if f.status != "rejected"]) + [f for f in llm_found if f.status == "rejected"]
+        verifier.add_fixes(merged, inv, llm, ag)
+        found = merged
+        meta["coverage"] = coverage.compute(inv, auditor.COVERAGE, meta["tools"], axes, zst)
+    else:
+        log("3-5/6 Model agents off (backend none or unavailable)")
+
+    log("6/6 Report")
+    gpu.stop()
+    res = write(found, meta, out_dir, llm, t0, stage="final", gpu=gpu, cfg=cfg)
+    log(f"== Done in {time.time() - t0:.0f} s: {res['kept']} findings kept, "
+        f"{res['to_confirm']} to confirm, {res['rejected']} rejected")
+    log(f"   Report: {out_dir / 'REPORT.md'}")
+    e = res.get("footprint") or {}
+    if e:
+        log(f"   Audit footprint: {footprint.fmt_wh(e['total_wh'])}, {e['gco2e']:.2f} g CO2e, "
+            f"{e['llm_calls']} model call(s); {e['findings_without_llm']}/{e['findings_total']} findings found without the model")
+    try:
+        report.write_index(out_dir.parent)
+    except OSError:
+        pass
+    return 0
+
+
+def write(found, meta, out_dir, llm, t0, stage, gpu, cfg):
+    meta = dict(meta)
+    meta["step"] = stage
+    meta["duration_s"] = round(time.time() - t0, 1)
+    if llm.enabled():
+        meta["llm"] = llm.stats()
+        meta["engine"] = llm.label
+        if getattr(llm, "switch", None):
+            meta["switch"] = llm.switch
+    kept = [f for f in found if f.status == "kept"]
+    meta["footprint"] = footprint.compute(
+        duration_s=time.time() - t0, llm_stats=meta.get("llm"), backend=llm.name if llm.enabled() else "none",
+        gpu=gpu, cfg=cfg.get("footprint", {}), n_total=len(kept),
+        n_tools=sum(1 for f in kept if not f.source.startswith("llm")))
+    res = report.write_all(found, meta, out_dir)
+    res["footprint"] = meta["footprint"]
+    (out_dir / "run.json").write_text(json.dumps(meta, ensure_ascii=False, indent=2, default=str), encoding="utf-8")
+    return res
+
+
+if __name__ == "__main__":
+    sys.exit(main())
