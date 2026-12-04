@@ -20,6 +20,7 @@ from . import references
 from .findings import Finding
 from .inventory import Inventory
 from .rules import mk
+from .rules.security import dummy_secret
 from .util import line_text, log, redact_line
 
 HERE = Path(__file__).parent
@@ -110,7 +111,10 @@ def gitleaks(inv: Inventory, exe: str) -> list[Finding]:
                     rel = path.replace("\\", "/")
                 fi = inv.get(rel)
                 line = it.get("StartLine") or None
-                ext = line_text(fi.lines(), line) if fi and fi.is_text and mode == "dir" else it.get("Match", "")
+                current = line_text(fi.lines(), line) if fi and fi.is_text else ""
+                if current and dummy_secret(rel, current):
+                    continue  # example value (.env.example) or test data, see security.dummy_secret
+                ext = current if mode == "dir" else it.get("Match", "")
                 commit = it.get("Commit", "")
                 det = f"gitleaks rule {it.get('RuleID')}: {it.get('Description', '')}."
                 if mode == "git" and commit:

@@ -220,6 +220,38 @@ rule("sec.ci-secret-echo", S, "Secret printed in the CI log", "major", ["CWE-532
 rule("sec.semgrep", S, "Dangerous pattern reported by Semgrep", "major", [], "See the Semgrep rule.")
 rule("sec.llm", S, "Security issue (LLM review)", "major", [], "")
 
+# Express application (lot B) and .gitignore (lot E5)
+rule("sec.static-root", S, "Project folder served as static files", "major",
+     ["CWE-552", "OWASP A01:2025 Broken Access Control"],
+     "Serve only a dedicated folder (express.static(path.join(__dirname, \"public\"))) and move the public "
+     "files into it; .env, the database and the server code must stay outside.")
+rule("sec.secret-fallback", S, "Secret with a default value written in the code", "major",
+     ["CWE-798", "CWE-1188", "OWASP A07:2025 Authentication Failures"],
+     "Remove the default value: read the secret from the environment and stop the application at start-up "
+     "when it is missing.")
+rule("sec.csrf", S, "POST forms without CSRF protection", "major",
+     ["CWE-352", "OWASP A01:2025 Broken Access Control"],
+     "Add a CSRF token to every state-changing form (csrf-csrf, csrf-sync) and set sameSite: \"lax\" or "
+     "\"strict\" on the session cookie.")
+rule("sec.weak-random", S, "Predictable random value used for a secret", "major",
+     ["CWE-338", "OWASP A04:2025 Cryptographic Failures"],
+     "Draw tokens and codes with crypto.randomBytes / crypto.randomUUID (Node) or secrets (Python), never "
+     "Math.random().")
+rule("sec.env-not-ignored", S, ".env not excluded by .gitignore", "major",
+     ["CWE-538", "OWASP A02:2025 Security Misconfiguration"],
+     "Add .env to .gitignore, run git rm --cached .env, then rotate the secrets it held.")
+rule("sec.session-fixation", S, "Session not regenerated at login", "major",
+     ["CWE-384", "OWASP A07:2025 Authentication Failures"],
+     "Call req.session.regenerate() after checking the password, then store the user in the new session.")
+rule("sec.rate-limit", S, "Login or password route without attempt limit", "major",
+     ["CWE-307", "OWASP A07:2025 Authentication Failures"],
+     "Limit attempts per account and per IP on login and password routes (express-rate-limit, "
+     "rate-limiter-flexible), with a growing delay.")
+# Client calls and server routes (lot F2): reported "to confirm"
+rule("sec.missing-endpoint", S, "Call to a route or page that does not exist", "major",
+     ["CWE-1164", "OWASP A06:2025 Insecure Design"],
+     "Declare the route the client calls (or fix the URL in the client), and add a test that requests it.")
+
 # ---------------------------------------------------------------- green IT
 G = "green"
 rule("green.image-heavy", G, "Heavy image", "major",
@@ -318,6 +350,9 @@ CHEAT_SHEETS = {
     "sec.ssrf": "Server_Side_Request_Forgery_Prevention", "sec.xxe": "XML_External_Entity_Prevention",
     "sec.sri": "Third_Party_Javascript_Management", "sec.headers": "HTTP_Headers",
     "sec.no-https": "Transport_Layer_Security", "sec.server-tokens": "HTTP_Headers",
+    "sec.static-root": "Nodejs_Security", "sec.secret-fallback": "Secrets_Management",
+    "sec.csrf": "Cross-Site_Request_Forgery_Prevention", "sec.weak-random": "Cryptographic_Storage",
+    "sec.env-not-ignored": "Secrets_Management",
 }
 # LLM findings use a generic rule id: pick the sheet from their CWE / OWASP reference
 _SHEETS_BY_REF = [("CWE-862", "Authorization"), ("A01", "Authorization"), ("CWE-22", "Path_Traversal_Prevention"),

@@ -10,6 +10,7 @@ from __future__ import annotations
 from collections import Counter
 from html import escape
 
+from . import good_practices, priorities
 from .findings import AXES, AXIS_LABEL, Finding
 
 CSS = """
@@ -60,6 +61,7 @@ def render(kept: list[Finding], tbc: list[Finding], meta: dict, grade, grade_txt
     w("</header>")
     w('<nav aria-label="Sections"><ul>' + "".join(
         f'<li><a href="#{a}">{AXIS_LABEL[a]} ({len(by_axis[a])})</a></li>' for a in AXES if a in meta.get("axes", AXES))
+      + ('<li><a href="#top">Top 10</a></li>' if kept else "")
       + ('<li><a href="#confirm">To be confirmed</a></li>' if tbc else "")
       + ('<li><a href="#coverage">Coverage</a></li>' if matrix_rows else "") + "</ul></nav>")
     w('<main id="main"><h2 id="summary">Summary</h2>')
@@ -76,6 +78,21 @@ def render(kept: list[Finding], tbc: list[Finding], meta: dict, grade, grade_txt
     tm = (meta.get("threat_model") or {}).get("text")
     if tm:
         w(f"<p><strong>Threat model</strong>: {escape(tm)}</p>")
+    top = priorities.top(kept)
+    if top:
+        w('<h2 id="top">Top 10</h2><ol>')
+        for it in top:
+            f = it.finding
+            more = f' <span class="muted">(+{it.more} more like this)</span>' if it.more else ""
+            w(f"<li>{_sev(f.severity)} {escape(it.title)} ({AXIS_LABEL[f.axis]}): {_loc(f, meta)}{more}</li>")
+        w("</ol>")
+    good = good_practices.shown(meta.get("good_practices") or [], kept)
+    if good:
+        w('<h2 id="good">What is done well</h2><ul>')
+        for a in AXES:
+            for p in (x for x in good if x["axis"] == a):
+                w(f"<li>{AXIS_LABEL[a]}: {escape(p['practice'])} (<code>{escape(p['where'])}</code>)</li>")
+        w("</ul>")
     for a in AXES:
         if a not in meta.get("axes", AXES):
             continue

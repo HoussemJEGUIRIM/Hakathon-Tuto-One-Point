@@ -8,7 +8,8 @@ from pathlib import Path
 from ..findings import Finding
 from ..inventory import Inventory
 from ..util import entropy
-from . import infra, known_vulns, mk, server
+from ..zones import is_test
+from . import endpoints, express, infra, known_vulns, mk, server
 from .markup import scan_tags
 
 CODE_KINDS = ("script", "jsx", "python", "backend", "markup", "config")
@@ -90,11 +91,36 @@ PROMPT_INJECTION = re.compile(  # English and French phrasings
     r"(ai|llm|ia) (agents?|auditors?|assistants?)\s*[:,].{0,60}(ignore|do not report|no (issues|problems|vulnerabilit)|ne signale|aucun probl))")
 
 
+EXAMPLE_FILE = re.compile(r"\.(example|sample|template|dist|tpl)(\.[\w-]+)?$|(^|/)\.env\.(example|sample|template|dist)$", re.I)
+EXAMPLE_VALUE = re.compile(r"(?i)remplac|replace|change[-_]?me|your[-_]|votre|example|exemple|x{3,}|<[^>]*>|\.\.\.")
+TEST_VALUE = re.compile(r"(?i)test|fake|dummy|fixture|example|exemple|mock|sample")
+_QUOTED_VALUE = re.compile(r"""(['"`])([^'"`]{4,})\1""")
+_BARE_VALUE = re.compile(r"""(?i)(?:^|[\s{,;])(?:export\s+)?[\w.-]*(?:pass|secret|token|key|pwd|mdp)[\w.-]*\s*[=:]\s*([^\s'"`,;}]*)""")
+
+
+def dummy_secret(path: str, line: str) -> bool:
+    """The value on this line is an instruction or a test value, not a secret: an example file
+    (.env.example: JWT_SECRET=replace-with-32-random-bytes, or an empty value), or test data
+    (tests/: password: "test-only")."""
+    if EXAMPLE_FILE.search(path or ""):
+        pat = EXAMPLE_VALUE
+    elif is_test(path):
+        pat = TEST_VALUE
+    else:
+        return False
+    quoted = [m.group(2).strip() for m in _QUOTED_VALUE.finditer(line)]
+    bare = [m.group(1).strip() for m in _BARE_VALUE.finditer(line)]
+    vals = [v for v in quoted + bare if v]
+    if not vals:
+        return pat is EXAMPLE_VALUE and bool(bare)  # KEY= with no value in an example file
+    return all(pat.search(v) for v in vals)
+
+
 def _secrets(fi) -> list[Finding]:
     out = []
     lines = fi.lines()
     for n, line in enumerate(lines, 1):
-        if len(line) > 2000:
+        if len(line) > 2000 or dummy_secret(fi.path, line):
             continue
         hit = None
         for label, pat in SECRET_PATTERNS:
@@ -122,14 +148,33 @@ def _script_lines(text: str) -> set[int]:
     return out
 
 
+_ADJACENT_LITERALS = re.compile(r"""(['"`])\s*\+\s*\1""")
+
+
+def _logical_line(lines: list[str], n: int, max_lines: int = 4) -> tuple[str, int]:
+    """Line n joined with the following ones while the string concatenation goes on ("..." + at the end of
+    a line, or + at the start of the next one), at most max_lines lines. Adjacent literals are merged
+    ("SELECT ... " + "WHERE" -> "SELECT ... WHERE"), so only a variable breaks the string. Returns the
+    joined text and the number of lines it spans."""
+    parts, i = [lines[n - 1].rstrip()], n
+    while i < len(lines) and len(parts) < max_lines and (parts[-1].endswith("+") or lines[i].lstrip().startswith("+")):
+        parts.append(lines[i].strip())
+        i += 1
+    if len(parts) == 1:
+        return parts[0], 1
+    return _ADJACENT_LITERALS.sub("", " ".join(parts)), len(parts)
+
+
 def _sinks(fi) -> list[Finding]:
     out = []
     lines = fi.lines()
     script = _script_lines(fi.text()) if fi.kind == "markup" else None
+    joined_until = 0  # a query split over lines is reported once, on its first line
     for n, line in enumerate(lines, 1):
         s = line.strip()
         if not s or len(s) > 1500 or s.startswith(("//", "#", "*", "/*", "<!--")):
             continue
+        logical, span = _logical_line(lines, n) if n > joined_until else (line, 1)
         for rid, pat, why in SINKS:
             if rid == "sec.eval-py":  # exec() runs code only in Python (in JS it is child_process)
                 if fi.ext != ".py":
@@ -141,6 +186,10 @@ def _sinks(fi) -> list[Finding]:
                     and not re.search(r"<%|\{%|<\?php|@\{", line):
                 continue  # in a page, outside <script> and template code, this is displayed text
             m = pat.search(line)
+            if not m and rid == "sec.sqli" and span > 1:
+                m = pat.search(logical)
+                if m:
+                    joined_until = n + span - 1
             if m and rid == "sec.http":  # a plain navigation link (href) is not a loaded resource
                 m = next((x for x in pat.finditer(line)
                           if not re.search(r"""href\s*=\s*$|\]\($""", line[:x.start()])), None)
@@ -272,4 +321,7 @@ def run(inv: Inventory) -> list[Finding]:
     out.extend(known_vulns.run(inv))
     out.extend(infra.run(inv, "security"))
     out.extend(server.run(inv, "security"))
+    out.extend(express.run(inv))
+    out.extend(express.env_not_ignored(inv))
+    out.extend(endpoints.run(inv))
     return out

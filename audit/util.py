@@ -79,3 +79,28 @@ def numbered(lines: list[str], start: int, end: int) -> str:
 
 def norm_ws(s: str) -> str:
     return re.sub(r"\s+", " ", s).strip()
+
+
+def closing_paren(text: str, open_at: int, limit: int = 4000) -> int:
+    """Offset just after the parenthesis that closes the one at open_at (quotes are skipped).
+    Falls back to the end of the line when the call is not closed within `limit` characters."""
+    depth, quote, i = 0, "", open_at
+    end = min(len(text), open_at + limit)
+    while i < end:
+        ch = text[i]
+        if quote:
+            if ch == "\\":
+                i += 1
+            elif ch == quote:
+                quote = ""
+        elif ch in "'\"`":
+            quote = ch
+        elif ch == "(":
+            depth += 1
+        elif ch == ")":
+            depth -= 1
+            if depth == 0:
+                return i + 1
+        i += 1
+    nl = text.find("\n", open_at)
+    return len(text) if nl < 0 else nl

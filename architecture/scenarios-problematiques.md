@@ -39,7 +39,7 @@ flowchart LR
 | --- | --- | --- | --- | --- | --- |
 | 🔴 | Clone git impossible | 01 | code de retour de `git clone` | `sys.exit`, aucun rapport | console |
 | 🔴 | Dossier cible absent | 01 | `is_dir()` | `sys.exit` | console |
-| 🔴 | Axe inconnu dans `--axes` | 01, puis 05 | non validé | `KeyError` à l'étape 05, après le rapport `tools` | trace Python. **À corriger** |
+| 🟢 | Axe inconnu dans `--axes` | 01 | comparé à `AXIS_LABEL` | `ap.error` avant tout travail | console (corrigé) |
 | 🔴 | Disque plein ou droits refusés à l'écriture du rapport final | 09 | `OSError` non intercepté | arrêt ; le dernier rapport `tools` ou `partial` reste | trace Python. **À corriger** |
 | 🟠 | `--deadline` invalide ou déjà passée | 01 | regex, comparaison avec l'heure | `sys.exit` avant tout travail | console |
 | 🟠 | Backend injoignable au démarrage | 02 | `check()` | `Fallback` passe au backend suivant ; à défaut, « outils seuls » | `meta.engine = "tools only"` |
@@ -61,24 +61,24 @@ flowchart LR
 
 | Gravité | Scénario | Étape | Exemple mesuré le 4 décembre | Réaction actuelle | Lot qui le corrige |
 | --- | --- | --- | --- | --- | --- |
-| 🔴 | **Faux positif d'une règle sur un site propre** | 03 | « Secret committed », **critique**, sur `.env.example:4` (piscine) | rien : le vérificateur ne relit que les constats du modèle | **P**, puis **V3** comme filet |
-| 🔴 | **Vrai défaut rejeté par un petit modèle** | 06 | injection SQL de `trajets.js:17` et IDOR de `compte.js:28` rejetées par qwen | `rejected` | **V1** |
-| 🔴 | **Vraie faille rejetée par un mot-clé** | 06 | « Unlimited bookings per swimmer per slot » exclue par « rate limit » | `rejected` | **V2** |
-| 🔴 | **Injection SQL invisible sans modèle fort** | 03 | requête concaténée sur deux lignes | aucun constat de règle | **B9** |
-| 🟠 | Faux positif de contraste (cascade CSS) | 03 | ratio 1,00:1 inventé sur `style.css:16` | — | **P** |
-| 🟠 | Faux positif de cache (`maxAge` non vu) | 03 | `server.js:29` | — | **P** |
-| 🟠 | Donnée de test prise pour un secret | 03 | `tests/creneaux.test.js:4` | sévérité baissée d'un niveau seulement | **P** |
+| 🟢 | **Faux positif d'une règle sur un site propre** | 03 | « Secret committed », **critique**, sur `.env.example:4` (piscine) | valeur d'exemple ou de test écartée (`dummy_secret`), second avis sur les secrets d'exemple | **P** et **V3**, faits |
+| 🟢 | **Vrai défaut rejeté par un petit modèle** | 06 | injection SQL de `trajets.js:17` et IDOR de `compte.js:28` rejetées par qwen | `to_confirm` si le modèle n'est pas dans `[review] trusted_verifiers` | **V1**, fait |
+| 🟢 | **Vraie faille rejetée par un mot-clé** | 06 | « Unlimited bookings per swimmer per slot » exclue par « rate limit » | exclusion sur le titre, en mots entiers ; un sujet exclu passe en `to_confirm` | **V2**, fait |
+| 🟢 | **Injection SQL invisible sans modèle fort** | 03 | requête concaténée sur deux lignes | lignes jointes avant les regex SQL | **B9**, fait |
+| 🟢 | Faux positif de contraste (cascade CSS) | 03 | ratio 1,00:1 inventé sur `style.css:16` | spécificité CSS appliquée | **P**, fait |
+| 🟢 | Faux positif de cache (`maxAge` non vu) | 03 | `server.js:29` | appel lu jusqu'à sa parenthèse fermante | **P**, fait |
+| 🟢 | Donnée de test prise pour un secret | 03 | `tests/creneaux.test.js:4` | valeur de test écartée | **P**, fait |
 | 🟠 | Constat du modèle inventé | 06 | extrait introuvable | rejet déterministe | 🟢 déjà géré |
 | 🟠 | Constat du modèle mal placé | 05 | IDOR sur `db.js:10` au lieu de `compte.js:29` | rejeté à raison, défaut perdu | **D1** |
 | 🟠 | Mauvais identifiant de règle | 05 | `Math.random()` rangé en `sec.weak-hash` | — | **D3**, **B6** |
 | 🟠 | Constat sans référence | 05 | `a11y.llm`, `green.llm` | rapport sans critère RGAA ni RGESN | **D4** |
-| 🟠 | Doublon entre une règle et le modèle | 08 | `green.select-star` et « Excess data in SQL query » | deux constats | **V4** |
+| 🟢 | Doublon entre une règle et le modèle | 08 | `green.select-star` et « Excess data in SQL query » | fusionnés dans le constat de règle (`merge_model_into_rules`) | **V4**, fait |
 | 🟠 | Faux problème caché par le CSS | 06 | carte décorative en `display: none` | `to_confirm` à tort | **D2** |
-| 🟠 | Défauts Express classiques absents sans modèle | 03 | CSRF, helmet, dossier statique à la racine, secret par défaut | — | **B1 à B8** |
+| 🟢 | Défauts Express classiques absents sans modèle | 03 | CSRF, helmet, dossier statique à la racine, secret par défaut | `audit/rules/express.py` | **B1 à B6, B8**, faits ; B7 à faire |
 | 🟠 | Dépendance placée sur le lockfile ou sur `package.json:1` | 03 | 13 constats sur la ligne 1 | non compté par le banc | **E1**, **E2** |
-| 🟠 | Route appelée mais absente du serveur | 03 | `fetch("/api/reserver/…")`, `connexion.html` absente | — | **F2**, constat `to_confirm` |
-| 🟠 | Top 10 déséquilibré | 09 | 10 constats sur 10 en sécurité, dépendances transitives en tête | — | **G1** |
-| 🟠 | Second avis absent, sans trace | 06 | `None`, ou `verify_max` dépassé | constat `kept`, confiance `medium` | **à ajouter** : mention « no second opinion » |
+| 🟢 | Route appelée mais absente du serveur | 03 | `fetch("/api/reserver/…")`, `connexion.html` absente | constat `to_confirm` (`audit/rules/endpoints.py`) | **F2**, fait |
+| 🟢 | Top 10 déséquilibré | 09 | 10 constats sur 10 en sécurité, dépendances transitives en tête | 2 places par axe, une ligne pour les dépendances (`audit/priorities.py`) | **G1**, fait |
+| 🟢 | Second avis absent, sans trace | 06 | `None`, ou `verify_max` dépassé | constat `kept` avec la mention « No second opinion » | fait |
 | 🟠 | Zones à risque de l'explorateur ignorées | 04 | `risk_areas` produit mais jamais lu | — | **D5** |
 | 🟢 | Ligne approximative du modèle | 06 | à ±3 lignes près | ligne recalée | — |
 | 🟢 | Constat en double entre outils | 03, 08 | gitleaks et `sec.secret` | fusion, sources reliées par `+` | — |

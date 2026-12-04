@@ -7,7 +7,7 @@ from collections import Counter
 from datetime import datetime
 from pathlib import Path
 
-from . import coverage, footprint, html_report, references, statements
+from . import coverage, footprint, good_practices, html_report, priorities, references, statements
 from .findings import AXIS_LABEL, AXES, Finding, sort_key
 
 GRADE_TXT = {"A": "very good", "B": "good", "C": "needs work", "D": "poor", "E": "critical"}
@@ -165,23 +165,31 @@ def markdown(kept: list[Finding], tbc: list[Finding], rejected: list[Finding], m
         w("")
     w("### Top 10")
     w("")
-
-    # varied top 10: at most 2 findings per rule (the rest stays in the per-axis detail)
-    def kind(f):  # model findings are all different, even under a rule id: do not group them
-        return f.id if f.source.startswith("llm") else f.rule
-    top, per_rule = [], Counter()
-    for f in kept:
-        if per_rule[kind(f)] < 2:
-            top.append(f)
-            per_rule[kind(f)] += 1
-        if len(top) == 10:
-            break
-    for i, f in enumerate(top, 1):
-        others = sum(1 for x in kept if kind(x) == kind(f)) - per_rule[kind(f)]
-        more = f" (+{others} more like this)" if others > 0 and f is [x for x in top if kind(x) == kind(f)][-1] else ""
-        w(f"{i}. **[{f.severity}] {_md(f.title)}** ({AXIS_LABEL[f.axis]}): {link(f, meta)}{more}. "
+    # at least 2 places per axis that has serious findings, at most 2 per rule, one line for all dependencies
+    for i, it in enumerate(priorities.top(kept), 1):
+        f = it.finding
+        more = f" (+{it.more} more like this)" if it.more > 0 else ""
+        w(f"{i}. **[{f.severity}] {_md(it.title)}** ({AXIS_LABEL[f.axis]}): {link(f, meta)}{more}. "
           f"{_md(_first_sentences(f.fix))}")
     w("")
+    per_axis = priorities.top_per_axis(kept)
+    if len(per_axis) > 1:
+        w("### Top 3 per axis")
+        w("")
+        for a, items in per_axis.items():
+            w(f"- **{AXIS_LABEL[a]}**: " + "; ".join(
+                f"[{it.finding.severity}] {_md(it.title)} ({link(it.finding, meta)})" for it in items))
+        w("")
+    good = good_practices.shown(meta.get("good_practices") or [], kept)
+    if good:
+        w("### What is done well")
+        w("")
+        w("Good practices found in the code (none of them is contradicted by a finding of this report):")
+        w("")
+        for a in AXES:
+            for p in (x for x in good if x["axis"] == a):
+                w(f"- {AXIS_LABEL[a]}: {_md(p['practice'])} (`{p['where']}`)")
+        w("")
     quick = [f for f in kept if f.rule in QUICK_WIN_RULES and f.severity != "minor"][:8]
     if quick:
         w("### Quick wins (a few minutes each)")
@@ -313,7 +321,9 @@ def markdown(kept: list[Finding], tbc: list[Finding], rejected: list[Finding], m
     if tbc:
         w(f"## {k}. To be confirmed by a person ({len(tbc)})")
         w("")
-        w("Model findings that look plausible but where the reviewer lacked context.")
+        w("Findings a person should check: model findings the second opinion could not settle, topics set aside by "
+          "configuration, and rule findings that the code alone cannot decide (for example a call to a route the "
+          "server does not seem to declare).")
         w("")
         for f in tbc:
             w(f"- [{f.severity}] {AXIS_LABEL[f.axis]}, {link(f, meta)}: {_md(f.title)}. {_md(f.detail)[:250]}")

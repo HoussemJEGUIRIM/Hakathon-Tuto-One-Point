@@ -169,15 +169,15 @@ Chaque lot se traite seul, par une personne ou une IA, sur sa propre branche. Au
 
 | Lot | Problème | Priorité | Statut | Fichiers principaux | Dépend de |
 | --- | --- | --- | --- | --- | --- |
-| P | Faux positifs sur un site propre (piscine) : valeur d'exemple, donnée de test, spécificité CSS, `maxAge` | P0, avant 15h30 | à faire | `audit/rules/*`, `audit/tools_ext.py` | rien |
-| V | Vrais défauts jetés : second avis d'un petit modèle, exclusions par mot-clé, findings des règles jamais revus, doublons règle et modèle | P0, avant 15h30 | à faire | `audit/agents/verifier.py`, `config.toml` | rien |
+| P | Faux positifs sur un site propre (piscine) : valeur d'exemple, donnée de test, spécificité CSS, `maxAge` | P0, avant 15h30 | **fait** (`tests/test_precision.py`) | `audit/rules/*`, `audit/tools_ext.py` | rien |
+| V | Vrais défauts jetés : second avis d'un petit modèle, exclusions par mot-clé, findings des règles jamais revus, doublons règle et modèle | P0, avant 15h30 | **fait** V1 à V4, sans relance avec un vrai modèle (`tests/test_verifier_trust.py`) | `audit/agents/verifier.py`, `config.toml` | rien |
 | A | Aucune mesure du rappel ni de la précision ; fins de ligne mélangées | P2, après le hackathon (sauf `.gitignore` des rapports) | à faire | `.gitattributes`, `audit/bench.py`, `bench/` | rien |
-| B | Failles Express évidentes non signalées : dossier statique, CSRF, en-têtes, fixation de session, crash asynchrone | P0 pour B1, B2, B3, B6 ; le reste P1 | à faire | `audit/rules/express.py` (nouveau) | A |
+| B | Failles Express évidentes non signalées : dossier statique, CSRF, en-têtes, fixation de session, crash asynchrone | P0 pour B1, B2, B3, B6 ; le reste P1 | **fait** sauf B7 (`tests/test_express_rules.py`) | `audit/rules/express.py` (nouveau) | A |
 | C | Accessibilité : liens-boutons, composants React, contrastes déclarés seulement en CSS | P3, pas de React dans les dépôts évalués | à faire | `audit/rules/a11y.py`, `audit/rules/cascade.py`, `audit/components.py` (nouveau) | A |
 | D | Findings du modèle mal placés ou mal classés, références manquantes, zones à risque de l'explorateur ignorées | P2 | à faire | `audit/agents/*`, `audit/prompts.py` | A |
-| E | Dépendances signalées dans le lockfile, runtimes en fin de vie, `.gitignore` | P1 pour E2 (dépendances sur `package.json:1` dans les deux rapports évalués) ; le reste P2 | à faire | `audit/tools_ext.py`, `audit/findings.py` | A |
-| F | Contrôles des correctifs limités à JS, Express et EJS ; routes appelées mais absentes ; tests du projet jamais lancés | P0 pour F2 ; le reste P2 | à faire | `audit/contracts.py`, `audit/proof.py` | A |
-| G | Top 10 tout en sécurité, références sans lien, langue, chiffres de la page de présentation | P0 pour G1 et « Ce qui est bien fait » ; le reste P2 | à décider (langue) | `audit/report.py`, `audit/html_report.py` | A ; G4 après H |
+| E | Dépendances signalées dans le lockfile, runtimes en fin de vie, `.gitignore` | P1 pour E2 (dépendances sur `package.json:1` dans les deux rapports évalués) ; le reste P2 | E5 **fait** ; E1 à E4 à faire | `audit/tools_ext.py`, `audit/findings.py` | A |
+| F | Contrôles des correctifs limités à JS, Express et EJS ; routes appelées mais absentes ; tests du projet jamais lancés | P0 pour F2 ; le reste P2 | F2 **fait** (`tests/test_endpoints.py`) ; F1, F3, F4 hors périmètre (détection seule, voir `architecture/`) | `audit/contracts.py`, `audit/proof.py` | A |
+| G | Top 10 tout en sécurité, références sans lien, langue, chiffres de la page de présentation | P0 pour G1 et « Ce qui est bien fait » ; le reste P2 | G1 et « Ce qui est bien fait » **faits** (`tests/test_priorities.py`) ; G2 à faire ; G3 à décider (langue) | `audit/report.py`, `audit/html_report.py` | A ; G4 après H |
 | H | Relance complète avec Opus, qwen et sans IA, pour valider l'ensemble | remplacé aujourd'hui par les rapports finaux de 15h40 ; la comparaison complète après | après A, D, F | aucun, un rapport | A, D, F |
 | I | Écoconception côté client : instance axios non reconnue, événements sans throttle, scripts tiers, config de build | P3, pas de React dans les dépôts évalués | à faire | `audit/rules/green.py` | A |
 

@@ -22,9 +22,9 @@ try:
 except ModuleNotFoundError:  # Python < 3.11
     tomllib = None
 
-from . import coverage, footprint, proof, report, threat, tools_ext, zones
+from . import coverage, footprint, good_practices, proof, report, threat, tools_ext, zones
 from .agents import auditor, explorer, variants, verifier
-from .findings import dedupe
+from .findings import AXIS_LABEL, dedupe
 from .inventory import build_inventory
 from .llm import backend_names, get_backend, load_dotenv
 from .rules import a11y, ecoindex, green, security
@@ -180,7 +180,11 @@ def main(argv=None) -> int:
         ag["verify_with_llm"] = False
     if a.no_fix:
         ag["fix_max"] = 0
+    ag.setdefault("trusted_verifiers", cfg.get("review", {}).get("trusted_verifiers", ["claude"]))
     axes = ag.get("axes", ["accessibility", "security", "green"])
+    unknown = [x for x in axes if x not in AXIS_LABEL]
+    if unknown:
+        ap.error(f"unknown axis {', '.join(unknown)} (expected: {', '.join(AXIS_LABEL)})")
 
     repo = resolve_target(a.target)
     name = a.name or repo.name
@@ -237,6 +241,7 @@ def main(argv=None) -> int:
         + (f" ({zst['test_findings_dropped']} dropped and {zst['test_findings_grouped']} grouped in "
            f"{zst['test_files']} test files)" if zst["test_files"] else ""))
     meta["coverage"] = coverage.compute(inv, {}, meta["tools"], axes, zst)
+    meta["good_practices"] = [p for p in good_practices.detect(inv) if p["axis"] in axes]
     write(found, meta, out_dir, llm, t0, stage="tools", gpu=gpu, cfg=cfg)
 
     if llm.enabled():
@@ -272,13 +277,15 @@ def main(argv=None) -> int:
             log(f"   {len(llm_found)} findings proposed by the agents")
             log("5/6 Verifier and fixer")
             verifier.verify(llm_found, inv, llm, ag)
+            verifier.review_tool_secrets(found, inv, llm, ag)
             if ag.get("variants", True):  # same code elsewhere as a confirmed model finding
                 var, _ = variants.hunt(found + llm_found, inv, ag)
                 if var:
                     verifier.verify(var, inv, llm, ag)
                     llm_found.extend(var)
                     meta["variants"] = {"candidates": len(var), "kept": sum(1 for v in var if v.status == "kept")}
-            merged = dedupe(found + [f for f in llm_found if f.status != "rejected"]) + [f for f in llm_found if f.status == "rejected"]
+            everything = found + llm_found
+            merged = dedupe([f for f in everything if f.status != "rejected"]) + [f for f in everything if f.status == "rejected"]
             more = threat.adjust(merged, tm)
             adj = {k: adj[k] + more[k] for k in adj}
             meta["threat_model"] = tm | {"adjusted": adj, "text": threat.summary(tm, adj)}

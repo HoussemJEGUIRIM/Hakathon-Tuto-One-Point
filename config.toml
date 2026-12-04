@@ -73,8 +73,14 @@ wide_angle_max_chars = 60000  # above this (or above what a local model's contex
 router = true           # only ask the checklist questions that apply to the excerpt (no form, no label question)
 variants = true         # look for the code of each confirmed model finding in the other files
 variants_max = 20
-# Noisy, low-value topics dropped from LLM findings
-exclusions = ["denial of service", "rate limit"]
+# Noisy, low-value topics set aside from LLM findings: matched on the title, in whole words; the finding goes
+# to "to confirm" (a person decides), it is never rejected. "missing X" also matches "no X", "without X".
+exclusions = ["denial of service", "missing rate limit"]
+
+[review]
+# Backends (or models) whose second opinion may reject a critical or major finding on its own. Any other
+# model only moves such a finding to "to confirm"; minor findings stay rejectable by every model.
+trusted_verifiers = ["claude"]
 
 [tools]
 gitleaks = true

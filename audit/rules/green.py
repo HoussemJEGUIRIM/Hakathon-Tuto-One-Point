@@ -8,7 +8,7 @@ from pathlib import Path
 
 from ..findings import Finding
 from ..inventory import FileInfo, Inventory
-from ..util import line_of
+from ..util import closing_paren, line_of
 from . import infra, mk, server
 from .markup import scan_tags, script_blocks
 
@@ -337,8 +337,9 @@ def _js_text(fi: FileInfo, js: str, base: int, full: str) -> list[Finding]:
                           f"{sel} is looked up {len(offs)} times in the DOM."))
     for m in re.finditer(r"""\bSELECT\s+\*\s+FROM\b""", js, re.I):
         out.append(mk("green.select-star", fi, line_of(js, m.start()) + offset))
-    for m in re.finditer(r"""express\.static\s*\(\s*[^)]*\)""", js):
-        if "maxAge" not in m.group(0) and "setHeaders" not in m.group(0):
+    for m in re.finditer(r"""express\.static\s*\(""", js):
+        call = js[m.start():closing_paren(js, m.end() - 1)]
+        if not re.search(r"maxAge|setHeaders|immutable", call):
             out.append(mk("green.cache", fi, line_of(js, m.start()) + offset,
                           "express.static without maxAge: no browser caching."))
     return out
