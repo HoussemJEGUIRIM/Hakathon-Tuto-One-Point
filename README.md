@@ -213,6 +213,17 @@ All settings (model, chunk size, budgets, exclusions) are in `config.toml`.
 
 An OpenCode setup with the same audit (one main agent that runs `python -m audit` and three read-only subagents, one per axis) is in [.opencode/](.opencode/README.md).
 
+## Tests
+
+```
+python -m pip install -r requirements-dev.txt
+python -m pytest
+```
+
+The tests run in a few seconds with no model and no network. They use two small sites in `tests/fixtures/`: `site` has one planted problem per rule, `clean` is the same site fixed, where no rule may fire. The LLM layer is tested against a local fake OpenAI-compatible server (structured output fallback, circuit breaker, pool, fallback chain). The fixture's `package.json` is stored as `package.fixture.json` so that GitHub does not flag its deliberately outdated versions.
+
+GitHub Actions (`.github/workflows/ci.yml`) runs pyflakes, the tests on Python 3.10 and 3.12, and a tools-only audit of the fixture site whose summary appears on the run page.
+
 ## Severity scale
 
 - **Critical**: exploitable or blocking right away. Examples: committed secret, SQL or command injection, feature unusable with a keyboard.
@@ -239,9 +250,12 @@ audit/                 the agent
   footprint.py         footprint of the audit (GPU samples, tokens, estimates)
   prompts.py           prompts and JSON schemas
   report.py            REPORT.md, findings.json, findings.sarif, index
+  data/                offline table of vulnerable versions
 reports/  runs/        generated reports and prompt logs
+tests/                 pytest suite and fixture sites
+.github/workflows/     CI: pyflakes, tests, tools-only audit
 .opencode/             OpenCode mode
-config.toml            settings
+config.toml            settings (.env for provider keys, see .env.example)
 ```
 
 ## Known limits

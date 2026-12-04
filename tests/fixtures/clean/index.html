@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Clean fixture</title>
+  <link rel="stylesheet" href="css/style.css">
+  <script src="https://cdn.jsdelivr.net/npm/jquery@3.7.1/dist/jquery.min.js"
+          integrity="sha384-1H217gwSVyLSIfaLxHbE7dRb3v4mYCKbpQvzx0cegeju1MVsGrX5xXxAvs/HgeFs" crossorigin="anonymous"></script>
+</head>
+<body>
+  <header class="top"><img src="logo.svg" alt="Fixture shop"></header>
+  <main>
+    <h1>Products</h1>
+    <img src="divider.svg" alt="">
+    <button type="button" class="buy">Buy</button>
+    <table>
+      <tr><th scope="col">Name</th><th scope="col">Price</th></tr>
+      <tr><td>Pen</td><td>2</td></tr>
+    </table>
+    <form action="/subscribe" method="post">
+      <label for="name">Name</label>
+      <input type="text" id="name" name="name" autocomplete="name">
+      <label for="email">E-mail</label>
+      <input type="email" id="email" name="email" autocomplete="email">
+      <button type="submit">Subscribe</button>
+    </form>
+  </main>
+  <footer class="bottom"><p class="legal">Legal notice</p></footer>
+</body>
+</html>

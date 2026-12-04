@@ -11,3 +11,4 @@ bin/osv-scanner
 .env.local
 runs/
 reports/
+.pytest_cache/

@@ -186,7 +186,7 @@ def main(argv=None) -> int:
     name = a.name or repo.name
     stamp = datetime.now().strftime("%Y%m%d-%H%M%S")
     out_dir = Path(a.out) / name
-    run_dir = ROOT / "runs" / name / stamp
+    run_dir = Path(os.environ.get("PRISME_RUNS_DIR") or ROOT / "runs") / name / stamp  # prompt logs
     t0 = time.time()
     gpu = footprint.GpuSampler().start()  # samples GPU power during the whole audit (NVIDIA only)
 

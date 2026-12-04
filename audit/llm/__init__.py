@@ -465,6 +465,8 @@ def backend_names(cfg: dict) -> list[str]:
 
 def get_backend(cfg: dict, run_dir: Path, cache_dir: Path):
     names = [str(cfg.get("backend", "ollama"))]
+    if names[0] in ("none", ""):  # tools only: no fallback either
+        return Backend({}, run_dir, cache_dir)
     fb = cfg.get("fallback", "") or ""
     names += [x.strip() for x in (fb if isinstance(fb, list) else str(fb).split(",")) if x.strip()]
     names = list(dict.fromkeys(n for n in names if n != "none")) or ["none"]
