@@ -7,7 +7,7 @@ from collections import Counter
 from datetime import datetime
 from pathlib import Path
 
-from . import coverage, footprint, references
+from . import coverage, footprint, html_report, references, statements
 from .findings import AXIS_LABEL, AXES, Finding, sort_key
 
 GRADE_TXT = {"A": "very good", "B": "good", "C": "needs work", "D": "poor", "E": "critical"}
@@ -98,7 +98,10 @@ def write_all(findings: list[Finding], meta: dict, out_dir: Path) -> dict:
         "rejected": [f.to_dict() for f in rejected],
     }, ensure_ascii=False, indent=2), encoding="utf-8")
     (out_dir / "findings.sarif").write_text(json.dumps(sarif(kept, meta), ensure_ascii=False, indent=2), encoding="utf-8")
+    meta = dict(meta, statements=statements.write(kept, meta, out_dir))
     (out_dir / "REPORT.md").write_text(markdown(kept, tbc, rejected, meta), encoding="utf-8")
+    rows = coverage.matrix(meta["coverage"], kept) if meta.get("coverage") else []
+    (out_dir / "AUDIT.html").write_text(html_report.render(kept, tbc, meta, grade, GRADE_TXT, rows), encoding="utf-8")
     return {"kept": len(kept), "to_confirm": len(tbc), "rejected": len(rejected)}
 
 
@@ -151,6 +154,11 @@ def markdown(kept: list[Finding], tbc: list[Finding], rejected: list[Finding], m
         v = meta["variants"]
         w(f"**Variant hunt**: {v.get('candidates', 0)} places in other files repeat the code of a confirmed model "
           f"finding; {v.get('kept', 0)} confirmed by a second opinion.")
+        w("")
+    if meta.get("statements"):
+        w("**Drafts to publish**: " + ", ".join(f"[{x.split('/')[-1]}]({x})" for x in meta["statements"])
+          + " (filled from the findings; the fields in brackets are for the site owner). "
+          "A light, accessible version of this report with no script: [AUDIT.html](AUDIT.html).")
         w("")
     if (meta.get("threat_model") or {}).get("text"):
         w(f"**Threat model** (inferred from the code): {_md(meta['threat_model']['text'])}")

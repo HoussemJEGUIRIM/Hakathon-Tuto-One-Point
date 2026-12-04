@@ -236,6 +236,11 @@ class Pool:
     def max_concurrency(self) -> int:
         return sum(m.max_concurrency for m in self.members)
 
+    @property
+    def num_ctx(self) -> int:
+        sizes = [m.num_ctx for m in self.members if m.num_ctx]
+        return min(sizes) if sizes else 0
+
     def enabled(self) -> bool:
         return True
 
@@ -362,6 +367,10 @@ class Fallback:
 
     def available(self) -> bool:
         return any(b.available() for b in self.chain[self.i:])
+
+    @property
+    def num_ctx(self) -> int:
+        return getattr(self.active, "num_ctx", 0) or 0
 
     def _switch(self, frm, reason: str) -> bool:
         """Move to the next usable backend after `frm`. False if there is none."""

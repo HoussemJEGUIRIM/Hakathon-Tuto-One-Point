@@ -37,6 +37,7 @@ extra_body = { reasoning_effort = "minimal" }  # keeps reasoning from eating max
 base_url_env = "AUDITOR_PROXY_URL"
 api_key_env = "AUDITOR_PROXY_API_KEY"
 model = "qwen3.5:4b"          # model served by the VPS
+num_ctx = 8192                # context of the served model, in tokens (limits the whole-repo pass)
 max_concurrency = 1           # the VPS handles one request at a time
 timeout = 600
 extra_body = { reasoning_effort = "none" }     # turns qwen3.5 thinking off (otherwise empty or cut JSON)
@@ -67,6 +68,8 @@ report_every_minutes = 5      # rewrite REPORT.md (marked partial) this often wh
 verify_with_llm = true
 verify_max = 40
 fix_max = 15
+wide_angle = true       # small repos: one more call per axis with the whole code, for problems across files
+wide_angle_max_chars = 60000  # above this (or above what a local model's context holds), the pass is skipped
 router = true           # only ask the checklist questions that apply to the excerpt (no form, no label question)
 variants = true         # look for the code of each confirmed model finding in the other files
 variants_max = 20

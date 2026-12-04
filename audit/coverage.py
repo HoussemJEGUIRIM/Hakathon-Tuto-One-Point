@@ -12,6 +12,7 @@ from .inventory import Inventory
 from .rules.markup import scan_tags
 from .zones import is_test
 
+AXIS_NAMES = {"accessibility": "accessibility", "security": "security", "green": "green IT"}
 RULE_KINDS = {"markup", "jsx", "script", "style", "python", "config"}
 ROUTE = re.compile(r"\b(app|router|server)\.(get|post|put|patch|delete|all)\s*\(\s*['\"`]|@(app|bp|router|blueprint)\."
                    r"(route|get|post|put|patch|delete)\s*\(|@(Get|Post|Put|Delete|Patch|RequestMapping)\w*\s*\(")
@@ -98,6 +99,9 @@ def markdown(c: dict) -> list[str]:
             w(f"  - Router: {asked} of {possible} checklist questions asked (a question is only asked when the "
               "excerpt contains what it is about)"
               + (f"; {out} chunk{'s' if out != 1 else ''} had nothing to ask and cost no call" if out else "") + ".")
+        if llm.get("wide_angle"):
+            w("  - Whole-repo pass (problems across files): "
+              + ", ".join(f"{AXIS_NAMES.get(a, a)} {v}" for a, v in llm["wide_angle"].items()) + ".")
         if llm.get("chunks_with_context") or llm.get("context_requested"):
             n_ctx = llm.get("chunks_with_context", 0)
             w(f"  - Multi-file context: {n_ctx} chunk{'s' if n_ctx != 1 else ''} sent with the definitions they call "

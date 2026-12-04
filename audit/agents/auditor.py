@@ -219,3 +219,59 @@ def _coverage(inv, tasks, done, chunk, cfg, stop_reason, n_ctx, n_asked) -> None
         "chunks_with_context": n_ctx, "context_requested": n_asked,
     })
 
+
+
+def wide_angle(inv: Inventory, llm, axes: list[str], tool_findings: list[Finding], cfg: dict) -> list[Finding]:
+    """One extra call per axis with the WHOLE code of a small repo, for problems that only show across files
+    (a route missing the check the others have, focus removed in a shared stylesheet, the same request in
+    every page). Skipped when the code does not fit in the model's context."""
+    if not llm.enabled() or not cfg.get("wide_angle", True):
+        return []
+    limit = int(cfg.get("wide_angle_max_chars", 60000))
+    ctx_tokens = getattr(llm, "num_ctx", 0) or 0
+    if ctx_tokens:  # local model: keep room for the prompt and the answer (about 3 characters per token)
+        limit = min(limit, int(ctx_tokens * 3 * 0.6))
+    deadline = cfg.get("deadline_ts")
+    stop_at = deadline - float(cfg.get("deadline_reserve_minutes", 4)) * 60 if deadline else None
+    out: list[Finding] = []
+    done = {}
+    for axis in axes:
+        if stop_at and time.time() > stop_at:
+            done[axis] = "skipped: deadline"
+            continue
+        files = [f for f in inv.files if f.is_text and not f.minified and f.text() and f.kind in AXIS_KINDS[axis]
+                 and not f.path.endswith(CONFIG_SKIP) and not is_test(f.path)]
+        body = "\n\n".join(f"=== {f.path} ===\n{numbered(f.lines(), 1, len(f.lines()))}" for f in files)
+        if not files:
+            continue
+        if len(body) > limit:
+            done[axis] = f"skipped: {len(body) // 1000}k characters of code, over the {limit // 1000}k limit"
+            continue
+        known = [f"{x.file}:{x.line}: {x.title}" for x in tool_findings if x.axis == axis][:40]
+        schema = prompts.audit_schema(axis)
+        item = schema["properties"]["findings"]["items"]
+        item["properties"]["file"] = {"type": "string", "enum": [f.path for f in files]}
+        item["required"] = ["file"] + item["required"]
+        schema["properties"].pop("need_context", None)
+        log(f"   wide angle: {axis}, {len(files)} files, {len(body) // 1000}k characters in one call")
+        d = llm.complete_json(prompts.SYSTEM_WIDE.format(axis_label=AXIS_LABEL[axis].lower()),
+                              prompts.wide_user(axis, body, known), schema, task=f"wide-angle/{axis}")
+        done[axis] = "done" if d else "failed"
+        if not d:
+            continue
+        src = llm.source_label() if hasattr(llm, "source_label") else (llm.model or llm.name)
+        for c in d.get("findings", [])[:5]:
+            rid = (prompts.CATEGORIES[axis].get(c.get("category"))
+                   or {"accessibility": "a11y.llm", "security": "sec.llm", "green": "green.llm"}[axis])
+            ref = references.get(rid)
+            out.append(Finding(
+                axis=axis, rule=rid, title=_short(c.get("title") or "", 80) or ref["title"], file=c.get("file", ""),
+                line=int(c.get("line") or 0) or None, snippet=redact_line(str(c.get("snippet", ""))[:240]),
+                severity=c.get("severity", ref["severity"]), fix=c.get("fix") or ref["fix"],
+                references=list(ref["refs"]) or list(prompts.CATEGORY_REFS.get(c.get("category"), [])),
+                source=f"llm:{src}", confidence="medium",
+                detail=(c.get("problem", "") + " (found by the whole-repo pass)").strip()))
+    COVERAGE["wide_angle"] = done
+    if out:
+        log(f"   wide angle: {len(out)} findings across files")
+    return out

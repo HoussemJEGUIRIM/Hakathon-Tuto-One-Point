@@ -267,6 +267,8 @@ def main(argv=None) -> int:
             log("4/6 Auditor agents")
             auditor.run(inv, llm, expl["priority_files"], axes, found, ag, sink=llm_found,
                         on_progress=lambda: partial("audit still running"))
+            if not auditor.COVERAGE.get("stopped", "").startswith(("deadline", "time")):
+                llm_found.extend(auditor.wide_angle(inv, llm, axes, found, ag))
             log(f"   {len(llm_found)} findings proposed by the agents")
             log("5/6 Verifier and fixer")
             verifier.verify(llm_found, inv, llm, ag)

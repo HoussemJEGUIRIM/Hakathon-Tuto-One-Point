@@ -39,6 +39,7 @@ class OpenAICompat(Backend):
         self.key_env = cfg.get("api_key_env", "")
         self.api_key = os.environ.get(self.key_env, "") if self.key_env else ""
         self.timeout = int(cfg.get("timeout", 180))
+        self.num_ctx = int(cfg.get("num_ctx", 0))  # context in tokens, when small (local or VPS model)
         self.max_concurrency = max(1, int(cfg.get("max_concurrency", 1)))
         self.slots = threading.BoundedSemaphore(self.max_concurrency)
         mode = cfg.get("json_mode", "json_schema")

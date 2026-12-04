@@ -23,9 +23,10 @@ flowchart LR
     B --> D[3. Explorer agent<br/>bounded tool loop:<br/>list_dir, read_file, grep]
     D --> E[4. Auditor agents<br/>1 chunk x 1 axis x checklist<br/>+ definitions from other files<br/>JSON schema]
     C --> E
-    E --> F[5. Verifier<br/>anchoring on the code,<br/>second opinion, severity clamp]
+    E --> W[Whole-repo pass<br/>small repos: all files<br/>in one call per axis]
+    W --> F[5. Verifier<br/>anchoring on the code,<br/>second opinion, severity clamp]
     F --> G[Fixer<br/>suggested patch]
-    C --> H[6. Reporter<br/>REPORT.md, findings.json,<br/>findings.sarif]
+    C --> H[6. Reporter<br/>REPORT.md, AUDIT.html, findings.json,<br/>findings.sarif, statement drafts]
     G --> H
     E -. every prompt and answer .-> I[runs/.../prompts.jsonl]
 ```
@@ -36,9 +37,10 @@ flowchart LR
 | 2. Tools | About 60 built-in rules and 5 external tools, all optional. A missing or failing tool never stops the audit. |
 | 3. Explorer | The model walks the repo with 3 read-only tools confined to the repo, then summarises it and orders the files by priority. |
 | 4. Auditors | One agent per axis on 150-line numbered chunks, given what the tools already found and the definitions the chunk calls in other files. A router only asks the checklist questions that apply to the chunk; a chunk with nothing to ask costs no call. |
+| Whole-repo pass | When the code of an axis fits in the model's context (60,000 characters, less for a small local model), one more call per axis reads every file at once and looks only for problems that show across files. |
 | 5. Verifier | Checks that the quoted code exists within 3 lines of the given line, asks the model for a second opinion that starts with the best argument against the finding (devil's advocate: valid, invalid, uncertain), and keeps the severity within one level of the rule's default. Confirmed model findings are then searched for in the other files (variant hunt). |
 | Fixer | Suggests corrected code for major and critical findings, as a diff. The diff is applied to a copy of the repo and the rule runs again: "proven" if it no longer fires, "proposed" otherwise. |
-| 6. Reporter | Grade per axis, top 10, quick wins, details, findings to confirm, coverage, footprint, method. SARIF for GitHub code scanning. |
+| 6. Reporter | Grade per axis, top 10, quick wins, details, findings to confirm, coverage, footprint, method. SARIF for GitHub code scanning. An accessible HTML version of the report, and drafts of the accessibility and eco-design statements. |
 
 **Multi-file context** (idea from vulnhuntr). A 150-line chunk is often not enough to judge a flaw, because access control or validation lives in another file. Prisme indexes the definitions in the repo (functions, methods, local imports, `app.use` middlewares) and attaches to each chunk, within 2,500 characters, the definitions it calls elsewhere. On NodeGoat, the routes chunk comes with `isLoggedInMiddleware` and `isAdminUserMiddleware` from `session.js` and the list of protections declared in the app. The model can also ask for up to 3 more definitions; it then gets one more call with them instead of guessing. No model call is needed to build this index.
 
@@ -52,10 +54,18 @@ flowchart LR
 
 **Variant hunt.** A flaw written once is often copied. Once the second opinion confirms a model finding, the same line is searched for in the other files (strings and numbers masked, same function called), and each match gets its own second opinion.
 
+**Whole-repo pass.** Chunks miss what only shows when files are read together: a route without the check the other routes have, focus removed in a shared stylesheet, the same request sent by every page. On a small repo, the whole code of an axis is sent in one call, with the list of what the tools already found so that it is not repeated. The answer must name one of the files sent. On a bigger repo the pass is skipped and the coverage section says why.
+
+**Statement drafts.** French sites are expected to publish an accessibility statement (RGAA, required for public bodies and large companies) and an eco-design statement (RGESN 2024). Prisme writes drafts of both in `reports/<repo>/statements/`, following the official templates: the failing RGAA criteria with their official titles, the RGESN criteria with findings, the estimated EcoIndex of each page, and the parts only the site owner knows left as fields to fill. The accessibility draft says that it cannot give a compliance rate: Prisme checks 24 of the 106 criteria, in part, and lists the others for a manual audit.
+
+**AUDIT.html.** The report as one accessible HTML page with no script, web font or external file: skip link, ordered headings, tables with header cells and captions, native `<details>` sections that open with the keyboard, contrast of at least 7:1, dark mode and reduced motion respected. Prisme's own rules and html-validate find nothing on it.
+
+**Docker and CI.** Dockerfiles are checked for unpinned base images, scripts piped from curl into a shell, remote `ADD`, a container left running as root, and package installs that keep caches. GitHub Actions workflows are checked for third-party actions not pinned to a commit, issue or pull request text pasted into a shell command, `pull_request_target` checking out the pull request's code, missing or `write-all` permissions, and secrets printed by a step.
+
 **Fallback.** If Claude Code does not answer at startup, the audit starts on Ollama. During the audit, a quota or connection error, or three failures in a row, triggers the switch: the failed call is replayed on the local model and the audit carries on. The report header records the switch, and each finding keeps the name of the backend that produced it.
 
 Safeguards:
-- The audited code is treated as data. An instruction hidden in the repo ("ignore previous instructions") is reported as a prompt injection risk, not followed.
+- The audited code is treated as data. An instruction hidden in the repo ("ignore previous instructions") is reported as a prompt injection risk, not followed, including text hidden in invisible Unicode tag characters. Bidirectional control characters in code (Trojan Source, CVE-2021-42574) and zero-width characters are reported too.
 - Secrets are masked in reports and prompts.
 - A disk cache avoids paying twice for the same call.
 - A time budget and a call cap bound the run.
@@ -102,13 +112,13 @@ What these runs led us to fix (the first raw reports had 546 findings on Juice S
 
 | Resource | Where it is used |
 |---|---|
-| RGAA | Each accessibility finding cites its RGAA 4.1.2 criterion. |
+| RGAA | Each accessibility finding cites its RGAA 4.1.2 criterion. Draft accessibility statement with the official criterion titles. |
 | WCAG 2.2 | Each accessibility finding cites its WCAG criterion. Two rules cover criteria new in 2.2: 2.5.8 target size (24 x 24 px) and 3.3.8 accessible authentication (paste blocked on a password field). |
 | OWASP Top 10 | Each security finding cites its OWASP Top 10:2025 category and CWE. |
 | OWASP Cheat Sheets | Each security finding links to the cheat sheet that explains the fix (e.g. SQL injection to "SQL Injection Prevention"). The link is also in the SARIF output, so it shows in GitHub's Security tab. |
 | gitleaks | Run on the files and the whole git history, with secrets masked. |
 | Semgrep | Run with our local rules only, no telemetry. |
-| RGESN | Cited on green IT findings. |
+| RGESN | Cited on green IT findings. Draft eco-design statement following the RGESN 2024 example. |
 | RWEB 115 best practices (CNUMR) | Each green IT finding cites its RWEB sheet number. |
 | EcoIndex | Estimated EcoIndex grade (A to G) for each HTML page, using the official formula and quantiles (checked against the tests of cnumr/ecoindex_python). It is computed from the source code without a browser, so it is a lower bound, and the report says so. |
 
@@ -130,7 +140,7 @@ Only Python and a model backend are required. Every extra tool improves the repo
 
 ### Base
 
-- Python 3.10 or later and Git. No Python dependency: only the standard library is used (a small TOML reader stands in for `tomllib` on 3.10).
+- Python 3.10 or later and Git. No required Python dependency: only the standard library is used (a small TOML reader stands in for `tomllib` on 3.10). If Pillow is installed (`pip install pillow`), the WebP saving of heavy images is measured instead of estimated.
 - Node.js LTS, then `npm install` in this folder. This installs html-validate, ESLint and the creedengo eco-design plugin.
 
 ### Default backend: Claude Code
@@ -199,6 +209,9 @@ python -m audit <folder or git URL> [options]
 A git URL is cloned into `targets/` (not versioned). Output:
 
 - `reports/<repo>/REPORT.md`: the report to read. Line links point to GitHub when the target comes from there.
+- `reports/<repo>/AUDIT.html`: the same report as an accessible HTML page.
+- `reports/<repo>/patches/`: one `.diff` per suggested fix, to apply with `git apply`.
+- `reports/<repo>/statements/`: drafts of the accessibility (RGAA) and eco-design (RGESN) statements.
 - `reports/<repo>/findings.json` and `findings.sarif`: the same findings for machines. The SARIF file can be uploaded to GitHub code scanning.
 - `reports/README.md`: one table with every audited repo.
 - `runs/<repo>/<timestamp>/prompts.jsonl`: every prompt and answer of the agents.
@@ -220,7 +233,7 @@ python -m pip install -r requirements-dev.txt
 python -m pytest
 ```
 
-The tests run in a few seconds with no model and no network. They use two small sites in `tests/fixtures/`: `site` has one planted problem per rule, `clean` is the same site fixed, where no rule may fire. The LLM layer is tested against a local fake OpenAI-compatible server (structured output fallback, circuit breaker, pool, fallback chain). The fixture's `package.json` is stored as `package.fixture.json` so that GitHub does not flag its deliberately outdated versions.
+The tests run in a few seconds with no model and no network. They use two small sites in `tests/fixtures/`: `site` has one planted problem per rule, `clean` is the same site fixed, where no rule may fire. The LLM layer is tested against a local fake OpenAI-compatible server (structured output fallback, circuit breaker, pool, fallback chain). The rules on invisible characters build their test files on the fly, so that no file with bidi characters is committed. The fixture's `package.json` is stored as `package.fixture.json` so that GitHub does not flag its deliberately outdated versions.
 
 GitHub Actions (`.github/workflows/ci.yml`) runs pyflakes, the tests on Python 3.10 and 3.12, and a tools-only audit of the fixture site whose summary appears on the run page.
 
@@ -239,7 +252,8 @@ audit/                 the agent
   __main__.py          orchestrator (6 steps)
   inventory.py         repo inventory
   references.py        rule catalogue: title, severity, references, fix
-  rules/               deterministic rules (a11y, security, green, EcoIndex, CSS cascade, HTML, nginx, semgrep.yml)
+  rules/               deterministic rules (a11y, security, green, EcoIndex, CSS cascade, HTML, nginx,
+                       Dockerfile and GitHub Actions, semgrep.yml)
   tools_ext.py         gitleaks, osv-scanner, semgrep, html-validate, creedengo
   llm/                 backends: Claude Code, Ollama, OpenAI-compatible providers, pool, fallback chain
                        (cache, log, JSON validation, retries, circuit breaker)
@@ -250,7 +264,11 @@ audit/                 the agent
   footprint.py         footprint of the audit (GPU samples, tokens, estimates)
   prompts.py           prompts and JSON schemas
   report.py            REPORT.md, findings.json, findings.sarif, index
-  data/                offline table of vulnerable versions
+  html_report.py       AUDIT.html
+  statements.py        accessibility and eco-design statement drafts
+  proof.py             patches as diffs, re-checked on a copy of the repo
+  threat.py            threat model and severity adjustments
+  data/                offline table of vulnerable versions, RGAA criteria
 reports/  runs/        generated reports and prompt logs
 tests/                 pytest suite and fixture sites
 .github/workflows/     CI: pyflakes, tests, tools-only audit
@@ -263,15 +281,17 @@ config.toml            settings (.env for provider keys, see .env.example)
 - The built-in rules read HTML, CSS, JS/TS and Python with lenient regular expressions, not full parsers. Other languages are covered by the external tools and the model only.
 - Contrast: the background comes from the same rule, or from the nearest ancestor with a background in the repo's HTML pages (static cascade, simple selectors only). Text over an image, a gradient or a positioned block is skipped rather than guessed.
 - The multi-file context is regex-based (JS/TS and Python). A name defined in several places is not attached, to avoid attaching the wrong one.
-- Green IT size savings are rough estimates.
+- Green IT size savings are rough estimates, except for images when Pillow is installed (WebP at quality 80, measured).
+- Dockerfiles and workflows are read line by line, not with a YAML or Dockerfile parser.
 - The model can be wrong. Each finding states its source and confidence, and doubtful ones go to "To be confirmed" instead of being asserted.
 
 ## References and licences
 
-- RGAA 4.1.2 (DINUM, Licence Ouverte 2.0) and WCAG 2.2 (W3C).
+- RGAA 4.1.2 (DINUM, Licence Ouverte 2.0) and WCAG 2.2 (W3C). The criterion titles in `audit/data/rgaa_criteria.json` come from the official `criteres.json` (DISIC/RGAA), Licence Ouverte 2.0.
 - OWASP Top 10:2025, OWASP Cheat Sheet Series (CC BY-SA 4.0, linked, not copied) and CWE (MITRE).
 - EcoIndex, GreenIT.fr / CNUMR (https://www.ecoindex.fr): formula and quantiles taken unchanged from cnumr/ecoindex_python (CC BY-NC-ND).
 - RWEB, 115 web eco-design best practices, Collectif Conception Numérique Responsable (https://collectif.greenit.fr), CC BY-NC-ND 4.0. Only sheet numbers are cited.
 - RGESN 2024 (ARCEP, ARCOM, DINUM, ADEME).
 - The offline table of vulnerable versions (`audit/data/vulnerable_versions.json`) is adapted from HoussemJEGUIRIM/Hakathon-Tuto-One-Point (MIT).
+- Pillow (MIT-CMU licence), optional, is imported only to measure the WebP saving.
 - External tools are called as is and not redistributed: gitleaks (MIT), osv-scanner (Apache 2.0), semgrep CE (LGPL 2.1), html-validate (MIT), ESLint (MIT), creedengo (GPL 3.0).

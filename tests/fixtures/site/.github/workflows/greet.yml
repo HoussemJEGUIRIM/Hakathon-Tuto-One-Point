@@ -1,0 +1,12 @@
+name: Greet
+on:
+  issues:
+    types: [opened]
+jobs:
+  greet:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: some-org/comment-action@v2
+      - run: |
+          echo "New issue: ${{ github.event.issue.title }}"

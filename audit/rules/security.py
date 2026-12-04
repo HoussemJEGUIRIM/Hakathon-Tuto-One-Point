@@ -8,7 +8,7 @@ from pathlib import Path
 from ..findings import Finding
 from ..inventory import Inventory
 from ..util import entropy
-from . import known_vulns, mk, server
+from . import infra, known_vulns, mk, server
 from .markup import scan_tags
 
 CODE_KINDS = ("script", "jsx", "python", "backend", "markup", "config")
@@ -159,12 +159,37 @@ def _sinks(fi) -> list[Finding]:
     return out
 
 
+BIDI = re.compile("[\u202a-\u202e\u2066-\u2069]")
+ZERO_WIDTH = re.compile("[\u200b\u2060\u2062-\u2064\u180e]|(?<=\\w)[\u200c\u200d](?=\\w)|(?<!^)\ufeff")
+TAGS = re.compile("[\U000e0000-\U000e007f]+")
+INVISIBLE_KINDS = {"script", "jsx", "python", "backend", "config", "markup"}
+
+
 def _prompt_injection(fi) -> list[Finding]:
     out = []
     for n, line in enumerate(fi.lines(), 1):
         if PROMPT_INJECTION.search(line):
             out.append(mk("sec.prompt-injection", fi, n,
                           "Text meant to manipulate an AI agent reading this repository. Prisme ignores it and reports it."))
+        m = TAGS.search(line)
+        if m:  # Unicode "tag" characters: invisible text that language models still read (ASCII smuggling)
+            hidden = "".join(chr(ord(c) - 0xE0000) for c in m.group(0) if 0x20 <= ord(c) - 0xE0000 < 0x7f)
+            out.append(mk("sec.prompt-injection", fi, n, f"Invisible Unicode tag characters hide this text: "
+                          f"\"{hidden[:120]}\". People do not see it, AI tools read it.",
+                          snippet=TAGS.sub("[hidden]", line.strip())[:240]))
+        if fi.kind in INVISIBLE_KINDS:
+            b = BIDI.search(line)
+            z = ZERO_WIDTH.search(line)
+            if b:
+                out.append(mk("sec.invisible-unicode", fi, n, f"Bidirectional control character U+{ord(b.group(0)):04X}: "
+                              "the editor shows the code in another order than the compiler reads it (Trojan Source).",
+                              snippet=BIDI.sub(lambda x: f"<U+{ord(x.group(0)):04X}>", line.strip())[:240]))
+            elif z:
+                ch = z.group(0)
+                out.append(mk("sec.invisible-unicode", fi, n, f"Invisible character U+{ord(ch):04X} in the code: two "
+                              "names that look identical can be different, or a check can be bypassed.",
+                              severity="minor",
+                              snippet=ZERO_WIDTH.sub(lambda x: f"<U+{ord(x.group(0)):04X}>", line.strip())[:240]))
     return out
 
 
@@ -245,5 +270,6 @@ def run(inv: Inventory) -> list[Finding]:
     out.extend(_dependencies(inv))
     out.extend(_sri(inv))
     out.extend(known_vulns.run(inv))
+    out.extend(infra.run(inv, "security"))
     out.extend(server.run(inv, "security"))
     return out

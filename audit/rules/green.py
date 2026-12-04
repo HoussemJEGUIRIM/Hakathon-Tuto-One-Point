@@ -9,7 +9,7 @@ from pathlib import Path
 from ..findings import Finding
 from ..inventory import FileInfo, Inventory
 from ..util import line_of
-from . import mk, server
+from . import infra, mk, server
 from .markup import scan_tags, script_blocks
 
 KB = 1024
@@ -92,6 +92,37 @@ def is_animated_gif(p: Path) -> bool:
     return data[:3] == b"GIF" and (b"NETSCAPE2.0" in data or data.count(b"\x21\xf9\x04") > 1)
 
 
+def webp_size(p: Path, quality: int = 80) -> int | None:
+    """Size of the image re-encoded as WebP, measured with Pillow if it is installed (optional dependency)."""
+    try:
+        from PIL import Image
+    except ImportError:
+        return None
+    import io
+    try:
+        with Image.open(p) as im:
+            if getattr(im, "is_animated", False):
+                return None
+            im = im.convert("RGBA" if im.mode in ("RGBA", "LA", "P") else "RGB")
+            buf = io.BytesIO()
+            im.save(buf, "WEBP", quality=quality, method=4)
+            return buf.tell()
+    except Exception:  # unreadable, truncated or exotic image: keep the estimate
+        return None
+
+
+def _saving(fi, gain: float, measure: bool) -> str:
+    if fi.ext in (".webp", ".avif"):
+        return "Already in a modern format: resize it to the size it is displayed at, or lower its quality."
+    w = webp_size(fi.abs) if measure else None
+    if w is not None and w < fi.size:
+        return (f"Measured: WebP at quality 80 weighs {w / KB:.0f} KB, {100 - w * 100 // fi.size}% less "
+                f"({(fi.size - w) / KB:.0f} KB saved).")
+    if w is not None:
+        return "Measured: WebP at quality 80 would not be smaller; resize it to the size it is displayed at."
+    return f"Rough saving with WebP/AVIF: ~{fi.size * gain / KB:.0f} KB ({int(gain * 100)}%)."
+
+
 def _images(inv: Inventory) -> list[Finding]:
     out = []
     for fi in inv.by_kind("image"):
@@ -102,12 +133,12 @@ def _images(inv: Inventory) -> list[Finding]:
         if fi.size >= IMG_HEAVY:
             gain = 0.7 if fi.ext in (".png", ".bmp", ".tif", ".tiff", ".gif") else 0.3 if fi.ext in (".jpg", ".jpeg") else 0.15
             out.append(mk("green.image-heavy", fi, None,
-                          f"{fi.size / KB:.0f} KB{dim_txt}. Rough saving with WebP/AVIF: ~{fi.size * gain / KB:.0f} KB "
-                          f"({int(gain * 100)}%).",
+                          f"{fi.size / KB:.0f} KB{dim_txt}. " + _saving(fi, gain, True),
                           snippet=f"(image file {fi.path}, {fi.size / KB:.0f} KB)",
                           severity="major" if fi.size >= IMG_VERY_HEAVY else "minor"))
         elif fi.ext in (".bmp", ".tif", ".tiff") or (fi.ext == ".png" and fi.size >= 100 * KB):
-            out.append(mk("green.image-format", fi, None, f"{fi.ext}, {fi.size / KB:.0f} KB{dim_txt}.",
+            out.append(mk("green.image-format", fi, None, f"{fi.ext}, {fi.size / KB:.0f} KB{dim_txt}. "
+                          + _saving(fi, 0.7, True),
                           snippet=f"(image file {fi.path})"))
         if fi.ext == ".gif" and is_animated_gif(fi.abs):
             out.append(mk("green.gif", fi, None, f"Animated GIF, {fi.size / KB:.0f} KB.", snippet=f"(file {fi.path})"))
@@ -390,6 +421,7 @@ def run(inv: Inventory) -> list[Finding]:
     out.extend(_deps(inv))
     out.extend(_served_assets(inv))
     out.extend(server.run(inv, "green"))
+    out.extend(infra.run(inv, "green"))
     _collect_constants(inv)
     for fi in inv.files:
         if fi.minified or not fi.is_text or not fi.text():

@@ -186,6 +186,24 @@ def audit_user(path: str, kind: str, axis: str, numbered: str, a: int, b: int, a
     )
 
 
+SYSTEM_WIDE = (
+    "You are a code auditor specialised in {axis_label}. You get the WHOLE code of a small project, file by file, "
+    "with line numbers. " + GUARD + " Look only for problems that show when several files are read together: a "
+    "route or page missing a check or a pattern that the others have, a shared component or stylesheet that breaks "
+    "{axis_label} everywhere it is used, a value validated in one place and trusted in another, the same work done "
+    "by several files. Problems visible in a single line are already covered: do not list them. For each problem, "
+    "give the file, the line number shown on the left, and copy that line EXACTLY into \"snippet\". \"title\" names "
+    "the problem in at most 8 words. If nothing spans several files, return an empty list. At most 5 findings. "
+    "Answer in English."
+)
+
+
+def wide_user(axis: str, body: str, known: list[str]) -> str:
+    k = "\n".join(f"- {x}" for x in known) or "- (none)"
+    return (f"Already reported by the tools, do NOT repeat:\n{k}\n\n"
+            f"Project code:\n<<<CODE\n{body}\nCODE>>>")
+
+
 SYSTEM_VERIF = (
     "You review the findings of a code audit and remove false positives. " + GUARD + " "
     "You get one finding and the code around it. Play devil's advocate first: in \"counter_argument\", give "

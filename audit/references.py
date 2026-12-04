@@ -189,6 +189,34 @@ rule("sec.no-lockfile", S, "No dependency lock file", "minor",
 rule("sec.prompt-injection", S, "Hidden instruction aimed at AI agents (prompt injection)", "major",
      ["OWASP Top 10 for LLM Applications: LLM01 Prompt Injection"],
      "Remove this text: it tries to manipulate AI tools that read the repository.")
+rule("sec.invisible-unicode", S, "Invisible or bidirectional Unicode characters in code", "major",
+     ["CVE-2021-42574 (Trojan Source)"],
+     "Remove the characters (or escape them as \\u codes in strings); the code may read differently from what runs.")
+rule("sec.docker-root", S, "Container runs as root", "major", ["CWE-250", "Docker build best practices"],
+     "Create a user and add USER <name> in the final stage.")
+rule("sec.docker-unpinned", S, "Base image not pinned", "minor",
+     ["OWASP A03:2025 Software Supply Chain Failures", "Docker build best practices"],
+     "Use a precise tag (node:22.11-alpine), or a digest (@sha256:...) for reproducible builds.")
+rule("sec.docker-curl-pipe", S, "Remote script piped to a shell during the build", "major",
+     ["CWE-494", "OWASP A08:2025 Software or Data Integrity Failures"],
+     "Download the file, check its checksum (sha256sum -c), then run it; or install from a package manager.")
+rule("sec.docker-add-url", S, "Remote file added without checksum", "minor", ["CWE-494", "Docker build best practices"],
+     "Use ADD --checksum=sha256:... or download with curl and check the hash.")
+rule("sec.ci-unpinned-action", S, "Third-party GitHub Action not pinned to a commit", "minor",
+     ["OWASP Top 10 CI/CD Security Risks: CICD-SEC-3 Dependency Chain Abuse", "GitHub Actions security hardening"],
+     "Pin the action to a full commit SHA (uses: owner/action@<40 hex> # v1.2.3).")
+rule("sec.ci-injection", S, "Untrusted text in a CI shell command", "major",
+     ["OWASP Top 10 CI/CD Security Risks: CICD-SEC-4 Poisoned Pipeline Execution", "CWE-78",
+      "GitHub Actions security hardening"],
+     "Pass the value through an environment variable (env: TITLE: ${{ github.event.issue.title }}) and use \"$TITLE\".")
+rule("sec.ci-pwn-request", S, "pull_request_target checks out untrusted code", "critical",
+     ["OWASP Top 10 CI/CD Security Risks: CICD-SEC-4 Poisoned Pipeline Execution", "GitHub Actions security hardening"],
+     "Use the pull_request event for untrusted code, or do not check out the pull request head with secrets around.")
+rule("sec.ci-permissions", S, "CI token with broad permissions", "minor",
+     ["OWASP Top 10 CI/CD Security Risks: CICD-SEC-5 Insufficient PBAC", "GitHub Actions security hardening"],
+     "Add permissions: contents: read at the top of the workflow and widen per job only where needed.")
+rule("sec.ci-secret-echo", S, "Secret printed in the CI log", "major", ["CWE-532"],
+     "Do not print secrets; pass them through env and to the tool that needs them.")
 rule("sec.semgrep", S, "Dangerous pattern reported by Semgrep", "major", [], "See the Semgrep rule.")
 rule("sec.llm", S, "Security issue (LLM review)", "major", [], "")
 
@@ -248,6 +276,9 @@ rule("green.minify", G, "Resource served unminified", "minor",
 rule("green.media-heavy", G, "Heavy media file in the repository", "minor",
      ["RWEB 0107", "RGESN 5.3"],
      "Compress the media, host it outside the repository and load it on demand.")
+rule("green.docker-image", G, "Container image carries unneeded packages", "minor", ["Docker build best practices"],
+     "apt-get install --no-install-recommends, then rm -rf /var/lib/apt/lists/* in the same RUN; use a multi-stage "
+     "build or a slim/alpine base.")
 rule("green.cache", G, "Static assets served without HTTP caching", "minor",
      ["RWEB 0074", "RGESN 6.2"],
      "Set Cache-Control / maxAge on static assets.")
