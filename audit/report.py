@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import json
+import re
 from collections import Counter
 from datetime import datetime
 from pathlib import Path
@@ -10,7 +11,7 @@ from . import coverage, footprint, references
 from .findings import AXIS_LABEL, AXES, Finding, sort_key
 
 GRADE_TXT = {"A": "very good", "B": "good", "C": "needs work", "D": "poor", "E": "critical"}
-QUICK_WIN_RULES = {"a11y.lang", "a11y.title", "a11y.img-alt", "a11y.iframe-title", "a11y.zoom", "a11y.tabindex",
+QUICK_WIN_RULES = {"a11y.lang", "a11y.title", "a11y.img-alt", "a11y.img-alt-meaningless", "a11y.iframe-title", "a11y.zoom", "a11y.tabindex",
                    "green.lazy", "green.autoplay", "sec.debug", "sec.cors", "sec.cookie", "sec.tls",
                    "green.cache", "green.import-all", "a11y.focus-visible", "sec.dependency"}
 
@@ -29,8 +30,14 @@ def grade(counts: Counter) -> str:
     return "E"
 
 
+_TAG = re.compile(r"</?[A-Za-z][^<>`\n]{0,100}>")
+
+
 def _md(s: str) -> str:
-    return (s or "").replace("|", "\\|").replace("\n", " ").strip()
+    """One-line Markdown cell. Tags outside code spans get backticks, or GitHub would render or drop them."""
+    parts = (s or "").replace("\n", " ").split("`")
+    parts = [_TAG.sub(lambda m: f"`{m.group(0)}`", p) if i % 2 == 0 else p for i, p in enumerate(parts)]
+    return "`".join(parts).replace("|", "\\|").strip()
 
 
 def _code(s: str) -> str:

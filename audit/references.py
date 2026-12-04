@@ -26,6 +26,10 @@ A = "accessibility"
 rule("a11y.img-alt", A, "Image without a text alternative", "major",
      ["RGAA 1.1", "WCAG 1.1.1 (A)"],
      "Add an alt attribute that conveys what the image means, or alt=\"\" if it is decorative.")
+rule("a11y.img-alt-meaningless", A, "Image alt says nothing (file name or generic word)", "major",
+     ["RGAA 1.3", "WCAG 1.1.1 (A)"],
+     "Write what the image conveys in its context: the site name for a logo alone in a link, the text of an "
+     "image of text, or alt=\"\" if the image is decorative or already named by the text next to it.")
 rule("a11y.input-label", A, "Form field without a label", "major",
      ["RGAA 11.1", "WCAG 1.3.1, 3.3.2, 4.1.2 (A)"],
      "Associate a <label for=\"id\"> with the field (or use aria-label / aria-labelledby). A placeholder is not a label.")
@@ -55,7 +59,8 @@ rule("a11y.iframe-title", A, "Iframe without a title", "minor",
      "Add a title attribute describing the frame content.")
 rule("a11y.keyboard", A, "Clickable element not usable with a keyboard", "critical",
      ["RGAA 7.3", "WCAG 2.1.1 (A)"],
-     "Use a real <button> or <a href>. Otherwise add role=\"button\", tabindex=\"0\" and Enter/Space key handling.")
+     "Replace it with a native <button type=\"button\">, or <a href> if it navigates: focus, Enter and Space "
+     "and the role then come for free, with no ARIA or tabindex to add.")
 rule("a11y.tabindex", A, "Positive tabindex (forced tab order)", "minor",
      ["RGAA 12.8", "WCAG 2.4.3 (A)"],
      "Remove tabindex values above 0 and follow the natural DOM order.")

@@ -15,6 +15,28 @@ INTERACTIVE = {"a", "button", "input", "select", "textarea", "summary", "details
 CLICK_ATTRS = ("onclick", "onClick", "@click", "v-on:click", "(click)", "on:click")
 GENERIC_LINKS = {"cliquez ici", "cliquer ici", "ici", "en savoir plus", "lire la suite", "plus", "suite",  # French sites too
                  "voir plus", "click here", "here", "read more", "more", "learn more", "lien", "link"}
+# alt texts that are wrong in every context (RGAA 1.3): generic words and file names
+GENERIC_ALTS = {"image", "img", "photo", "picture", "pic", "icon", "icone", "icône", "logo", "illustration",
+                "visuel", "banner", "bannière", "banniere", "graphic", "untitled", "sans titre", "alt", "null"}
+IMG_FILE = re.compile(r"^[\w.-]+\.(png|jpe?g|gif|svg|webp|avif|bmp|ico|tiff?)$", re.I)
+CAMERA_NAME = re.compile(r"^(img|dsc|dscn|dcim|pxl|screenshot|capture)[ _-]?\d+", re.I)
+
+
+def meaningless_alt(alt: str, src: str) -> str:
+    """Return why an alt is meaningless whatever the context, or "" if it may be fine."""
+    v = " ".join(alt.split()).strip(" .").lower()
+    if not v or "{" in v or "$" in v:  # empty alt is valid for decorative images; skip templates
+        return ""
+    name = src.split("?")[0].split("#")[0].rsplit("/", 1)[-1].lower()
+    stem = name.rsplit(".", 1)[0]
+    # a bare stem can be a real word (alt="Contact" on contact.svg is fine): only flag stems that look like files
+    if name and (v == name or (v == stem and re.search(r"[_\d]|-\w+-", stem))):
+        return "it repeats the file name"
+    if IMG_FILE.match(v) or CAMERA_NAME.match(v):
+        return "it is a file name"
+    if v in GENERIC_ALTS:
+        return "it is a generic word"
+    return ""
 
 
 def _labels_for(tags) -> set[str]:
@@ -80,6 +102,9 @@ def check_markup(fi: FileInfo, page_bg=None) -> list[Finding]:
                               "the password, are locked out (WCAG 2.2, accessible authentication)."))
         if t.name == "img" and "alt" not in a and ":alt" not in a and not hidden:
             out.append(mk("a11y.img-alt", fi, t.line, f"Image \"{a.get('src', a.get(':src', '?'))[:80]}\" has no alt attribute."))
+        elif t.name == "img" and "alt" in a and not hidden and (why := meaningless_alt(a["alt"], a.get("src", ""))):
+            out.append(mk("a11y.img-alt-meaningless", fi, t.line,
+                          f"alt=\"{a['alt'][:60]}\" on \"{a.get('src', '?')[:80]}\": {why}."))
         elif t.name == "area" and "alt" not in a:
             out.append(mk("a11y.img-alt", fi, t.line, "Image map area without alt."))
         elif t.name in FIELD_TAGS:
@@ -124,7 +149,8 @@ def check_markup(fi: FileInfo, page_bg=None) -> list[Finding]:
             if not ("tabindex" in a and role_ok and keyh):
                 missing = [m for m, ok in (("tabindex", "tabindex" in a), ("role", role_ok), ("key handler", keyh)) if not ok]
                 out.append(mk("a11y.keyboard", fi, t.line,
-                              f"<{t.name}> handles clicks but is missing: {', '.join(missing)}."))
+                              f"<{t.name}> handles clicks but is not a native button or link "
+                              f"(missing: {', '.join(missing)})."))
         ti = a.get("tabindex", "").strip("{} ")
         if ti.isdigit() and int(ti) > 0:
             out.append(mk("a11y.tabindex", fi, t.line))

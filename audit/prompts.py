@@ -17,7 +17,10 @@ SYSTEM_AUDIT = (
 
 CHECKLISTS = {
     "accessibility": [
-        "Does an informative image have an empty or meaningless alt (\"image\", \"photo\", a file name)?",
+        "Does an informative image have an empty or meaningless alt (\"image\", \"photo\", a file name)? Judge "
+        "it in context: an image already named by the text next to it may have alt=\"\"; an image alone in a "
+        "link needs an alt that says where the link goes (the site name for a logo); an image of text needs "
+        "that text.",
         "Does a link or button have no accessible name or a vague one (icon only, \"here\", \"+\")?",
         "Is a form field missing an associated label, or labelled only by a placeholder?",
         "Is a non-native clickable element (div, span, li) unusable with the keyboard?",
