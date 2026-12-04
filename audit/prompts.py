@@ -49,6 +49,54 @@ CHECKLISTS = {
     ],
 }
 
+# Router: a checklist question is only asked when the excerpt contains something it is about (no form, no
+# question about labels). Shorter prompts, and a small model is not tempted to answer a question that does
+# not apply. None = always asked. The counts end up in the coverage matrix of the report.
+_LOOP = r"\bfor\b|\bwhile\b|forEach|\.map\(|\.each\("
+SIGNALS = {
+    "accessibility": [
+        r"<img|<svg|<area|<input[^>]+type=[\"']?image|role=[\"']img|background-image",
+        r"<a\b|<button|role=[\"']button|<Link\b|<router-link",
+        r"<input|<select|<textarea|<form",
+        r"on[cC]lick|@click|v-on:click|\(click\)|addEventListener\(\s*[\"']click",
+        None,
+        r"aria-|role=|modal|dialog|menu|tab|accordion|dropdown|toggle|collapse",
+        r"error|alert|toast|message|notif|aria-live|status|innerText|textContent|\.html\(",
+    ],
+    "security": [
+        r"req\.|request\.|params|query|body|argv|input|location\.|URLSearchParams|\$_(GET|POST|REQUEST)|"
+        r"innerHTML|exec|eval|SELECT|INSERT|UPDATE|DELETE|open\(|readFile|sendFile|render|redirect",
+        r"\.(get|post|put|delete|patch|all|use)\s*\(|@app\.|route|router|admin|@(Get|Post|Put|Delete)",
+        None,
+        r"cors|debug|cookie|session|tls|ssl|https|verify|rejectUnauthorized|secure|helmet|header",
+        r"passw|pwd|hash|md5|sha1|bcrypt|crypt|login|auth",
+        r"catch|except|\berr\b|error|stack|traceback|res\.(send|json|status)",
+    ],
+    "green": [
+        r"(fetch\(|axios|ajax|\$\.get|\$\.post|http\.|request\(|query\(|find\(|SELECT|findAll|findOne)",
+        r"fetch\(|axios|ajax|query\(|SELECT|find\(|readFile|http\.|request\(",
+        _LOOP,
+        r"\bimport\b|require\(|<script",
+        r"<img|<video|<audio|<script|<link|@font-face|<iframe|preload|import\(",
+        r"setInterval|setTimeout|cron|schedule|poll",
+        r"SELECT|find\(|fetch\(|query\(|findAll|limit|paginat",
+    ],
+}
+_NEEDS_LOOP = {("green", 0)}  # a request inside a loop needs a request AND a loop
+
+
+def route(axis: str, text: str) -> list[int]:
+    """Indexes of the checklist questions that apply to this excerpt."""
+    import re
+    out = []
+    for i, sig in enumerate(SIGNALS[axis]):
+        if sig is None or re.search(sig, text, re.I if axis != "accessibility" or i != 3 else 0):
+            if (axis, i) in _NEEDS_LOOP and not re.search(_LOOP, text):
+                continue
+            out.append(i)
+    return out
+
+
 # category offered to the model -> catalogue rule
 CATEGORIES = {
     "accessibility": {
@@ -119,8 +167,9 @@ def audit_schema(axis: str) -> dict:
 
 
 def audit_user(path: str, kind: str, axis: str, numbered: str, a: int, b: int, already: list[str],
-               context: str = "", ask_context: bool = False) -> str:
-    qs = "\n".join(f"{i}. {q}" for i, q in enumerate(CHECKLISTS[axis], 1))
+               context: str = "", ask_context: bool = False, questions: list[int] | None = None) -> str:
+    chosen = [CHECKLISTS[axis][i] for i in (questions if questions is not None else range(len(CHECKLISTS[axis])))]
+    qs = "\n".join(f"{i}. {q}" for i, q in enumerate(chosen, 1))
     known = "\n".join(f"- {d}" for d in already[:15]) or "- (none)"
     ctx = (f"Context from other files or other parts of this file (to understand the excerpt; "
            f"report NOTHING in this context, only in the excerpt):\n<<<CONTEXT\n{context}\nCONTEXT>>>\n\n"
@@ -139,17 +188,21 @@ def audit_user(path: str, kind: str, axis: str, numbered: str, a: int, b: int, a
 
 SYSTEM_VERIF = (
     "You review the findings of a code audit and remove false positives. " + GUARD + " "
-    "You get one finding and the code around it. Answer \"valid\" only if the problem is real and visible "
-    "in this code, \"invalid\" if it does not exist or is already handled, \"uncertain\" if context is missing. "
+    "You get one finding and the code around it. Play devil's advocate first: in \"counter_argument\", give "
+    "the strongest reason why this finding could be wrong (input validated or escaped elsewhere, decorative "
+    "image, code that is never reached or only used in development, a framework that already handles it). "
+    "Then decide. Answer \"valid\" only if the problem survives that argument and is visible in this code, "
+    "\"invalid\" if it does not exist or is already handled, \"uncertain\" if context is missing. "
     "Answer in English."
 )
 VERIF_SCHEMA = {
     "type": "object",
     "properties": {
+        "counter_argument": {"type": "string"},
         "verdict": {"type": "string", "enum": ["valid", "invalid", "uncertain"]},
         "reason": {"type": "string"},
     },
-    "required": ["verdict", "reason"],
+    "required": ["counter_argument", "verdict", "reason"],
 }
 
 
@@ -164,14 +217,16 @@ def verif_user(f, numbered: str, context: str = "") -> str:
 
 SYSTEM_FIX = (
     "You are a senior developer fixing a problem reported by an audit. " + GUARD + " "
-    "Propose the smallest change that fixes the problem and keep the style of the code. "
-    "In \"fixed_code\", give only the corrected lines of the file shown (not the whole file, and no code "
-    "from other files: describe changes needed elsewhere in \"explanation\"). Answer in English."
+    "Propose the smallest change that fixes the problem and keep the style and indentation of the code. "
+    "\"first_line\" and \"last_line\" are the numbers (shown on the left) of the lines you replace; "
+    "\"fixed_code\" holds the new text of exactly those lines, without line numbers (not the whole file, and no "
+    "code from other files: describe changes needed elsewhere in \"explanation\"). Answer in English."
 )
 FIX_SCHEMA = {
     "type": "object",
-    "properties": {"fixed_code": {"type": "string"}, "explanation": {"type": "string"}},
-    "required": ["fixed_code", "explanation"],
+    "properties": {"first_line": {"type": "integer"}, "last_line": {"type": "integer"},
+                   "fixed_code": {"type": "string"}, "explanation": {"type": "string"}},
+    "required": ["first_line", "last_line", "fixed_code", "explanation"],
 }
 
 

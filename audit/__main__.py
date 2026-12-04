@@ -22,8 +22,8 @@ try:
 except ModuleNotFoundError:  # Python < 3.11
     tomllib = None
 
-from . import coverage, footprint, report, tools_ext, zones
-from .agents import auditor, explorer, verifier
+from . import coverage, footprint, proof, report, threat, tools_ext, zones
+from .agents import auditor, explorer, variants, verifier
 from .findings import dedupe
 from .inventory import build_inventory
 from .llm import backend_names, get_backend, load_dotenv
@@ -229,6 +229,9 @@ def main(argv=None) -> int:
     found += [f for f in ext if f.axis in axes]
     found = dedupe(found)
     found, zst = zones.apply(found)  # test code: dropped, or lowered one level and grouped
+    tm = threat.model(inv)
+    adj = threat.adjust(found, tm)
+    meta["threat_model"] = tm | {"adjusted": adj, "text": threat.summary(tm, adj)}
     meta["tools"] = {"built-in rules": f"{n_rules} finding(s)"} | status
     log(f"   {len(found)} findings after deduplication"
         + (f" ({zst['test_findings_dropped']} dropped and {zst['test_findings_grouped']} grouped in "
@@ -267,8 +270,18 @@ def main(argv=None) -> int:
             log(f"   {len(llm_found)} findings proposed by the agents")
             log("5/6 Verifier and fixer")
             verifier.verify(llm_found, inv, llm, ag)
+            if ag.get("variants", True):  # same code elsewhere as a confirmed model finding
+                var, _ = variants.hunt(found + llm_found, inv, ag)
+                if var:
+                    verifier.verify(var, inv, llm, ag)
+                    llm_found.extend(var)
+                    meta["variants"] = {"candidates": len(var), "kept": sum(1 for v in var if v.status == "kept")}
             merged = dedupe(found + [f for f in llm_found if f.status != "rejected"]) + [f for f in llm_found if f.status == "rejected"]
+            more = threat.adjust(merged, tm)
+            adj = {k: adj[k] + more[k] for k in adj}
+            meta["threat_model"] = tm | {"adjusted": adj, "text": threat.summary(tm, adj)}
             verifier.add_fixes(merged, inv, llm, ag)
+            meta["patches"] = proof.prove(merged, inv, deadline_ts=ag.get("deadline_ts"))
             found = merged
             meta["coverage"] = coverage.compute(inv, auditor.COVERAGE, meta["tools"], axes, zst)
             stop = auditor.COVERAGE.get("stopped", "")

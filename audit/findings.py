@@ -33,6 +33,10 @@ class Finding:
     patch_explanation: str = ""
     status: str = "kept"    # kept | to_confirm | rejected
     reject_reason: str = ""
+    severity_note: str = ""   # why the threat model raised or lowered the severity
+    patch_status: str = ""    # proven (the rule no longer fires on the patched copy) | proposed
+    patch_file: str = ""      # patches/<id>.diff, relative to the report folder
+    patch_diff: str = ""      # unified diff of the patch against the audited file
 
     @property
     def id(self) -> str:

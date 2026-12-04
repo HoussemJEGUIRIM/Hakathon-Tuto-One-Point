@@ -35,14 +35,22 @@ flowchart LR
 | 1. Inventory | Lists files, their kind and size; spots minified code and dependency manifests. |
 | 2. Tools | About 60 built-in rules and 5 external tools, all optional. A missing or failing tool never stops the audit. |
 | 3. Explorer | The model walks the repo with 3 read-only tools confined to the repo, then summarises it and orders the files by priority. |
-| 4. Auditors | One agent per axis on 150-line numbered chunks, given what the tools already found and the definitions the chunk calls in other files. |
-| 5. Verifier | Checks that the quoted code exists within 3 lines of the given line, asks the model for a second opinion (valid, invalid, uncertain), and keeps the severity within one level of the rule's default. |
-| Fixer | Suggests corrected code for major and critical findings. |
+| 4. Auditors | One agent per axis on 150-line numbered chunks, given what the tools already found and the definitions the chunk calls in other files. A router only asks the checklist questions that apply to the chunk; a chunk with nothing to ask costs no call. |
+| 5. Verifier | Checks that the quoted code exists within 3 lines of the given line, asks the model for a second opinion that starts with the best argument against the finding (devil's advocate: valid, invalid, uncertain), and keeps the severity within one level of the rule's default. Confirmed model findings are then searched for in the other files (variant hunt). |
+| Fixer | Suggests corrected code for major and critical findings, as a diff. The diff is applied to a copy of the repo and the rule runs again: "proven" if it no longer fires, "proposed" otherwise. |
 | 6. Reporter | Grade per axis, top 10, quick wins, details, findings to confirm, coverage, footprint, method. SARIF for GitHub code scanning. |
 
 **Multi-file context** (idea from vulnhuntr). A 150-line chunk is often not enough to judge a flaw, because access control or validation lives in another file. Prisme indexes the definitions in the repo (functions, methods, local imports, `app.use` middlewares) and attaches to each chunk, within 2,500 characters, the definitions it calls elsewhere. On NodeGoat, the routes chunk comes with `isLoggedInMiddleware` and `isAdminUserMiddleware` from `session.js` and the list of protections declared in the app. The model can also ask for up to 3 more definitions; it then gets one more call with them instead of guessing. No model call is needed to build this index.
 
 **Coverage** (idea from ax-review). A report that does not say what it skipped gives a false sense of safety. Each report says how many files the rules, the tools and the model read, which files the model did not read or only partly read and why, what was skipped (minified files, dependency folders, test code), and how many elements were checked one by one.
+
+**Coverage matrix.** One row per family of checks (images, contrast, forms, injection, dependencies, server settings, compression...) with its status: done, partial (a tool missing or failing), not applicable and why (no form, no server code in the repo), or not tested and why. "Not applicable" and "nothing found" are not the same thing, and the report says which one it is.
+
+**Threat model.** A few facts are inferred from the code: static site or app with a server, number of routes, authentication, personal data collected by the forms. They are stated in the summary and move a severity by one level at most, with the reason on the finding: clear-text HTTP, cookies, TLS or weak hashes are raised when personal data goes through the app; findings in build or development tooling are lowered. Secrets are never adjusted.
+
+**Proven patches.** Each patch is written to `reports/<repo>/patches/<id>.diff` (it applies with `git apply`). Prisme applies it to a copy of the repo, checks that the file still parses (Python, JSON, JavaScript with node), and runs the rule again. The report marks it "proven" only when the rule no longer fires; model findings have no rule to run again, so their patches stay "proposed".
+
+**Variant hunt.** A flaw written once is often copied. Once the second opinion confirms a model finding, the same line is searched for in the other files (strings and numbers masked, same function called), and each match gets its own second opinion.
 
 **Fallback.** If Claude Code does not answer at startup, the audit starts on Ollama. During the audit, a quota or connection error, or three failures in a row, triggers the switch: the failed call is replayed on the local model and the audit carries on. The report header records the switch, and each finding keeps the name of the backend that produced it.
 

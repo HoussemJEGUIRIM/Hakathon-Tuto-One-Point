@@ -11,7 +11,7 @@ from __future__ import annotations
 import time
 from concurrent.futures import ThreadPoolExecutor
 
-from .. import context, prompts, references
+from .. import context, proof, prompts, references
 from ..findings import SEV_RANK, SEVERITIES, Finding
 from ..inventory import Inventory
 from ..util import log, norm_ws, numbered
@@ -151,12 +151,16 @@ def add_fixes(findings: list[Finding], inv: Inventory, llm, cfg: dict) -> None:
         if stop_at and time.time() > stop_at:
             return
         fi = inv.get(f.file)
-        ctx = numbered(fi.lines(), max(1, f.line - 4), f.line + 4)
+        window = (max(1, f.line - 4), min(len(fi.lines()), f.line + 4))
+        ctx = numbered(fi.lines(), *window)
         d = llm.complete_json(prompts.SYSTEM_FIX, prompts.fix_user(f, ctx), prompts.FIX_SCHEMA,
                               task=f"fixer/{f.file}:{f.line}")
         if d and d["fixed_code"].strip() and norm_ws(d["fixed_code"]) != norm_ws(f.snippet):
-            f.patch = d["fixed_code"].strip()[:1500]
+            f.patch = d["fixed_code"].rstrip()[:1500]
             f.patch_explanation = str(d.get("explanation", ""))[:1200]
+            if not proof.attach_diff(f, fi, int(d.get("first_line") or 0), int(d.get("last_line") or 0),
+                                     d["fixed_code"], window):
+                f.patch_status = "proposed: the line range given by the fixer does not fit, no diff"
 
     _map(fix, todo, _workers(llm, cfg))
     log(f"   patches proposed: {sum(1 for f in findings if f.patch)}")

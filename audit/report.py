@@ -86,6 +86,11 @@ def write_all(findings: list[Finding], meta: dict, out_dir: Path) -> dict:
     kept = sorted([f for f in findings if f.status == "kept"], key=sort_key)
     tbc = sorted([f for f in findings if f.status == "to_confirm"], key=sort_key)
     rejected = [f for f in findings if f.status == "rejected"]
+    for f in kept + tbc:  # each patch as a diff that applies with git apply
+        if f.patch_diff:
+            (out_dir / "patches").mkdir(exist_ok=True)
+            f.patch_file = f"patches/{f.id}.diff"
+            (out_dir / f.patch_file).write_text(f.patch_diff, encoding="utf-8")
     (out_dir / "findings.json").write_text(json.dumps({
         "meta": meta,
         "findings": [f.to_dict() for f in kept],
@@ -135,6 +140,20 @@ def markdown(kept: list[Finding], tbc: list[Finding], rejected: list[Finding], m
     w("")
     if meta.get("summary"):
         w(f"**Project overview** (explorer agent): {_md(meta['summary'])}")
+        w("")
+    pt = meta.get("patches") or {}
+    if pt.get("proven") or pt.get("proposed"):
+        w(f"**Patches**: {pt.get('proven', 0) + pt.get('proposed', 0)} written as diffs in `patches/`; "
+          f"{pt.get('proven', 0)} proven (the rule ran again on a patched copy and no longer fires), "
+          f"{pt.get('proposed', 0)} to review.")
+        w("")
+    if meta.get("variants"):
+        v = meta["variants"]
+        w(f"**Variant hunt**: {v.get('candidates', 0)} places in other files repeat the code of a confirmed model "
+          f"finding; {v.get('kept', 0)} confirmed by a second opinion.")
+        w("")
+    if (meta.get("threat_model") or {}).get("text"):
+        w(f"**Threat model** (inferred from the code): {_md(meta['threat_model']['text'])}")
         w("")
     w("### Top 10")
     w("")
@@ -243,6 +262,8 @@ def markdown(kept: list[Finding], tbc: list[Finding], rejected: list[Finding], m
                     w(f"- **OWASP cheat sheet**: [{cs[0]}]({cs[1]})")
                 w(f"- **Severity**: {f.severity} | **Source**: {f.source} | **Confidence**: {f.confidence} "
                   f"| ids {', '.join(f'`{x.id}`' for x in group)}")
+                if f.severity_note:
+                    w(f"- **Severity note**: {_md(f.severity_note)}")
                 w("")
                 continue
             w(f"#### [{f.severity}] {_md(f.title)}: {link(f, meta)}")
@@ -258,12 +279,19 @@ def markdown(kept: list[Finding], tbc: list[Finding], rejected: list[Finding], m
             if cs:
                 w(f"- **OWASP cheat sheet**: [{cs[0]}]({cs[1]})")
             w(f"- **Severity**: {f.severity} | **Source**: {f.source} | **Confidence**: {f.confidence} | `id {f.id}`")
+            if f.severity_note:
+                w(f"- **Severity note**: {_md(f.severity_note)}")
             if f.patch:
                 w("")
-                w("  Suggested patch:")
+                status = f.patch_status or "proposed"
+                label = "Proven patch" if status.startswith("proven") else "Suggested patch"
+                why = status.split(": ", 1)[1] if ": " in status else ""
+                w(f"  {label}" + (f" ({why})" if why else "")
+                  + (f", [{f.patch_file}]({f.patch_file})" if f.patch_file else "") + ":")
                 w("")
-                w("  ```")
-                for line in f.patch.splitlines()[:25]:
+                w("  ```diff" if f.patch_diff else "  ```")
+                body = [x for x in f.patch_diff.splitlines()[2:]] if f.patch_diff else f.patch.splitlines()
+                for line in body[:30]:
                     w(f"  {line}")
                 w("  ```")
                 if f.patch_explanation:
@@ -286,6 +314,16 @@ def markdown(kept: list[Finding], tbc: list[Finding], rejected: list[Finding], m
     if meta.get("coverage"):
         w(f"## {k}. Coverage: what was read and what was not")
         w("")
+        rows = coverage.matrix(meta["coverage"], kept)
+        if rows:
+            w("What each family of checks covered. \"Not applicable\" means there was nothing to check, which is "
+              "not the same as \"nothing found\".")
+            w("")
+            w("| Axis | Check | Status | Findings | How / why |")
+            w("|---|---|---|---:|---|")
+            for r in rows:
+                w(f"| {AXIS_LABEL[r['axis']]} | {r['check']} | {r['status']} | {r['findings'] or ''} | {_md(r['note'])} |")
+            w("")
         for line in coverage.markdown(meta["coverage"]):
             w(line)
         w("")

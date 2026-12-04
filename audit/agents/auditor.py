@@ -83,16 +83,16 @@ def run(inv: Inventory, llm, priority: list[str], axes: list[str], tool_findings
         + (f", deadline {cfg.get('deadline')}" if deadline else ""))
     done: list[tuple[str, str, int, int]] = []
     stop_reason = "call cap (max_tasks)" if len(tasks) > max_tasks else ""
-    counts = {"ctx": 0, "asked": 0}
+    counts = {"ctx": 0, "asked": 0, "routed_out": {}, "questions": {}}
     system_of = {ax: prompts.SYSTEM_AUDIT.format(axis_label=AXIS_LABEL[ax].lower()) for ax in axes}
 
-    def work(fi: FileInfo, axis: str, a: int, b: int) -> list[Finding]:
+    def work(fi: FileInfo, axis: str, a: int, b: int, qs: list[int]) -> list[Finding]:
         """One chunk x one axis: model call(s), then findings. Runs in a worker thread when workers > 1."""
         lines = fi.lines()
         already = [f"line {x.line}: {x.title}" for x in by_file.get(fi.path, []) if x.axis == axis and x.line and a <= x.line <= b]
         ctx, ctx_names = context.for_chunk(idx, fi, a, b, axis) if idx else ("", [])
         counts["ctx"] += bool(ctx)
-        user = prompts.audit_user(fi.path, fi.kind, axis, numbered(lines, a, b), a, b, already, ctx, ask_ctx)
+        user = prompts.audit_user(fi.path, fi.kind, axis, numbered(lines, a, b), a, b, already, ctx, ask_ctx, qs)
         system = system_of[axis]
         d = llm.complete_json(system, user, prompts.audit_schema(axis), task=f"auditor/{axis}/{fi.path}:{a}-{b}")
         if not d:
@@ -105,7 +105,7 @@ def run(inv: Inventory, llm, priority: list[str], axes: list[str], tool_findings
             counts["asked"] += 1
             log(f"      model asked for: {', '.join(extra_names)}, reviewing {fi.path}:{a}-{b} again with them")
             user2 = prompts.audit_user(fi.path, fi.kind, axis, numbered(lines, a, b), a, b, already,
-                                       (ctx + "\n\n" + extra).strip(), False)
+                                       (ctx + "\n\n" + extra).strip(), False, qs)
             d2 = llm.complete_json(system, user2, prompts.audit_schema(axis), task=f"auditor+context/{axis}/{fi.path}:{a}-{b}")
             if d2:
                 d = d2
@@ -167,11 +167,20 @@ def run(inv: Inventory, llm, priority: list[str], axes: list[str], tool_findings
                         log(f"   ! partial report not written: {e}")
                 i, (fi, axis, a, b) = queue.pop(0)
                 done.append((fi.path, axis, a, b))
+                qs = prompts.route(axis, "\n".join(fi.lines()[a - 1:b])) if cfg.get("router", True) \
+                    else list(range(len(prompts.CHECKLISTS[axis])))
+                q = counts["questions"].setdefault(axis, [0, 0])
+                q[0] += len(qs)
+                q[1] += len(prompts.CHECKLISTS[axis])
+                if not qs:  # nothing in this chunk that the checklist is about: no call
+                    counts["routed_out"][axis] = counts["routed_out"].get(axis, 0) + 1
+                    log(f"   [{i}/{total}] {axis:<13} {fi.path}:{a}-{b}  (nothing to ask, no call)")
+                    continue
                 log(f"   [{i}/{total}] {axis:<13} {fi.path}:{a}-{b}")
                 if pool:
-                    running[pool.submit(work, fi, axis, a, b)] = i
+                    running[pool.submit(work, fi, axis, a, b, qs)] = i
                 else:
-                    out.extend(work(fi, axis, a, b))
+                    out.extend(work(fi, axis, a, b, qs))
             if not running:
                 if not queue or stop_reason.startswith(("time", "deadline", "backend")):
                     break
@@ -184,6 +193,9 @@ def run(inv: Inventory, llm, priority: list[str], axes: list[str], tool_findings
         if pool:
             pool.shutdown(wait=not running, cancel_futures=True)
     _coverage(inv, tasks, done, chunk, cfg, stop_reason, counts["ctx"], counts["asked"])
+    COVERAGE["routed_out"] = counts["routed_out"]
+    COVERAGE["questions"] = counts["questions"]
+    COVERAGE["axes_read"] = sorted({axis for _, axis, _, _ in done})
     return out
 
 

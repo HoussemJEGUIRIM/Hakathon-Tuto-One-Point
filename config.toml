@@ -67,6 +67,9 @@ report_every_minutes = 5      # rewrite REPORT.md (marked partial) this often wh
 verify_with_llm = true
 verify_max = 40
 fix_max = 15
+router = true           # only ask the checklist questions that apply to the excerpt (no form, no label question)
+variants = true         # look for the code of each confirmed model finding in the other files
+variants_max = 20
 # Noisy, low-value topics dropped from LLM findings
 exclusions = ["denial of service", "rate limit"]
 
