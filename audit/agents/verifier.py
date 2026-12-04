@@ -1,0 +1,122 @@
+"""Verifier and fixer agents.
+
+1. Anchoring (deterministic): the snippet quoted by the model must be at the given line (+/-3),
+   otherwise it is moved if it appears once in the file, otherwise the finding is rejected.
+2. Second opinion (model): each model finding gets another call that answers valid/invalid/uncertain.
+3. Exclusions: topics dropped by configuration (e.g. DoS, rate limiting), as in claude-code-security-review.
+4. Severity: kept within one level of the rule's default (references.py).
+"""
+from __future__ import annotations
+
+from .. import context, prompts, references
+from ..findings import SEV_RANK, SEVERITIES, Finding
+from ..inventory import Inventory
+from ..util import log, norm_ws, numbered
+
+
+def anchor(f: Finding, inv: Inventory) -> bool:
+    fi = inv.get(f.file)
+    if not fi or not fi.is_text:
+        f.status, f.reject_reason = "rejected", "file not found"
+        return False
+    lines = fi.lines()
+    target = norm_ws(f.snippet).strip(" .;,")
+    if len(target) < 4:
+        f.status, f.reject_reason = "rejected", "snippet missing or too short"
+        return False
+
+    def match(line: str) -> bool:
+        l = norm_ws(line)
+        return bool(l) and (target in l or (len(l) >= 12 and l in target))
+
+    n = f.line or 0
+    for cand in [n, n - 1, n + 1, n - 2, n + 2, n - 3, n + 3]:
+        if 1 <= cand <= len(lines) and match(lines[cand - 1]):
+            f.line = cand
+            return True
+    hits = [i for i, l in enumerate(lines, 1) if match(l)]
+    if len(hits) == 1:
+        f.detail = (f.detail + f" (line moved: {n} -> {hits[0]})").strip()
+        f.line = hits[0]
+        return True
+    f.status, f.reject_reason = "rejected", "snippet not found in the file (probably made up)"
+    return False
+
+
+def clamp_severity(f: Finding) -> None:
+    default = references.get(f.rule)["severity"]
+    if f.severity not in SEVERITIES:
+        f.severity = default
+        return
+    d, s = SEV_RANK[default], SEV_RANK[f.severity]
+    if abs(d - s) > 1:
+        f.severity = SEVERITIES[d + (1 if s > d else -1)]
+
+
+def excluded(f: Finding, exclusions: list[str]) -> str | None:
+    txt = f"{f.title} {f.detail}".lower()
+    for e in exclusions:
+        if e.lower() in txt:
+            return e
+    return None
+
+
+def verify(findings: list[Finding], inv: Inventory, llm, cfg: dict) -> list[Finding]:
+    exclusions = cfg.get("exclusions", [])
+    max_llm = int(cfg.get("verify_max", 40))
+    done = 0
+    idx = context.Index(inv) if cfg.get("context", True) else None
+    for f in findings:
+        if not f.source.startswith("llm:"):
+            continue
+        if not anchor(f, inv):
+            continue
+        ex = excluded(f, exclusions)
+        if ex:
+            f.status, f.reject_reason = "rejected", f"topic excluded by configuration ({ex})"
+            continue
+        clamp_severity(f)
+        if llm.enabled() and cfg.get("verify_with_llm", True) and done < max_llm:
+            fi = inv.get(f.file)
+            a, b = max(1, f.line - 6), f.line + 6
+            ctx = numbered(fi.lines(), a, b)
+            # the reviewer also sees definitions from other files (fewer "uncertain" answers for lack of context)
+            other = context.for_chunk(idx, fi, a, min(b, len(fi.lines())), f.axis, budget=1500)[0] if idx else ""
+            d = llm.complete_json(prompts.SYSTEM_VERIF, prompts.verif_user(f, ctx, other), prompts.VERIF_SCHEMA,
+                                  task=f"verifier/{f.file}:{f.line}")
+            done += 1
+            if d:
+                if d["verdict"] == "invalid":
+                    f.status, f.reject_reason = "rejected", f"second opinion: {d['reason'][:200]}"
+                elif d["verdict"] == "uncertain":
+                    f.status, f.confidence = "to_confirm", "low"
+                    f.detail = (f.detail + f" To confirm: {d['reason'][:160]}").strip()
+                else:
+                    f.confidence = "high" if f.confidence != "low" else "medium"
+    kept = sum(1 for f in findings if f.source.startswith("llm:") and f.status != "rejected")
+    rej = sum(1 for f in findings if f.status == "rejected")
+    log(f"   model findings kept: {kept}, rejected: {rej}, second opinions: {done}")
+    return findings
+
+
+def add_fixes(findings: list[Finding], inv: Inventory, llm, cfg: dict) -> None:
+    """Fixer agent: proposes corrected code for the most serious findings."""
+    if not llm.enabled():
+        return
+    n = 0
+    for f in findings:
+        if n >= int(cfg.get("fix_max", 15)):
+            break
+        if f.status != "kept" or f.severity == "minor" or not f.line or f.patch or f.rule == "sec.secret":
+            continue
+        fi = inv.get(f.file)
+        if not fi or not fi.is_text:
+            continue
+        ctx = numbered(fi.lines(), max(1, f.line - 4), f.line + 4)
+        d = llm.complete_json(prompts.SYSTEM_FIX, prompts.fix_user(f, ctx), prompts.FIX_SCHEMA,
+                              task=f"fixer/{f.file}:{f.line}")
+        n += 1
+        if d and d["fixed_code"].strip() and norm_ws(d["fixed_code"]) != norm_ws(f.snippet):
+            f.patch = d["fixed_code"].strip()[:1500]
+            f.patch_explanation = str(d.get("explanation", ""))[:1200]
+    log(f"   patches proposed: {sum(1 for f in findings if f.patch)}")
