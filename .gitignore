@@ -30,4 +30,7 @@ docs/architecture/
 frontend/node_modules/
 frontend/dist/
 frontend/*.tsbuildinfo
-nginx-reload.sh
+nginx-reload.sh# Réglages Docker propres au serveur
+docker-compose.override.yml
+nginx*
+publish-docs.sh

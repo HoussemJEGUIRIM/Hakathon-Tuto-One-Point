@@ -10,6 +10,9 @@ services:
     build: .
     image: auditor:latest
     restart: unless-stopped
+    # Tourne avec l'UID de l'hôte : les rapports écrits dans ./reports restent modifiables par git
+    # (avec l'utilisateur 10001 de l'image, git ne pouvait plus les remplacer ni les supprimer).
+    user: "${AUDITOR_UID:-1000}:${AUDITOR_GID:-1000}"
     # Clés LLM et AUDITOR_WEB_TOKEN.
     env_file:
       - path: .env
@@ -35,23 +38,21 @@ services:
       - ./reports:/app/reports
       # Configuration (sans secret), modifiable sans reconstruire l'image.
       - ./auditor.toml:/app/auditor.toml:ro
-      - uploads:/data/uploads
-      - logs:/app/logs
-    # Durcissement : système de fichiers en lecture seule, aucune capacité Linux, pas d'élévation.
+      # Envois et journaux sur l'hôte (ignorés par git), pour la même raison de propriétaire.
+      - ./.auditor-uploads:/data/uploads
+      - ./logs:/app/logs
+    # Durcissement : système de fichiers en lecture seule, aucune capacité Linux.
+    # Pas de « no-new-privileges » : avec Docker installé par snap (AppArmor), cette option fait échouer
+    # tout exec (« exec /opt/venv/bin/python: operation not permitted »). Sans capacité, l'élévation
+    # reste de toute façon bloquée.
     read_only: true
     tmpfs:
       - /tmp:size=512m
     cap_drop:
       - ALL
-    security_opt:
-      - no-new-privileges:true
     deploy:
       resources:
         limits:
           cpus: "2"
           memory: 2g
           pids: 256
-
-volumes:
-  uploads:
-  logs:

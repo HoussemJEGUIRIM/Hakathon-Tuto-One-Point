@@ -19,7 +19,7 @@ Ou en conteneur (construction Sphinx puis Nginx, voir [docs/Dockerfile](docs/Doc
 
 ```console
 docker compose -f docker-compose.docs.yml up -d --build      # http://127.0.0.1:8766/
-SSH_TARGET=utilisateur@jeguirim-houssem.com ./deploy/publish-docs.sh   # même conteneur sur le VPS, derrière Nginx
+sudo ./deploy/publish-docs.sh                                # sur le VPS : conteneur + Nginx (/hakathon_one_point_docs/)
 ```
 
 ---

@@ -125,12 +125,9 @@ deploy/publish-docs.sh           # publication sur le VPS
 
 L'image est construite depuis la racine du dépôt : `docker build -f docs/Dockerfile -t auditor-docs .`. La construction échoue, comme en CI, si Sphinx émet un avertissement.
 
-`deploy/publish-docs.sh` (lancé en local, `SSH_TARGET=utilisateur@hôte`) :
+`deploy/publish-docs.sh` se lance **sur le VPS**, depuis le dépôt : `sudo ./deploy/publish-docs.sh`. Il reconstruit et relance le conteneur (`docker compose -f docker-compose.docs.yml up -d --build`), puis ajoute au vhost un snippet Nginx `location /hakathon_one_point_docs/ { proxy_pass http://127.0.0.1:8766/; }`.
 
-- `MODE=docker` (défaut) : envoie les sources dans `/opt/auditor-docs`, lance `docker compose up -d --build` sur le serveur, puis ajoute au vhost un snippet Nginx `location /hakathon_one_point_docs/ { proxy_pass http://127.0.0.1:8766/; }` ;
-- `MODE=static` : construit le site en local et le copie dans `/var/www/hakathon_one_point_docs`, servi par `alias`.
-
-Dans les deux cas, le vhost est sauvegardé, `nginx -t` est lancé et la configuration est restaurée en cas d'échec. Le site n'utilise que des liens relatifs : il fonctionne sous n'importe quel sous-chemin.
+Le vhost est sauvegardé, `nginx -t` est lancé et la configuration est restaurée en cas d'échec. Le site n'utilise que des liens relatifs : il fonctionne sous n'importe quel sous-chemin.
 
 ## Tests
 
