@@ -1,0 +1,184 @@
+# Local Semgrep rules written for this project (no Semgrep registry, no network).
+# metadata.audit_rule links each rule to our catalogue (audit/references.py).
+rules:
+  - id: js-sql-concat-user-input
+    languages: [javascript, typescript]
+    severity: ERROR
+    message: SQL query built from HTTP input (req.*) instead of bound parameters.
+    metadata: {audit_rule: sec.sqli, audit_severity: critical}
+    patterns:
+      - pattern-either:
+          - pattern: $DB.$Q("..." + <... $REQ.$P ...> + ...)
+          - pattern: $DB.$Q(`...${<... $REQ.$P ...>}...`)
+          - pattern: |
+              $SQL = "..." + <... $REQ.$P ...> + ...;
+              ...
+              $DB.$Q($SQL, ...);
+          - pattern: |
+              $SQL = `...${<... $REQ.$P ...>}...`;
+              ...
+              $DB.$Q($SQL, ...);
+      - metavariable-regex: {metavariable: $Q, regex: '^(query|execute|exec|all|get|run|raw)$'}
+      - metavariable-regex: {metavariable: $P, regex: '^(query|body|params|headers|cookies)$'}
+
+  - id: js-command-injection
+    languages: [javascript, typescript]
+    severity: ERROR
+    message: Shell command built from HTTP input.
+    metadata: {audit_rule: sec.cmdi, audit_severity: critical}
+    pattern-either:
+      - pattern: $CP.exec("..." + <... $REQ.$P ...> + ..., ...)
+      - pattern: $CP.exec(`...${<... $REQ.$P ...>}...`, ...)
+      - pattern: exec("..." + <... $REQ.$P ...> + ..., ...)
+      - pattern: exec(`...${<... $REQ.$P ...>}...`, ...)
+      - pattern: execSync(`...${<... $REQ.$P ...>}...`, ...)
+
+  - id: js-xss-res-send
+    languages: [javascript, typescript]
+    severity: ERROR
+    message: HTML sent back with unescaped HTTP input (reflected XSS).
+    metadata: {audit_rule: sec.xss, audit_severity: critical}
+    patterns:
+      - pattern-either:
+          - pattern: $RES.send(`...${<... $REQ.$P ...>}...`)
+          - pattern: $RES.send("..." + <... $REQ.$P ...> + ...)
+          - pattern: $RES.write(`...${<... $REQ.$P ...>}...`)
+      - metavariable-regex: {metavariable: $REQ, regex: '^(req|request)$'}
+      - metavariable-regex: {metavariable: $P, regex: '^(query|body|params|headers|cookies)$'}
+      - pattern-not: $RES.$W(`...${JSON.stringify(...)}...`)
+
+  - id: js-dom-xss
+    languages: [javascript, typescript]
+    severity: WARNING
+    message: Data from the URL written to the DOM through innerHTML.
+    metadata: {audit_rule: sec.xss, audit_severity: major}
+    patterns:
+      - pattern-either:
+          - pattern: $EL.innerHTML = <... location.$X ...>
+          - pattern: $EL.innerHTML = <... decodeURIComponent(...) ...>
+          - pattern: |
+              $V = <... location.$X ...>;
+              ...
+              $EL.innerHTML = <... $V ...>;
+
+
+  - id: js-eval-user-input
+    languages: [javascript, typescript]
+    severity: ERROR
+    message: Code run from HTTP input (eval / new Function / vm), server-side code injection.
+    metadata: {audit_rule: sec.eval, audit_severity: critical}
+    patterns:
+      - pattern-either:
+          - pattern: eval(<... $REQ.$P ...>)
+          - pattern: new Function(..., <... $REQ.$P ...>)
+          - pattern: $VM.runInNewContext(<... $REQ.$P ...>, ...)
+          - pattern: $VM.runInThisContext(<... $REQ.$P ...>, ...)
+          - pattern: |
+              $X = <... $REQ.$P ...>;
+              ...
+              eval(<... $X ...>);
+      - metavariable-regex: {metavariable: $REQ, regex: '^(req|request)$'}
+      - metavariable-regex: {metavariable: $P, regex: '^(query|body|params|headers|cookies)$'}
+
+  - id: js-nosql-where-user-input
+    languages: [javascript, typescript]
+    severity: ERROR
+    message: MongoDB filter built from HTTP input ($where or raw query object), NoSQL injection.
+    metadata: {audit_rule: sec.nosqli, audit_severity: critical}
+    patterns:
+      - pattern-either:
+          - pattern: |
+              {$where: `...${<... $REQ.$P ...>}...`}
+          - pattern: |
+              {$where: "..." + <... $REQ.$P ...> + ...}
+          - pattern: |
+              $X = <... $REQ.$P ...>;
+              ...
+              {$where: `...${<... $X ...>}...`}
+          - pattern: |
+              $X = <... $REQ.$P ...>;
+              ...
+              {$where: "..." + <... $X ...> + ...}
+      - metavariable-regex: {metavariable: $REQ, regex: '^(req|request)$'}
+      - metavariable-regex: {metavariable: $P, regex: '^(query|body|params)$'}
+
+  - id: js-nosql-raw-filter
+    languages: [javascript, typescript]
+    severity: WARNING
+    message: HTTP request object passed as is as a MongoDB filter ($ne, $gt operators can be injected).
+    metadata: {audit_rule: sec.nosqli, audit_severity: major}
+    patterns:
+      - pattern: $COL.$FIND($REQ.$P, ...)
+      - metavariable-regex: {metavariable: $FIND, regex: '^(find|findOne|findOneAndUpdate|findOneAndDelete|updateOne|updateMany|deleteOne|deleteMany|countDocuments)$'}
+      - metavariable-regex: {metavariable: $REQ, regex: '^(req|request)$'}
+      - metavariable-regex: {metavariable: $P, regex: '^(query|body|params)$'}
+
+  - id: js-path-traversal
+    languages: [javascript, typescript]
+    severity: ERROR
+    message: File opened with a path taken from the HTTP request (path traversal).
+    metadata: {audit_rule: sec.path-traversal, audit_severity: critical}
+    patterns:
+      - pattern-either:
+          - pattern: $FS.$F(<... $REQ.$P ...>, ...)
+          - pattern: $RES.sendFile(<... $REQ.$P ...>, ...)
+          - pattern: $RES.download(<... $REQ.$P ...>, ...)
+      - metavariable-regex: {metavariable: $F, regex: '^(readFile|readFileSync|createReadStream|writeFile|writeFileSync|unlink|unlinkSync|readdir|readdirSync)$'}
+      - metavariable-regex: {metavariable: $REQ, regex: '^(req|request)$'}
+      - metavariable-regex: {metavariable: $P, regex: '^(query|body|params|file|files)$'}
+
+  - id: js-ssrf
+    languages: [javascript, typescript]
+    severity: ERROR
+    message: The server calls a URL supplied by the user (SSRF).
+    metadata: {audit_rule: sec.ssrf, audit_severity: critical}
+    patterns:
+      - pattern-either:
+          - pattern: $LIB.$M(<... $REQ.$P ...>, ...)
+          - pattern: $LIB(<... $REQ.$P ...>, ...)
+          - pattern: |
+              $U = <... $REQ.$P ...>;
+              ...
+              $LIB.$M(<... $U ...>, ...);
+      - metavariable-regex: {metavariable: $LIB, regex: '^(needle|request|axios|http|https|got|superagent|fetch)$'}
+      - metavariable-regex: {metavariable: $REQ, regex: '^(req|request)$'}
+      - metavariable-regex: {metavariable: $P, regex: '^(query|body|params)$'}
+
+  - id: py-sql-fstring
+    languages: [python]
+    severity: ERROR
+    message: SQL query built with an f-string, concatenation or format instead of bound parameters.
+    metadata: {audit_rule: sec.sqli, audit_severity: critical}
+    pattern-either:
+      - pattern: $C.execute(f"...")
+      - pattern: $C.execute("..." + $X)
+      - pattern: $C.execute("..." % $X)
+      - pattern: $C.execute("...".format(...))
+
+  - id: py-shell-true
+    languages: [python]
+    severity: ERROR
+    message: subprocess with shell=True and a dynamically built command.
+    metadata: {audit_rule: sec.cmdi, audit_severity: critical}
+    pattern-either:
+      - pattern: subprocess.$F(f"...", ..., shell=True, ...)
+      - pattern: subprocess.$F("..." + $X, ..., shell=True, ...)
+      - pattern: os.system(f"...")
+      - pattern: os.system("..." + $X)
+
+  - id: py-yaml-unsafe-load
+    languages: [python]
+    severity: WARNING
+    message: yaml.load without SafeLoader.
+    metadata: {audit_rule: sec.deserialization, audit_severity: major}
+    patterns:
+      - pattern: yaml.load(...)
+      - pattern-not: yaml.load(..., Loader=yaml.SafeLoader, ...)
+      - pattern-not: yaml.load(..., Loader=yaml.CSafeLoader, ...)
+
+  - id: py-requests-no-verify
+    languages: [python]
+    severity: WARNING
+    message: TLS verification disabled.
+    metadata: {audit_rule: sec.tls, audit_severity: major}
+    pattern: requests.$F(..., verify=False, ...)

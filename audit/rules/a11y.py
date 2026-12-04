@@ -1,0 +1,197 @@
+"""Accessibility rules (RGAA 4.1.2 / WCAG) for markup and CSS."""
+from __future__ import annotations
+
+import re
+
+from ..findings import Finding
+from ..inventory import FileInfo, Inventory
+from . import css as csslib
+from . import mk
+from .markup import inner_html, scan_tags, style_blocks, text_content
+
+FIELD_TAGS = {"input", "select", "textarea"}
+NO_LABEL_TYPES = {"hidden", "submit", "button", "reset", "image"}
+INTERACTIVE = {"a", "button", "input", "select", "textarea", "summary", "details", "label", "option"}
+CLICK_ATTRS = ("onclick", "onClick", "@click", "v-on:click", "(click)", "on:click")
+GENERIC_LINKS = {"cliquez ici", "cliquer ici", "ici", "en savoir plus", "lire la suite", "plus", "suite",  # French sites too
+                 "voir plus", "click here", "here", "read more", "more", "learn more", "lien", "link"}
+
+
+def _labels_for(tags) -> set[str]:
+    return {t.get("for") or t.get("htmlfor") for t in tags if t.name == "label" and not t.closing} - {""}
+
+
+def _inside(tag, tags, parent: str) -> bool:
+    depth = 0
+    for t in tags:
+        if t.start >= tag.start:
+            break
+        if t.name == parent:
+            depth += -1 if t.closing else (0 if t.selfclosing else 1)
+    return depth > 0
+
+
+# UI library components that already handle the keyboard (Angular Material, Ionic, Vuetify, PrimeNG...)
+LIB_COMPONENTS = ("mat-", "ion-", "v-btn", "v-list-item", "v-chip", "el-button", "a-button", "p-button", "md-", "sl-", "fluent-")
+INCLUDES = re.compile(r"<%[-=]?\s*include\b|\{%-?\s*(include|extends)\b|\{\{>|@include\b|@extends\b|th:(replace|insert)"
+                      r"|<\?php\s+(include|require)|\{\{\s*template\b|<jsp:include|\{\{\s*partial\b")
+
+
+def check_markup(fi: FileInfo) -> list[Finding]:
+    text = fi.text()
+    if not text:
+        return []
+    tags = scan_tags(text)
+    out: list[Finding] = []
+    label_ids = _labels_for(tags)
+    is_document = any(t.name == "html" and not t.closing for t in tags)
+    # templates that include a header partial may get <title> and <h1> from it
+    has_includes = bool(INCLUDES.search(text))
+
+    if is_document:
+        html = next(t for t in tags if t.name == "html" and not t.closing)
+        if not html.has("lang", "xml:lang"):
+            out.append(mk("a11y.lang", fi, html.line))
+        if not any(t.name == "title" and not t.closing for t in tags) and not has_includes:
+            head = next((t for t in tags if t.name == "head" and not t.closing), html)
+            out.append(mk("a11y.title", fi, head.line))
+
+    headings = [t for t in tags if re.fullmatch(r"h[1-6]", t.name) and not t.closing]
+    prev = 0
+    for h in headings:
+        lvl = int(h.name[1])
+        if prev and lvl > prev + 1:
+            out.append(mk("a11y.heading-order", fi, h.line,
+                          f"Jumps from h{prev} to h{lvl}: level h{prev + 1} is skipped."))
+        prev = lvl
+    if is_document and headings and not has_includes and not any(h.name == "h1" for h in headings):
+        out.append(mk("a11y.heading-h1", fi, headings[0].line))
+
+    for t in tags:
+        if t.closing:
+            continue
+        a = t.attrs
+        hidden = a.get("aria-hidden") == "true" or a.get("role") in ("presentation", "none")
+        if t.name == "input" and a.get("type", "").lower() == "password":
+            onpaste = (a.get("onpaste", "") + a.get("onPaste", "")).replace(" ", "").lower()
+            if "returnfalse" in onpaste or "preventdefault" in onpaste:
+                out.append(mk("a11y.paste-blocked", fi, t.line,
+                              "Paste is blocked: people using a password manager, or who cannot remember "
+                              "the password, are locked out (WCAG 2.2, accessible authentication)."))
+        if t.name == "img" and "alt" not in a and ":alt" not in a and not hidden:
+            out.append(mk("a11y.img-alt", fi, t.line, f"Image \"{a.get('src', a.get(':src', '?'))[:80]}\" has no alt attribute."))
+        elif t.name == "area" and "alt" not in a:
+            out.append(mk("a11y.img-alt", fi, t.line, "Image map area without alt."))
+        elif t.name in FIELD_TAGS:
+            typ = a.get("type", "text").lower()
+            if typ in NO_LABEL_TYPES:
+                continue
+            labelled = (a.get("id") and a.get("id") in label_ids) or t.has(
+                "aria-label", "aria-labelledby", "title", ":aria-label", "[attr.aria-label]", "[aria-label]",
+                "[attr.aria-labelledby]", "v-bind:aria-label") or _inside(t, tags, "label") \
+                or _inside(t, tags, "mat-form-field")  # Angular Material: mat-label or floating placeholder
+            if not labelled:
+                det = "A placeholder is not a label." if "placeholder" in a else ""
+                out.append(mk("a11y.input-label", fi, t.line, det))
+        elif t.name == "a" and not t.selfclosing:
+            inner = inner_html(text, t, tags)
+            txt = text_content(inner)
+            alts = " ".join(m.group(1) for m in re.finditer(r"alt\s*=\s*[\"']([^\"']*)[\"']", inner))
+            name = (txt + " " + alts).strip()
+            if not name and not t.has("aria-label", "aria-labelledby", "title"):
+                out.append(mk("a11y.link-name", fi, t.line))
+            elif txt.lower().strip(" .…!→>") in GENERIC_LINKS and not t.has("aria-label", "title"):
+                out.append(mk("a11y.link-generic", fi, t.line, f"Link text: \"{txt}\"."))
+        elif t.name == "button" and not t.selfclosing:
+            inner = inner_html(text, t, tags)
+            alts = re.findall(r"alt\s*=\s*[\"']([^\"']+)[\"']", inner)
+            if not text_content(inner) and not alts and not t.has("aria-label", "aria-labelledby", "title"):
+                out.append(mk("a11y.button-name", fi, t.line))
+        elif t.name == "iframe" and not t.has("title", "aria-label"):
+            out.append(mk("a11y.iframe-title", fi, t.line))
+        elif t.name in ("video", "audio") and "autoplay" in a and "controls" not in a:
+            out.append(mk("a11y.autoplay", fi, t.line))
+        elif t.name in ("marquee", "blink"):
+            out.append(mk("a11y.obsolete", fi, t.line))
+        elif t.name == "meta" and a.get("name", "").lower() == "viewport":
+            c = a.get("content", "").replace(" ", "").lower()
+            if "user-scalable=no" in c or "user-scalable=0" in c or re.search(r"maximum-scale=1(\.0)?(,|$)", c):
+                out.append(mk("a11y.zoom", fi, t.line))
+
+        if t.name not in INTERACTIVE and not t.name.startswith(LIB_COMPONENTS) and any(k in a for k in CLICK_ATTRS):
+            keyh = any(k.lower().startswith(("onkey", "@key", "v-on:key", "(key")) for k in a)
+            role_ok = a.get("role") in ("button", "link", "checkbox", "tab", "menuitem", "switch", "option")
+            if not ("tabindex" in a and role_ok and keyh):
+                missing = [m for m, ok in (("tabindex", "tabindex" in a), ("role", role_ok), ("key handler", keyh)) if not ok]
+                out.append(mk("a11y.keyboard", fi, t.line,
+                              f"<{t.name}> handles clicks but is missing: {', '.join(missing)}."))
+        ti = a.get("tabindex", "").strip("{} ")
+        if ti.isdigit() and int(ti) > 0:
+            out.append(mk("a11y.tabindex", fi, t.line))
+
+        style = a.get("style", "")
+        if style:
+            out.extend(_inline_style(fi, t.line, style))
+
+    for off, css in style_blocks(text):
+        out.extend(check_css_text(fi, css, off, text))
+    return out
+
+
+def _inline_style(fi, line, style):
+    d = csslib.decls(style)
+    fg, bg = csslib.parse_color(d.get("color", "")), csslib.parse_color(d.get("background-color", "") or d.get("background", ""))
+    if fg and bg:
+        r = csslib.contrast(fg, bg)
+        threshold = 3.0 if csslib.is_large_text(d) else 4.5
+        if r < threshold:
+            return [mk("a11y.contrast", fi, line, f"Ratio {r:.2f}:1 (minimum {threshold}:1), inline style.")]
+    return []
+
+
+_INTERACTIVE_SEL = re.compile(r"(^|[\s,>+~])(a|button|input|select|summary)\b|\[role=[\"']?(button|link|checkbox|tab)|"
+                             r"\.(btn|button|icon-btn|close|toggle|menu-btn|burger|pagination|page-link|chip)\b", re.I)
+
+
+def check_css_text(fi: FileInfo, css: str, base: int, full: str) -> list[Finding]:
+    out = []
+    for line, sel, ratio, threshold, fg, bg in csslib.low_contrast_rules(css, base, full):
+        sev = "major" if ratio < 3 else "minor"
+        out.append(mk("a11y.contrast", fi, line,
+                      f"\"{sel[:60]}\": text rgb{fg} on rgb{bg}, ratio {ratio:.2f}:1 (minimum {threshold}:1).",
+                      severity=sev))
+    # WCAG 2.2 2.5.8: targets of at least 24 x 24 px (only explicit px sizes are checked)
+    for sel, body, off in csslib.rules(css):
+        if not _INTERACTIVE_SEL.search(sel):
+            continue
+        d = csslib.decls(body)
+        small = []
+        for prop in ("width", "height"):
+            v = d.get(f"min-{prop}") or d.get(prop) or ""
+            m = re.fullmatch(r"(\d+(?:\.\d+)?)px", v.replace("!important", "").strip())
+            if m and float(m.group(1)) < 24:
+                small.append(f"{prop} {m.group(1)} px")
+        if small and not any(k.startswith("padding") for k in d):
+            from ..util import line_of
+            out.append(mk("a11y.target-size", fi, line_of(full, base + off),
+                          f"\"{sel[:60]}\": {', '.join(small)}, below 24 x 24 px.", confidence="medium"))
+    has_focus_style = re.search(
+        r":focus(-visible|-within)?[^{]*\{[^}]*(outline\s*:(?!\s*(none|0)\b)[^;]+|box-shadow\s*:|border[\w-]*\s*:)", css)
+    for m in re.finditer(r"outline\s*:\s*(none|0)\b", css):
+        if not has_focus_style:
+            from ..util import line_of
+            out.append(mk("a11y.focus-visible", fi, line_of(full, base + m.start())))
+    return out
+
+
+def run(inv: Inventory) -> list[Finding]:
+    out: list[Finding] = []
+    for fi in inv.by_kind("markup", "jsx"):
+        if fi.minified:
+            continue
+        out.extend(check_markup(fi))
+    for fi in inv.by_kind("style"):
+        if fi.minified or not fi.text():
+            continue
+        out.extend(check_css_text(fi, fi.text(), 0, fi.text()))
+    return out
