@@ -10,7 +10,7 @@ Each finding comes with its axis, the file and line, a severity (critical, major
 python -m audit https://github.com/org/target-repo.git
 ```
 
-The default backend is Claude Opus (high effort) through Claude Code, using a subscription rather than an API key. If Claude stops answering during an audit (quota, network, login), Prisme switches to a local Ollama model (qwen3.5:4b) and says so in the report. It also runs with no model at all (`--backend none`), using only the deterministic rules and tools.
+The default backend is Claude Opus (high effort) through Claude Code, using a subscription rather than an API key. If Claude stops answering during an audit (quota, network, login), Prisme switches to a local Ollama model (qwen3.5:4b) and says so in the report. It can also use OpenAI-compatible APIs (Mammouth, the team's proxy, Meta Model API), alone or several in parallel, and it runs with no model at all (`--backend none`), using only the deterministic rules and tools.
 
 ## How it works
 
@@ -140,6 +140,23 @@ python -m audit path/to/repo --backend ollama --max-tasks 6
 
 With 8 GB of RAM, set `OLLAMA_NUM_PARALLEL=1`, `OLLAMA_CONTEXT_LENGTH=8192` and `OLLAMA_KEEP_ALIVE=30m` before starting Ollama. `ollama ps` shows whether the model runs on the GPU, the CPU or both.
 
+### OpenAI-compatible providers: Mammouth, the team proxy, Meta Model API
+
+Any provider with an OpenAI-compatible chat API can be used. Three are declared in `config.toml` (`[providers.*]`): Mammouth AI, the team's VPS proxy and Meta Model API (Muse Spark). Keys are never written in the config: copy `.env.example` to `.env` (ignored by git) and fill in the keys you have.
+
+```
+cp .env.example .env            # then fill in MAMMOUTH_API_KEY, META_API_KEY...
+python -m audit path/to/repo --backend meta
+python -m audit path/to/repo --backend pool --fallback claude,ollama
+```
+
+- `--backend pool` sends the calls to every provider that has its key, in parallel; the least busy one takes the next call. A provider that fails 3 times in a row is skipped for a minute (circuit breaker), the others carry on.
+- `--fallback` is a chain: when the backend stops answering, the next one takes over and the report says so.
+- Calls run in parallel up to each provider's `max_concurrency` (`--workers` overrides it), for the auditors, the verifier and the fixer.
+- Structured output: `response_format` with the JSON schema first, then plain JSON mode, then plain text if the provider refuses it. The answer is validated against the schema in every case.
+
+The provider client, the pool and the circuit breaker are adapted from HoussemJEGUIRIM/Hakathon-Tuto-One-Point (MIT), rewritten with the standard library only.
+
 ### Security tools (recommended)
 
 - **gitleaks** (secrets, including git history): from https://github.com/gitleaks/gitleaks/releases, binary copied to `bin/` or on the PATH.
@@ -156,10 +173,12 @@ Check: `python -m audit path/to/repo --backend none` lists the tools it found an
 ```
 python -m audit <folder or git URL> [options]
 
-  --backend claude|ollama|none   backend for the model agents (default: claude, see config.toml)
+  --backend claude               backend for the model agents (default: claude, see config.toml):
+                                 claude, ollama, none, pool, or a provider (mammouth, proxy, meta)
   --model opus                   model (opus, sonnet, haiku for Claude; qwen3.5:4b for Ollama)
   --effort high                  Claude reasoning effort: low, medium, high, xhigh, max
-  --fallback ollama|none         fallback if Claude stops answering (default: ollama)
+  --fallback claude,ollama       fallback chain if the backend stops answering (default: ollama; none = off)
+  --workers 4                    model calls in parallel (default: what the provider allows)
   --axes security,green          axes to audit (default: all 3)
   --max-tasks 40                 maximum number of auditor calls
   --budget 45                    time budget for the auditors, in minutes
@@ -203,7 +222,8 @@ audit/                 the agent
   references.py        rule catalogue: title, severity, references, fix
   rules/               deterministic rules (a11y, security, green, EcoIndex, CSS cascade, HTML, nginx, semgrep.yml)
   tools_ext.py         gitleaks, osv-scanner, semgrep, html-validate, creedengo
-  llm/                 backends: Claude Code, Ollama, fallback (cache, log, JSON validation, retries)
+  llm/                 backends: Claude Code, Ollama, OpenAI-compatible providers, pool, fallback chain
+                       (cache, log, JSON validation, retries, circuit breaker)
   agents/              explorer, auditors, verifier and fixer
   context.py           multi-file context: definition index, middlewares, on-request definitions
   coverage.py          what was read, by what, and what was skipped

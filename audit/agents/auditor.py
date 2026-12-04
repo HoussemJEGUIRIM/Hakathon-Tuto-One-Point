@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import time
+from concurrent.futures import FIRST_COMPLETED, ThreadPoolExecutor, wait
 
 from .. import context, prompts, references
 from ..findings import AXIS_LABEL, Finding
@@ -73,7 +74,6 @@ def run(inv: Inventory, llm, priority: list[str], axes: list[str], tool_findings
     use_ctx = bool(cfg.get("context", True))
     ask_ctx = use_ctx and bool(cfg.get("context_requests", True))
     idx = context.Index(inv) if use_ctx else None
-    n_ctx = n_asked = 0
     out: list[Finding] = sink if sink is not None else []
     deadline = cfg.get("deadline_ts")
     stop_at = deadline - float(cfg.get("deadline_reserve_minutes", 4)) * 60 if deadline else None
@@ -83,45 +83,34 @@ def run(inv: Inventory, llm, priority: list[str], axes: list[str], tool_findings
         + (f", deadline {cfg.get('deadline')}" if deadline else ""))
     done: list[tuple[str, str, int, int]] = []
     stop_reason = "call cap (max_tasks)" if len(tasks) > max_tasks else ""
-    for i, (fi, axis, a, b) in enumerate(tasks[:max_tasks], 1):
-        if time.time() - t0 > budget:
-            log("   ! time budget reached, stopping the auditors (remaining files keep the tool findings)")
-            stop_reason = "time budget"
-            break
-        if stop_at and time.time() > stop_at:
-            log(f"   ! deadline {cfg.get('deadline')} close, stopping the auditors (time kept for review and report)")
-            stop_reason = f"deadline {cfg.get('deadline')} reached"
-            break
-        if on_progress and every > 0 and time.time() - last_report > every:
-            last_report = time.time()
-            _coverage(inv, tasks, done, chunk, cfg, stop_reason or "running", n_ctx, n_asked)
-            try:
-                on_progress()
-            except OSError as e:
-                log(f"   ! partial report not written: {e}")
-        done.append((fi.path, axis, a, b))
+    counts = {"ctx": 0, "asked": 0}
+    system_of = {ax: prompts.SYSTEM_AUDIT.format(axis_label=AXIS_LABEL[ax].lower()) for ax in axes}
+
+    def work(fi: FileInfo, axis: str, a: int, b: int) -> list[Finding]:
+        """One chunk x one axis: model call(s), then findings. Runs in a worker thread when workers > 1."""
         lines = fi.lines()
         already = [f"line {x.line}: {x.title}" for x in by_file.get(fi.path, []) if x.axis == axis and x.line and a <= x.line <= b]
         ctx, ctx_names = context.for_chunk(idx, fi, a, b, axis) if idx else ("", [])
-        n_ctx += bool(ctx)
+        counts["ctx"] += bool(ctx)
         user = prompts.audit_user(fi.path, fi.kind, axis, numbered(lines, a, b), a, b, already, ctx, ask_ctx)
-        system = prompts.SYSTEM_AUDIT.format(axis_label=AXIS_LABEL[axis].lower())
-        log(f"   [{i}/{min(len(tasks), max_tasks)}] {axis:<13} {fi.path}:{a}-{b}"
-            + (f"  (+ context: {', '.join(ctx_names[:4])}{'...' if len(ctx_names) > 4 else ''})" if ctx_names else ""))
+        system = system_of[axis]
         d = llm.complete_json(system, user, prompts.audit_schema(axis), task=f"auditor/{axis}/{fi.path}:{a}-{b}")
         if not d:
-            continue
+            return []
+        src = llm.source_label() if hasattr(llm, "source_label") else (llm.model or llm.name)
         # context on request: the model asked for definitions it could not see, one more call
         asked = [x for x in (d.get("need_context") or []) if isinstance(x, str)] if ask_ctx else []
         extra, extra_names = context.for_request(idx, fi, asked, ctx_names, a, b) if asked else ("", [])
         if extra:
-            n_asked += 1
-            log(f"      model asked for: {', '.join(extra_names)}, reviewing again with them")
+            counts["asked"] += 1
+            log(f"      model asked for: {', '.join(extra_names)}, reviewing {fi.path}:{a}-{b} again with them")
             user2 = prompts.audit_user(fi.path, fi.kind, axis, numbered(lines, a, b), a, b, already,
                                        (ctx + "\n\n" + extra).strip(), False)
             d2 = llm.complete_json(system, user2, prompts.audit_schema(axis), task=f"auditor+context/{axis}/{fi.path}:{a}-{b}")
             if d2:
                 d = d2
+                src = llm.source_label() if hasattr(llm, "source_label") else src
+        res = []
         for c in d.get("findings", [])[:5]:
             if (fi.path in manifests or fi.path.endswith(("package.json", "requirements.txt", "pyproject.toml"))) and any(
                     p and p in (str(c.get("snippet", "")) + " " + str(c.get("problem", ""))).lower() for p in osv_pkgs):
@@ -130,14 +119,71 @@ def run(inv: Inventory, llm, priority: list[str], axes: list[str], tool_findings
                    or {"accessibility": "a11y.llm", "security": "sec.llm", "green": "green.llm"}[axis])
             ref = references.get(rid)
             title = _short(c.get("title") or "", 80) or _short(c.get("problem", "")) or ref["title"]
-            out.append(Finding(
+            res.append(Finding(
                 axis=axis, rule=rid, title=title, file=fi.path, line=int(c.get("line") or 0) or None,
                 snippet=redact_line(str(c.get("snippet", ""))[:240]), severity=c.get("severity", ref["severity"]),
                 fix=c.get("fix") or ref["fix"],
                 references=list(ref["refs"]) or list(prompts.CATEGORY_REFS.get(c.get("category"), [])),
-                source=f"llm:{llm.model or llm.name}", confidence="medium", detail=c.get("problem", ""),
+                source=f"llm:{src}", confidence="medium", detail=c.get("problem", ""),
             ))
-    _coverage(inv, tasks, done, chunk, cfg, stop_reason, n_ctx, n_asked)
+        return res
+
+    workers = max(1, int(cfg.get("workers") or getattr(llm, "max_concurrency", 1) or 1))
+    if workers > 1:
+        log(f"   {workers} calls in parallel")
+    queue = list(enumerate(tasks[:max_tasks], 1))
+    total = min(len(tasks), max_tasks)
+    pool = ThreadPoolExecutor(max_workers=workers, thread_name_prefix="auditor") if workers > 1 else None
+    running: dict = {}
+    paused = 0.0
+    try:
+        while queue or running:
+            # start new tasks while there is room, unless a limit is reached
+            while queue and len(running) < workers and not stop_reason.startswith(("time", "deadline", "backend")):
+                if time.time() - t0 > budget:
+                    log("   ! time budget reached, stopping the auditors (remaining files keep the tool findings)")
+                    stop_reason = "time budget"
+                    break
+                if stop_at and time.time() > stop_at:
+                    log(f"   ! deadline {cfg.get('deadline')} close, stopping the auditors (time kept for review and report)")
+                    stop_reason = f"deadline {cfg.get('deadline')} reached"
+                    break
+                if hasattr(llm, "available") and not llm.available():
+                    # every provider has its circuit open: wait for the cooldown, give up after 3 minutes
+                    paused = paused or time.time()
+                    if time.time() - paused > 180:
+                        log("   ! no backend answers any more, stopping the auditors")
+                        stop_reason = "backend unavailable"
+                        break
+                    time.sleep(2)
+                    continue
+                paused = 0.0
+                if on_progress and every > 0 and time.time() - last_report > every:
+                    last_report = time.time()
+                    _coverage(inv, tasks, done, chunk, cfg, stop_reason or "running", counts["ctx"], counts["asked"])
+                    try:
+                        on_progress()
+                    except OSError as e:
+                        log(f"   ! partial report not written: {e}")
+                i, (fi, axis, a, b) = queue.pop(0)
+                done.append((fi.path, axis, a, b))
+                log(f"   [{i}/{total}] {axis:<13} {fi.path}:{a}-{b}")
+                if pool:
+                    running[pool.submit(work, fi, axis, a, b)] = i
+                else:
+                    out.extend(work(fi, axis, a, b))
+            if not running:
+                if not queue or stop_reason.startswith(("time", "deadline", "backend")):
+                    break
+                continue
+            finished, _ = wait(list(running), timeout=5, return_when=FIRST_COMPLETED)
+            for fut in finished:
+                running.pop(fut)
+                out.extend(fut.result())
+    finally:
+        if pool:
+            pool.shutdown(wait=not running, cancel_futures=True)
+    _coverage(inv, tasks, done, chunk, cfg, stop_reason, counts["ctx"], counts["asked"])
     return out
 
 

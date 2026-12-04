@@ -7,9 +7,11 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import re
 import subprocess
 import sys
+import threading
 import time
 from dataclasses import replace
 from datetime import datetime
@@ -24,7 +26,7 @@ from . import coverage, footprint, report, tools_ext, zones
 from .agents import auditor, explorer, verifier
 from .findings import dedupe
 from .inventory import build_inventory
-from .llm import get_backend
+from .llm import backend_names, get_backend, load_dotenv
 from .rules import a11y, ecoindex, green, security
 from .util import log, setup_console
 
@@ -33,15 +35,16 @@ ROOT = Path(__file__).resolve().parent.parent
 
 def _mini_toml(text: str) -> dict:
     """Minimal TOML reader (sections, strings, numbers, booleans, lists) for Python < 3.11 (e.g. Ubuntu 22.04)."""
-    import ast
     cfg: dict = {}
     cur = cfg
     for raw in text.splitlines():
         line = raw.strip()
         if not line or line.startswith("#"):
             continue
-        if line.startswith("[") and line.endswith("]"):
-            cur = cfg.setdefault(line[1:-1].strip(), {})
+        if line.startswith("[") and "]" in line:
+            cur = cfg
+            for part in line[1:line.index("]")].strip().split("."):  # [providers.meta] -> nested tables
+                cur = cur.setdefault(part.strip(), {})
             continue
         if "=" not in line:
             continue
@@ -54,12 +57,22 @@ def _mini_toml(text: str) -> dict:
             if ch == "#" and not quote:
                 break
             out += ch
-        val = out.strip().replace("true", "True").replace("false", "False")
-        try:
-            cur[key] = ast.literal_eval(val)
-        except (ValueError, SyntaxError):
-            cur[key] = val.strip("\"'")
+        cur[key] = _mini_value(out.strip())
     return cfg
+
+
+def _mini_value(val: str):
+    import ast
+    if val.startswith("{") and val.endswith("}"):  # inline table: { a = "x", b = 1 }
+        d = {}
+        for pair in re.findall(r'([\w-]+)\s*=\s*("[^"]*"|\'[^\']*\'|[^,}]+)', val[1:-1]):
+            d[pair[0]] = _mini_value(pair[1].strip())
+        return d
+    val = re.sub(r"\btrue\b", "True", re.sub(r"\bfalse\b", "False", val))
+    try:
+        return ast.literal_eval(val)
+    except (ValueError, SyntaxError):
+        return val.strip("\"'")
 
 
 def load_config(path: Path) -> dict:
@@ -108,10 +121,14 @@ def main(argv=None) -> int:
     setup_console()
     ap = argparse.ArgumentParser(prog="python -m audit", description="Prisme: accessibility, security and green IT audit of a code repo.")
     ap.add_argument("target", help="local folder or git URL of the repo to audit")
-    ap.add_argument("--backend", choices=["ollama", "claude", "none"], help="backend for the model agents")
-    ap.add_argument("--model", help="model (e.g. qwen3.5:4b, sonnet, opus)")
-    ap.add_argument("--fallback", choices=["ollama", "none"],
-                    help="fallback backend if Claude stops answering (default from config.toml: ollama)")
+    ap.add_argument("--backend", help="backend for the model agents: claude, ollama, none, pool (every "
+                                      "OpenAI-compatible provider with a key, in parallel) or a provider name "
+                                      "from config.toml (mammouth, proxy, meta)")
+    ap.add_argument("--model", help="model (e.g. qwen3.5:4b, sonnet, opus, muse-spark-1.3)")
+    ap.add_argument("--fallback", help="fallback chain if the backend stops answering, comma-separated "
+                                       "(e.g. claude,ollama; none to turn it off; default from config.toml)")
+    ap.add_argument("--workers", type=int, help="model calls in parallel for the auditors (default: what the "
+                                                "backend allows, 1 for claude and ollama)")
     ap.add_argument("--effort", choices=["low", "medium", "high", "xhigh", "max"],
                     help="Claude reasoning effort (claude backend only)")
     ap.add_argument("--axes", help="comma-separated axes (accessibility,security,green)")
@@ -129,10 +146,15 @@ def main(argv=None) -> int:
     a = ap.parse_args(argv)
 
     cfg = load_config(Path(a.config))
+    load_dotenv(ROOT / ".env")  # provider keys (MAMMOUTH_API_KEY...); variables already set win
     if a.backend:
+        if a.backend not in backend_names(cfg):
+            ap.error(f"--backend: choose among {', '.join(backend_names(cfg))}")
         cfg["backend"] = a.backend
     if a.model:
-        cfg.setdefault(cfg.get("backend", "ollama"), {})["model"] = a.model
+        b = cfg.get("backend", "ollama")
+        (cfg.setdefault("providers", {}).setdefault(b, {}) if b in cfg.get("providers", {})
+         else cfg.setdefault(b, {}))["model"] = a.model
     if a.fallback:
         cfg["fallback"] = "" if a.fallback == "none" else a.fallback
     if a.effort:
@@ -150,6 +172,8 @@ def main(argv=None) -> int:
         ag["report_every_minutes"] = a.report_every
     if ag.get("deadline"):
         ag["deadline_ts"] = deadline_ts(str(ag["deadline"]))
+    if a.workers:
+        ag["workers"] = a.workers
     if a.no_explorer:
         ag["explorer"] = False
     if a.no_verify:
@@ -229,6 +253,8 @@ def main(argv=None) -> int:
             if ts and time.time() > ts - 2 * reserve:
                 log("3/6 Explorer agent skipped: the deadline is close (deterministic priorities)")
                 ag["explorer"] = False
+            elif not ag.get("explorer", True):
+                log("3/6 Explorer agent off (deterministic priorities)")
             else:
                 log(f"3/6 Explorer agent ({llm.label})")
             expl = explorer.Explorer(inv, llm, int(ag.get("explorer_steps", 5))).run() if ag.get("explorer", True) \
@@ -257,6 +283,8 @@ def main(argv=None) -> int:
                 "answers already received come from the cache.")
             gpu.stop()
             partial("interrupted with Ctrl+C")
+            if any(t.name.startswith("auditor") for t in threading.enumerate()):
+                os._exit(130)  # do not wait for the model calls still in flight
             return 130
     else:
         log("3-5/6 Model agents off (backend none or unavailable)")

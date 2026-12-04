@@ -7,6 +7,7 @@ bin/*.exe
 bin/gitleaks
 bin/osv-scanner
 .venv/
+.env
 .env.local
 runs/
 reports/

@@ -1,8 +1,10 @@
 # Prisme configuration. Every value can be overridden on the command line.
 
-# LLM backend: "claude" (Claude Code, uses your subscription), "ollama" (local) or "none" (static analysis only)
+# LLM backend: "claude" (Claude Code, uses your subscription), "ollama" (local), "none" (static analysis only),
+# a provider below ("mammouth", "proxy", "meta") or "pool" (every provider below that has its key, in parallel)
 backend = "claude"
-# Used automatically if Claude stops answering during an audit (quota, network, login)
+# Fallback chain, used automatically if the backend stops answering (quota, network, login, circuit open).
+# Comma-separated, e.g. "pool,ollama" or "claude,ollama".
 fallback = "ollama"
 retries = 2
 
@@ -20,6 +22,34 @@ effort = "high"         # empty = Claude Code default; otherwise low, medium, hi
 timeout = 300
 json_schema = true
 
+# OpenAI-compatible providers. Keys are read from the environment or from .env (see .env.example), never from
+# this file. A provider without its key is left out of the pool. Settings adapted from the colleague's
+# auditor.toml (HoussemJEGUIRIM/Hakathon-Tuto-One-Point).
+[providers.mammouth]
+base_url = "https://api.mammouth.ai/v1"
+api_key_env = "MAMMOUTH_API_KEY"
+model = "mistral-small"       # list: GET https://api.mammouth.ai/v1/models
+max_concurrency = 1           # about 30-40 calls a minute, under Mammouth's limit
+timeout = 120
+extra_body = { reasoning_effort = "minimal" }  # keeps reasoning from eating max_tokens; try "low" on HTTP 400
+
+[providers.proxy]             # the team's VPS proxy, /v1 included in the URL
+base_url_env = "AUDITOR_PROXY_URL"
+api_key_env = "AUDITOR_PROXY_API_KEY"
+model = "qwen3.5:4b"          # model served by the VPS
+max_concurrency = 1           # the VPS handles one request at a time
+timeout = 600
+extra_body = { reasoning_effort = "none" }     # turns qwen3.5 thinking off (otherwise empty or cut JSON)
+
+[providers.meta]              # Meta Model API (Muse Spark), https://dev.meta.ai/docs
+base_url = "https://api.meta.ai/v1"
+api_key_env = "META_API_KEY"
+model = "muse-spark-1.3"
+max_concurrency = 4           # 3,000 requests a minute per team for muse-spark-1.3
+timeout = 180
+temperature = ""              # Meta advises keeping the default temperature
+extra_body = { reasoning_effort = "low" }      # "none" is refused by Muse Spark
+
 [agents]
 axes = ["accessibility", "security", "green"]
 explorer = true
@@ -30,6 +60,7 @@ context = true          # attach definitions called from other files (imports, m
 context_requests = true # the model may ask for up to 3 more definitions (one extra call per chunk)
 max_tasks = 80          # max auditor calls
 budget_minutes = 60     # stop the auditors after this and keep what was found
+# workers = 2           # model calls in parallel (default: the backend's max_concurrency, 1 for claude/ollama)
 # deadline = "16:30"     # local time by which the report must be final (same as --deadline)
 deadline_reserve_minutes = 4  # with a deadline: time kept for the verifier, the fixer and the report
 report_every_minutes = 5      # rewrite REPORT.md (marked partial) this often while the auditors run

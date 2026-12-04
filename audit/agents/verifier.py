@@ -9,6 +9,7 @@
 from __future__ import annotations
 
 import time
+from concurrent.futures import ThreadPoolExecutor
 
 from .. import context, prompts, references
 from ..findings import SEV_RANK, SEVERITIES, Finding
@@ -63,12 +64,32 @@ def excluded(f: Finding, exclusions: list[str]) -> str | None:
     return None
 
 
+def _workers(llm, cfg: dict) -> int:
+    return max(1, int(cfg.get("workers") or getattr(llm, "max_concurrency", 1) or 1))
+
+
+def _map(fn, items: list, workers: int) -> None:
+    """fn over items, in parallel when the backend allows it (several providers, Meta...)."""
+    if workers <= 1 or len(items) <= 1:
+        for x in items:
+            fn(x)
+        return
+    with ThreadPoolExecutor(max_workers=workers, thread_name_prefix="auditor") as ex:
+        list(ex.map(fn, items))
+
+
+def _not_reviewed(f: Finding) -> None:
+    if f.status == "kept":  # no time left for a second opinion: a person decides
+        f.status, f.confidence = "to_confirm", "low"
+        f.detail = (f.detail + " Not reviewed: deadline reached.").strip()
+
+
 def verify(findings: list[Finding], inv: Inventory, llm, cfg: dict) -> list[Finding]:
     exclusions = cfg.get("exclusions", [])
     max_llm = int(cfg.get("verify_max", 40))
-    done = 0
     idx = context.Index(inv) if cfg.get("context", True) else None
     stop_at = cfg.get("deadline_ts", 0) - 60 if cfg.get("deadline_ts") else None
+    to_review: list[Finding] = []
     for f in findings:
         if not f.source.startswith("llm:"):
             continue
@@ -79,31 +100,35 @@ def verify(findings: list[Finding], inv: Inventory, llm, cfg: dict) -> list[Find
             f.status, f.reject_reason = "rejected", f"topic excluded by configuration ({ex})"
             continue
         clamp_severity(f)
+        if llm.enabled() and cfg.get("verify_with_llm", True) and len(to_review) < max_llm:
+            to_review.append(f)
+    done = [0]
+
+    def second_opinion(f: Finding) -> None:
         if stop_at and time.time() > stop_at:
-            if f.status == "kept":  # no time left for a second opinion: a person decides
+            _not_reviewed(f)
+            return
+        fi = inv.get(f.file)
+        a, b = max(1, f.line - 6), f.line + 6
+        ctx = numbered(fi.lines(), a, b)
+        # the reviewer also sees definitions from other files (fewer "uncertain" answers for lack of context)
+        other = context.for_chunk(idx, fi, a, min(b, len(fi.lines())), f.axis, budget=1500)[0] if idx else ""
+        d = llm.complete_json(prompts.SYSTEM_VERIF, prompts.verif_user(f, ctx, other), prompts.VERIF_SCHEMA,
+                              task=f"verifier/{f.file}:{f.line}")
+        done[0] += 1
+        if d:
+            if d["verdict"] == "invalid":
+                f.status, f.reject_reason = "rejected", f"second opinion: {d['reason'][:200]}"
+            elif d["verdict"] == "uncertain":
                 f.status, f.confidence = "to_confirm", "low"
-                f.detail = (f.detail + " Not reviewed: deadline reached.").strip()
-            continue
-        if llm.enabled() and cfg.get("verify_with_llm", True) and done < max_llm:
-            fi = inv.get(f.file)
-            a, b = max(1, f.line - 6), f.line + 6
-            ctx = numbered(fi.lines(), a, b)
-            # the reviewer also sees definitions from other files (fewer "uncertain" answers for lack of context)
-            other = context.for_chunk(idx, fi, a, min(b, len(fi.lines())), f.axis, budget=1500)[0] if idx else ""
-            d = llm.complete_json(prompts.SYSTEM_VERIF, prompts.verif_user(f, ctx, other), prompts.VERIF_SCHEMA,
-                                  task=f"verifier/{f.file}:{f.line}")
-            done += 1
-            if d:
-                if d["verdict"] == "invalid":
-                    f.status, f.reject_reason = "rejected", f"second opinion: {d['reason'][:200]}"
-                elif d["verdict"] == "uncertain":
-                    f.status, f.confidence = "to_confirm", "low"
-                    f.detail = (f.detail + f" To confirm: {d['reason'][:160]}").strip()
-                else:
-                    f.confidence = "high" if f.confidence != "low" else "medium"
+                f.detail = (f.detail + f" To confirm: {d['reason'][:160]}").strip()
+            else:
+                f.confidence = "high" if f.confidence != "low" else "medium"
+
+    _map(second_opinion, to_review, _workers(llm, cfg))
     kept = sum(1 for f in findings if f.source.startswith("llm:") and f.status != "rejected")
     rej = sum(1 for f in findings if f.status == "rejected")
-    log(f"   model findings kept: {kept}, rejected: {rej}, second opinions: {done}")
+    log(f"   model findings kept: {kept}, rejected: {rej}, second opinions: {done[0]}")
     return findings
 
 
@@ -111,21 +136,27 @@ def add_fixes(findings: list[Finding], inv: Inventory, llm, cfg: dict) -> None:
     """Fixer agent: proposes corrected code for the most serious findings."""
     if not llm.enabled():
         return
-    n = 0
     stop_at = cfg.get("deadline_ts", 0) - 30 if cfg.get("deadline_ts") else None
+    todo = []
     for f in findings:
-        if n >= int(cfg.get("fix_max", 15)) or (stop_at and time.time() > stop_at):
+        if len(todo) >= int(cfg.get("fix_max", 15)):
             break
         if f.status != "kept" or f.severity == "minor" or not f.line or f.patch or f.rule == "sec.secret":
             continue
         fi = inv.get(f.file)
-        if not fi or not fi.is_text:
-            continue
+        if fi and fi.is_text:
+            todo.append(f)
+
+    def fix(f: Finding) -> None:
+        if stop_at and time.time() > stop_at:
+            return
+        fi = inv.get(f.file)
         ctx = numbered(fi.lines(), max(1, f.line - 4), f.line + 4)
         d = llm.complete_json(prompts.SYSTEM_FIX, prompts.fix_user(f, ctx), prompts.FIX_SCHEMA,
                               task=f"fixer/{f.file}:{f.line}")
-        n += 1
         if d and d["fixed_code"].strip() and norm_ws(d["fixed_code"]) != norm_ws(f.snippet):
             f.patch = d["fixed_code"].strip()[:1500]
             f.patch_explanation = str(d.get("explanation", ""))[:1200]
+
+    _map(fix, todo, _workers(llm, cfg))
     log(f"   patches proposed: {sum(1 for f in findings if f.patch)}")

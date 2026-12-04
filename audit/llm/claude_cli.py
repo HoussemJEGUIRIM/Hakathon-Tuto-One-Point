@@ -18,6 +18,7 @@ from . import Backend, LLMError
 
 class ClaudeCLI(Backend):
     name = "claude"
+    remote = True
 
     def __init__(self, cfg, run_dir, cache_dir):
         super().__init__(cfg, run_dir, cache_dir)
